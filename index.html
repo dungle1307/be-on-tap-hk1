@@ -198,6 +198,7 @@ function home(){
  <div class="grid g3" style="margin-top:16px">${BAI.map((b,i)=>{const d=ACTS.filter(a=>S.done[i+"_"+a.k]).length;return `
   <button class="bai" style="background:${b.color}" onclick="menu(${i})"><div class="n">Bài ${i+1}</div><div class="t">${b.ten}</div>
   <div class="pg"><i style="width:${d/6*100}%"></i></div><div class="t" style="font-size:15px;margin-top:4px">Đã xong ${d}/6 phần</div><span class="e">${b.emoji}</span></button>`}).join("")}</div>
+ <a class="act" href="toan.html" style="margin-top:16px;text-decoration:none;color:inherit"><span class="ic" style="background:#d0ebff">🔢</span><span><b>Bé vui ôn Toán</b><small>Chơi 3 đề Toán cuối học kì I và đua xe tính nhẩm</small></span><span class="ck">▶️</span></a>
  <div class="foot">Lớp 1 · Ôn tập cuối học kì I · Trường PTNT TH-THCS Tân Thành<br><button class="mini" style="display:inline-grid;margin-top:8px;font-size:15px;width:auto" onclick="resetAll()">↺ Làm lại từ đầu</button></div>`;
  $("#nm").addEventListener("input",e=>{S.name=e.target.value;save()});
 }
