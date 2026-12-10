@@ -84,6 +84,22 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .big{font-family:"Baloo 2";font-size:54px;font-weight:800;text-align:center;margin:8px 0}
 .link{display:block;text-align:center;margin-top:18px;color:var(--blue);font-weight:700;text-decoration:none;font-size:19px}
 @media (max-width:420px){.pad{grid-template-columns:repeat(4,1fr)}.opt{min-width:80px;font-size:24px}.eq{font-size:26px}.slot{min-width:60px}.qt{font-size:20px}}
+.fxb{width:40px;height:40px;border-radius:12px;background:var(--card);box-shadow:var(--shadow);font-size:22px;display:grid;place-items:center;flex:none}
+.fxb.onm{background:#ffd43b;animation:pop 1s infinite}
+#buddy{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;z-index:30;display:flex;flex-direction:column;align-items:center;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+#buddy.show{transform:translate(-50%,-50%) scale(1);opacity:1}
+#buddy .be{font-size:110px;line-height:1;filter:drop-shadow(0 8px 10px rgba(0,0,0,.2));animation:wig .5s ease-in-out 2}
+#buddy .bt{white-space:nowrap;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:34px;color:#2b8a3e;background:#fff;border-radius:18px;padding:2px 18px;box-shadow:0 6px 16px rgba(0,0,0,.15);margin-top:6px}
+#buddy.sad .be{animation:shake .4s 2}
+@keyframes wig{25%{transform:rotate(-12deg) scale(1.1)}75%{transform:rotate(12deg) scale(1.1)}}
+#stk{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;background:rgba(0,0,0,.35);z-index:40;opacity:0;pointer-events:none;transition:.3s}
+#stk.show{opacity:1}
+#stk .sk{font-size:150px;animation:spin 1s cubic-bezier(.3,1.6,.5,1)}
+#stk .st{text-align:center;padding:0 20px;font-family:"Baloo 2",sans-serif;font-size:30px;font-weight:800;color:#fff;text-shadow:0 3px 8px rgba(0,0,0,.4)}
+@keyframes spin{from{transform:scale(0) rotate(-200deg)}to{transform:scale(1) rotate(0)}}
+@media (max-width:480px){.top h2{font-size:17px!important}.top{gap:6px!important}.back{width:44px!important;height:44px!important}}
+.shelf{background:var(--card);border-radius:22px;padding:14px 16px;box-shadow:var(--shadow);margin-top:16px}
+.shelf .sh{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:34px}
 </style></head><body>
 <div class="wrap" id="app"></div><div class="toast" id="toast"></div><div class="confetti" id="conf"></div>
 <script>
@@ -139,13 +155,14 @@ let vv=null;function pv(){try{vv=speechSynthesis.getVoices().find(v=>/^vi/i.test
 try{pv();speechSynthesis.onvoiceschanged=pv}catch(e){}
 function say(t){try{pv();speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/–/g," trừ ").replace(/\+/g," cộng ").replace(/=/g," bằng ").replace(/…/g," mấy "));u.lang="vi-VN";if(vv)u.voice=vv;u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
 const HAS_SS="speechSynthesis" in window;
-function topBar(t,back){return `<div class="top">${back?`<button class="back" onclick="${back}" aria-label="Quay lại">⬅️</button>`:""}<h2>${t}</h2><div class="pill">⭐ <span>${S.stars}</span></div></div>`}
+function topBar(t,back){return `<div class="top">${back?`<button class="back" onclick="${back}" aria-label="Quay lại">⬅️</button>`:""}<h2>${t}</h2>${fxBtns()}<div class="pill">⭐ <span>${S.stars}</span></div></div>`}
 
 /* ---------- home ---------- */
 function home(){
  app.innerHTML=topBar("Bé vui ôn Toán 1","")+`<div class="hero"><div class="mascot">🦉</div><h1>Bé vui ôn Toán</h1><p>Ôn tập cuối học kì I · Chọn một đề để bắt đầu!</p></div>
  <div class="grid">${DE.map((d,i)=>`<button class="de" style="background:${d.bg}" onclick="start(${i})"><div class="n">${d.ten}</div><div class="t">10 trạm thử thách</div><div class="best">${S.best[i]!=null?"🏅 Đề gốc: "+S.best[i]+"/10":"Chưa chơi"}${S.bestV&&S.bestV[i]!=null?" · 🎲 "+S.bestV[i]+"/10":""}</div><span class="e">${d.emo}</span></button>`).join("")}</div>
  <button class="extra" onclick="race()"><span class="ic">🏎️</span><span><b>Đua xe tính nhẩm</b><small>Luyện thêm phép cộng, trừ trong phạm vi 10</small></span></button>
+ ${stickerShelf()}
  <a class="link" href="./">📚 Sang phần ôn Tiếng Việt</a>`;
 }
 /* ---------- play ---------- */
@@ -259,5 +276,44 @@ key=function(k){if(R&&document.getElementById("rs")){ if(k==="x"||k==="+"||k==="
   else{el.classList.add("bad");toast("Đáp án đúng: "+q.ans,true);setTimeout(()=>{R.n++;R.q=newQ();drawRace()},1100)}return}
  _key(k)};
 const _home=home;home=function(){R=null;G=null;_home()};
+/* ===== Âm thanh, thú cưng khen, sticker (dùng chung) ===== */
+const FX=(()=>{let ctx=null,on=true,mus=false,mt=null,step=0;
+ try{const x=JSON.parse(localStorage.getItem("fxSet")||"null");if(x)on=x.on!==false}catch(e){}
+ function C(){if(!ctx){try{ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(ctx.state==="suspended")ctx.resume();return ctx}
+ function tone(f,t0,d,type,v){const c=C();if(!c)return;const t=c.currentTime+t0,o=c.createOscillator(),g=c.createGain();o.type=type||"sine";o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v||.16,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.05)}
+ const S=(fn)=>(...a)=>{if(on)fn(...a)};
+ /* nhạc nền: giai điệu ngũ cung vui, tự sáng tác */
+ const MEL=[523,587,659,784,659,587,523,0,659,784,880,784,659,587,523,0,784,880,1047,880,784,659,587,523,587,659,587,523,0,0,0,0];
+ function startMusic(){stopMusic();mt=setInterval(()=>{const f=MEL[step++%MEL.length];if(f&&on)tone(f,0,.28,"triangle",.045);if(step%8===1&&on)tone(MEL[step%MEL.length]/2||262,0,.5,"sine",.04)},260)}
+ function stopMusic(){if(mt){clearInterval(mt);mt=null}}
+ return{
+  ok:S(()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.08,.25,"triangle",.18))),
+  bad:S(()=>{tone(260,0,.16,"square",.06);tone(196,.14,.28,"square",.06)}),
+  tap:S(()=>tone(900,0,.05,"sine",.06)),
+  star:S(()=>{tone(1319,0,.12,"sine",.1);tone(1760,.08,.18,"sine",.09)}),
+  win:S(()=>[523,523,523,659,784,659,784,1047,1047].forEach((f,i)=>tone(f,i*.13,.32,"triangle",.2))),
+  get on(){return on},get mus(){return mus},
+  toggle(){on=!on;try{localStorage.setItem("fxSet",JSON.stringify({on}))}catch(e){}if(!on){stopMusic();mus=false}fxRefresh();if(on)FX.tap()},
+  music(){C();mus=!mus;if(mus){if(!on){on=true}startMusic()}else stopMusic();fxRefresh()}
+ }})();
+function fxBtns(){return `<button class="fxb" onclick="FX.toggle()" aria-label="Bật tắt âm thanh">${FX.on?"🔊":"🔇"}</button><button class="fxb${FX.mus?" onm":""}" onclick="FX.music()" aria-label="Nhạc nền">🎵</button>`}
+function fxRefresh(){document.querySelectorAll(".fxb").forEach((b,i)=>{if(b.getAttribute("onclick")==="FX.toggle()")b.textContent=FX.on?"🔊":"🔇";else b.classList.toggle("onm",FX.mus)})}
+const BUD_OK=["🦉","🐣","🐶","🐱","🐰","🐼","🐯","🦊","🐨","🐸"],BUD_TXT=["Giỏi quá!","Tuyệt vời!","Đúng rồi!","Hoan hô!","Siêu quá!"];
+function buddy(good){let b=document.getElementById("buddy");if(!b){b=document.createElement("div");b.id="buddy";document.body.appendChild(b)}
+ b.innerHTML=good?`<span class="be">${BUD_OK[Math.random()*BUD_OK.length|0]}</span><span class="bt">${BUD_TXT[Math.random()*BUD_TXT.length|0]}</span>`:`<span class="be">🤔</span><span class="bt" style="color:#e8590c">Thử lại nào!</span>`;
+ b.className="show"+(good?"":" sad");clearTimeout(b._h);b._h=setTimeout(()=>b.className="",950)}
+const STK="🦁🐯🐻🐼🐨🐰🦊🐸🐵🐧🐤🦄🐳🐬🐙🦋🐞🐢🦖🐝🦒🐘🦓🦔🐿️🦜🦩🐠🦀🐌".match(/\p{Extended_Pictographic}️?/gu);
+function giveSticker(){let st=[];try{st=JSON.parse(localStorage.getItem("stickers")||"[]")}catch(e){}const s=STK[Math.random()*STK.length|0];st.push(s);try{localStorage.setItem("stickers",JSON.stringify(st.slice(-60)))}catch(e){}
+ let b=document.getElementById("stk");if(!b){b=document.createElement("div");b.id="stk";document.body.appendChild(b)}
+ b.innerHTML=`<div class="sk">${s}</div><div class="st">Con nhận được sticker mới!</div>`;b.className="show";clearTimeout(b._h);b._h=setTimeout(()=>b.className="",2200);return s}
+function stickerShelf(){let st=[];try{st=JSON.parse(localStorage.getItem("stickers")||"[]")}catch(e){}
+ return `<div class="shelf"><div class="fun" style="font-size:20px">🎁 Bộ sưu tập sticker của con (${st.length})</div><div class="sh">${st.length?st.map(s=>`<span>${s}</span>`).join(""):'<small style="color:var(--muted)">Làm xong một phần để nhận sticker nhé!</small>'}</div></div>`}
+document.addEventListener("click",e=>{if(e.target.closest("button,a")&&!e.target.closest(".fxb"))FX.tap()},true);
+
+const _st=star;star=function(n){FX.star();_st(n)};
+const _to=toast;toast=function(m,b){if(b){FX.bad();buddy(false)}_to(m,b)};
+const _dn=done;done=function(){FX.ok();buddy(true);_dn()};
+const _fn=finish;finish=function(){_fn();setTimeout(()=>{FX.win();giveSticker()},1000)};
+const _dr=drawRace;drawRace=function(){_dr();if(R&&R.n>=10){FX.win();setTimeout(giveSticker,900)}};
 home();
 </script></body></html>
