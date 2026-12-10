@@ -156,6 +156,12 @@ function start(i){
  <button class="extra" onclick="play(${i},'g')"><span class="ic" style="background:#d0ebff">📘</span><span><b>Làm đề gốc</b><small>Đúng số trong đề, đáp án đổi chỗ mỗi lần chơi${S.best[i]!=null?" · 🏅 "+S.best[i]+"/10":""}</small></span></button>
  <button class="extra" onclick="play(${i},'v')"><span class="ic" style="background:#ffe8cc">🎲</span><span><b>Luyện tập đổi số</b><small>Cùng dạng bài, số mới mỗi lần chơi${S.bestV&&S.bestV[i]!=null?" · 🏅 "+S.bestV[i]+"/10":""}</small></span></button>`;scrollTo(0,0)}
 function play(i,m){G={d:i,k:0,score:0,res:[],mode:m,q:m==="v"?variant(DE[i].q):DE[i].q};show()}
+
+/* hình minh họa câu 10 vẽ theo số mới */
+function eqnPic(q){const [a,op,b]=q.ans[0],em={1:"🦆",2:"🎈",3:"🐟"}[G.d+1];
+ const row=(n,st="")=>`<span style="display:inline-grid;grid-template-columns:repeat(${Math.min(n,5)},auto);gap:2px 4px;justify-content:center;border:2px dashed #74c0fc;border-radius:14px;padding:6px 8px;background:#fff">${Array.from({length:n},()=>`<span style="font-size:38px;${st}">${em}</span>`).join("")}</span>`;
+ if(op==="+")return `<div class="pic" style="display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;background:#e7f5ff;padding:14px">${row(a)}<span style="font-size:34px;font-weight:800;color:#1c7ed6">+</span>${row(b)}</div>`;
+ return `<div class="pic" style="display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;background:#fff4e6;padding:14px">${row(a-b)}<span style="font-size:24px;color:#aaa;margin:0 4px">bay mất ➜</span>${row(b,"opacity:.35;transform:translateY(-6px) rotate(-12deg)")}<div style="width:100%;text-align:center;font-size:16px;color:#888">(${b} quả mờ là quả bị bay mất)</div></div>`}
 /* ---------- variant generator (giữ dạng bài, phạm vi 10) ---------- */
 const RN=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 function near(c){const s=new Set([c]);let g=0;while(s.size<3&&g++<50){const x=c+[-2,-1,1,2,3][RN(0,4)];if(x>=0&&x<=10)s.add(x)}return [...s]}
@@ -187,7 +193,7 @@ function show(){
  if(q.k==="calc"){G.left=q.items.length;body=q.items.map((it,j)=>`<div class="eq">${it[0]} = <span class="slot" data-j="${j}" onclick="focusSlot(this)">?</span></div>`).join("")+pad(false)}
  if(q.k==="cmp"){G.left=q.items.length;body=q.items.map((it,j)=>`<div class="eq" style="justify-content:center">${it[0]} <span class="slot" id="c${j}">?</span> ${it[1]}</div><div class="opts" style="justify-content:center;margin-bottom:10px">${[">","<","="].map(s=>`<button class="opt" style="min-width:70px" onclick="cmp(this,${j},'${s}')">${s}</button>`).join("")}</div>`).join("")}
  if(q.k==="count"){G.left=q.items.length;body=`<img class="pic" src="${IMG[q.img]}" alt="" style="max-height:200px">`+q.items.map((it,j)=>`<div class="eq" style="font-size:24px">Có <span class="slot" data-j="${j}" onclick="focusSlot(this)">?</span> ${it[0]}.</div>`).join("")+pad(false)}
- if(q.k==="eqn"){G.left=1;body=`${G.mode==="v"?"":`<img class="pic" src="${IMG[q.img]}" alt="" style="max-height:150px">`}<p style="margin:6px 0">Viết phép tính thích hợp vào ô trống:</p><div class="eq" style="justify-content:center">${[0,1,2].map(j=>`<span class="slot" data-j="${j}" onclick="focusSlot(this)">?</span>`).join("")} = <span class="slot" data-j="3" onclick="focusSlot(this)">?</span></div>`+pad(true)+`<div class="btns"><button class="btn b" onclick="checkEqn()">✔️ Kiểm tra</button></div>`}
+ if(q.k==="eqn"){G.left=1;body=`${G.mode==="v"?eqnPic(q):`<img class="pic" src="${IMG[q.img]}" alt="" style="max-height:150px">`}<p style="margin:6px 0">Viết phép tính thích hợp vào ô trống:</p><div class="eq" style="justify-content:center">${[0,1,2].map(j=>`<span class="slot" data-j="${j}" onclick="focusSlot(this)">?</span>`).join("")} = <span class="slot" data-j="3" onclick="focusSlot(this)">?</span></div>`+pad(true)+`<div class="btns"><button class="btn b" onclick="checkEqn()">✔️ Kiểm tra</button></div>`}
  app.innerHTML=topBar(`${d.ten} · Câu ${G.k+1}/10`,"home()")+road()+`<div class="box">${head}${body}<div class="hint" id="hint">💡 ${q.h}</div></div>
   <div class="btns"><button class="btn o" onclick="$('#hint').classList.add('show')">💡 Gợi ý</button><button class="btn b hide" id="next" style="display:none" onclick="next()">Câu tiếp ➡️</button></div>`;
  const f=document.querySelector(".slot[data-j]");if(f)focusSlot(f);

@@ -157,6 +157,7 @@ const ACTS=[
  {k:"bt",ic:"✏️",bg:"#e5dbff",t:"Bài tập Tiếng Việt",s:"Điền chữ, nối câu, viết tiếp"},
  {k:"nv",ic:"🎧",bg:"#ffdeeb",t:"Nghe – viết",s:"Nghe rồi viết vào vở"}];
 
+const nm=i=>i===3?"Đề trộn":"Bài "+(i+1);
 const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 /* ---------- state ---------- */
 let S={stars:0,done:{},name:""};
@@ -196,9 +197,10 @@ function home(){
  app.innerHTML=topBar("Bé ôn tập Tiếng Việt 1","")+`
  <div class="hero"><div class="mascot">🦉</div><h1>Bé ôn tập cuối học kì I</h1><p>Chọn một bài để bắt đầu nhé!</p>
  <p style="margin-top:12px"><input class="nameIn" id="nm" placeholder="✍️ Tên của con" value="${S.name||""}"></p></div>
- <div class="grid g3" style="margin-top:16px">${BAI.map((b,i)=>{const d=ACTS.filter(a=>S.done[i+"_"+a.k]).length;return `
-  <button class="bai" style="background:${b.color}" onclick="menu(${i})"><div class="n">Bài ${i+1}</div><div class="t">${b.ten}</div>
+ <div class="grid g3" style="margin-top:16px">${BAI.slice(0,3).map((b,i)=>{const d=ACTS.filter(a=>S.done[i+"_"+a.k]).length;return `
+  <button class="bai" style="background:${b.color}" onclick="menu(${i})"><div class="n">${i===3?"Đề trộn":"Bài "+(i+1)}</div><div class="t">${b.ten}</div>
   <div class="pg"><i style="width:${d/6*100}%"></i></div><div class="t" style="font-size:15px;margin-top:4px">Đã xong ${d}/6 phần</div><span class="e">${b.emoji}</span></button>`}).join("")}</div>
+ <button class="act" onclick="mix()" style="margin-top:16px;width:100%;background:linear-gradient(135deg,#fff3bf,#ffe8cc)"><span class="ic" style="background:#ffd43b">🎲</span><span><b>Đề trộn – mỗi lần một khác</b><small>Trộn vần, từ, bài đọc, bài tập của 3 đề</small></span><span class="ck">▶️</span></button>
  <a class="act" href="toan.html" style="margin-top:16px;text-decoration:none;color:inherit"><span class="ic" style="background:#d0ebff">🔢</span><span><b>Bé vui ôn Toán</b><small>Chơi 3 đề Toán cuối học kì I và đua xe tính nhẩm</small></span><span class="ck">▶️</span></a>
  <div class="foot">Lớp 1 · Ôn tập cuối học kì I · Trường PTNT TH-THCS Tân Thành<br><button class="mini" style="display:inline-grid;margin-top:8px;font-size:15px;width:auto" onclick="resetAll()">↺ Làm lại từ đầu</button></div>`;
  $("#nm").addEventListener("input",e=>{S.name=e.target.value;save()});
@@ -206,8 +208,8 @@ function home(){
 function resetAll(){S.stars=0;S.done={};save();home()}
 function menu(i){
  const b=BAI[i];
- app.innerHTML=topBar(`Bài ${i+1}: ${b.ten}`,"home()")+`
- <div class="box" style="background:${b.color};color:#fff;text-align:center"><div style="font-size:54px">${b.emoji}</div><div class="fun" style="font-size:24px">${S.name?("Cố lên "+S.name+"!"):"Cố lên con nhé!"}</div><div>Làm lần lượt từng phần để nhận thật nhiều ⭐</div></div>
+ app.innerHTML=topBar(`${i===3?"🎲 Đề trộn":"Bài "+(i+1)+": "+b.ten}`,"home()")+`
+ <div class="box" style="background:${b.color};color:#fff;text-align:center"><div style="font-size:54px">${b.emoji}</div><div class="fun" style="font-size:24px">${S.name?("Cố lên "+S.name+"!"):"Cố lên con nhé!"}</div><div>Làm lần lượt từng phần để nhận thật nhiều ⭐</div>${i===3?`<button class="btn o" style="margin-top:10px" onclick="mix()">🎲 Tạo đề khác</button>`:""}</div>
  <div class="grid g2">${ACTS.map(a=>`<button class="act${S.done[i+"_"+a.k]?" done":""}" onclick="go(${i},'${a.k}')"><span class="ic" style="background:${a.bg}">${a.ic}</span><span><b>${a.t}</b><small>${a.s}</small></span><span class="ck">${S.done[i+"_"+a.k]?"✅":"▶️"}</span></button>`).join("")}</div>`;
  scrollTo(0,0);
 }
@@ -215,10 +217,32 @@ function go(i,k){({van:readTiles,tu:readTiles,doan:readDoan,dh:docHieu,bt:baiTap
 function finishBtn(i,k,label){return `<div class="btns" style="justify-content:center;margin-top:18px"><button class="btn g" onclick="finish(${i},'${k}')">${label||"🎉 Con làm xong rồi!"}</button></div>`}
 function finish(i,k){if(!S.done[i+"_"+k])addStar(3);markDone(i,k);cheer();setTimeout(()=>menu(i),900)}
 
+
+/* ---------- đề trộn từ 3 đề ---------- */
+const POOL={
+ ck:{p:"c / k",opts:["c","k"],items:[["thước ","ẻ","k"],["quả ","am","c"],["","ì cọ","k"],["","ủ lạc","c"],["cái ","éo","k"],["","on voi","c"]]},
+ ggh:{p:"g / gh",opts:["g","gh"],items:[["","ế gỗ","gh"],["con ","à","g"],["con ","ẹ","gh"],["","ói quà","g"],["bàn ","ế","gh"],["","áy vang","g"]]},
+ ngngh:{p:"ng / ngh",opts:["ng","ngh"],items:[["","ỉ hè","ngh"],["bé ","ủ say","ng"],["","õ nhỏ","ng"],["","ỉ ngơi","ngh"],["","ôi sao","ng"],["","e kể","ngh"]]},
+ q2:[[{q:"Biển như thế nào?",o:["Xanh và rộng lắm.","Nhỏ và đục.","Đầy rác."],a:0}],[{q:"Ai giúp ông nhổ cỏ?",o:["Bà.","Mẹ.","Lan."],a:2}],[{q:"Mùa hè, sen nở màu gì?",o:["Trắng.","Hồng.","Vàng."],a:1}]],
+ extra:["cá heo","con ếch","con thỏ"]};
+const pickN=(a,n)=>SH(a).slice(0,n);
+function mix(){
+ const all=k=>BAI.slice(0,3).flatMap(b=>k(b));
+ const di=Math.random()*3|0,oi=Math.random()*3|0,src=BAI[di],dh=JSON.parse(JSON.stringify(src.dh));
+ dh.c2=SH([src.dh.c2,...POOL.q2[di]])[0];
+ const pics=pickN(all(b=>b.dh.pics),4);dh.pics=pics;dh.words=SH([...pics.map(p=>p[1]),POOL.extra[Math.random()*3|0]]);
+ const pairs=pickN(all(b=>b.viet.noi.a.map((a,j)=>[a,b.viet.noi.b[b.viet.noi.k[j]]])),2);
+ const types=pickN([POOL.ck,POOL.ggh,POOL.ngngh],2).map(g=>({p:g.p,opts:g.opts,items:pickN(g.items,2)}));
+ const tp=BAI[Math.random()*3|0];
+ BAI[3]={color:"linear-gradient(135deg,#ffb703,#fb5607)",emoji:"🎲",ten:"Đề trộn",
+  van:pickN(all(b=>b.van),5),tu:pickN(all(b=>b.tu),5),doan:BAI[oi].doan,dh,
+  viet:{van:pickN(all(b=>b.viet.van),4),tu:pickN(all(b=>b.viet.tu),2),cau:BAI[Math.random()*3|0].viet.cau,bt1:types,
+   noi:{a:pairs.map(p=>p[0]),b:pairs.map(p=>p[1]),k:[0,1]},tiep:tp.viet.tiep}};
+ ACTS.forEach(a=>delete S.done["3_"+a.k]);save();menu(3);toast("Đã tạo đề mới! 🎲")}
 /* 1-2 đọc vần / từ */
 function readTiles(i,k){
  const list=BAI[i][k],isV=k==="van";
- app.innerHTML=topBar(`${isV?"🔤 Đọc vần":"📖 Đọc từ ngữ"} – Bài ${i+1}`,`menu(${i})`)+`
+ app.innerHTML=topBar(`${isV?"🔤 Đọc vần":"📖 Đọc từ ngữ"} – ${i===3?"Đề trộn":"Bài "+(i+1)}`,`menu(${i})`)+`
  <div class="box"><p class="tip">👉 Con đọc to từng ô. ${canSpeak()?"Bấm 🔊 để nghe đọc mẫu. ":""}Đọc được thì bấm ⭐.</p>
  <div class="tiles">${list.map((w,j)=>`<div class="tile${isV?" v":""}" id="t${j}"><span class="w">${w}</span><div class="row">${spk(w)}<button class="mini" onclick="okTile(${j})" aria-label="Con đọc được">⭐</button></div></div>`).join("")}</div></div>`+finishBtn(i,k);
 }
@@ -229,7 +253,7 @@ function passage(d){return `<p class="ptitle">${d.t}</p>${IMG[d.img]?`<img class
 function hl(el){document.querySelectorAll(".passage .s.on").forEach(x=>x.classList.remove("on"));el.classList.add("on");speak(el.textContent)}
 function readDoan(i,k){
  const d=BAI[i].doan;
- app.innerHTML=topBar(`🐣 Đọc đoạn – Bài ${i+1}`,`menu(${i})`)+`
+ app.innerHTML=topBar(`🐣 Đọc đoạn – ${i===3?"Đề trộn":"Bài "+(i+1)}`,`menu(${i})`)+`
  <div class="box"><p class="tip">👉 Chạm vào từng câu để tô sáng${canSpeak()?" và nghe đọc":""}. Con đọc to cả đoạn nhé!</p>${passage(d)}
  <div class="btns">${canSpeak()?`<button class="btn spk" data-say="${d.t}. ${d.s.join(" ")}" data-rate="0.8">🔊 Nghe cả đoạn</button>`:""}<button class="btn o" onclick="stepRead()">👆 Đọc từng câu</button></div></div>`+finishBtn(i,k,"🎉 Con đọc xong rồi!");
  window._sj=-1;
@@ -239,7 +263,7 @@ function stepRead(){const ss=[...document.querySelectorAll(".passage .s")];_sj=(
 /* 4 đọc hiểu */
 function docHieu(i,k){
  const d=BAI[i].dh;
- app.innerHTML=topBar(`🧠 Đọc hiểu – Bài ${i+1}`,`menu(${i})`)+`
+ app.innerHTML=topBar(`🧠 Đọc hiểu – ${i===3?"Đề trộn":"Bài "+(i+1)}`,`menu(${i})`)+`
  <div class="box"><p class="tip">👉 Con đọc kĩ bài đọc, sau đó trả lời các câu hỏi bên dưới.</p>${passage(d)}
  ${canSpeak()?`<div class="btns"><button class="btn spk" data-say="${d.t}. ${d.s.join(" ")}" data-rate="0.8">🔊 Nghe cả bài</button></div>`:""}</div>
  <div class="box"><p class="q"><span class="qn">Câu 1</span>Nối hình với từ ngữ đúng.</p><p class="tip">Chạm vào một hình, rồi chạm vào từ đúng. (Có 1 từ thừa đấy!)</p>
@@ -262,7 +286,7 @@ function pick(el,j,a){const box=el.closest(".box");if(box.dataset.ok)return;if(j
 /* 5 bài tập */
 function baiTap(i,k){
  const v=BAI[i].viet;
- app.innerHTML=topBar(`✏️ Bài tập – Bài ${i+1}`,`menu(${i})`)+`
+ app.innerHTML=topBar(`✏️ Bài tập – ${i===3?"Đề trộn":"Bài "+(i+1)}`,`menu(${i})`)+`
  <div class="box"><p class="q"><span class="qn">Câu 1</span>Chọn chữ đúng điền vào chỗ trống.</p>
  ${v.bt1.map((g,gi)=>`<p class="tip" style="margin:14px 0 4px"><b style="color:var(--orange);font-size:22px">${g.p}</b></p>${g.items.map((it,ii)=>`
    <div class="fill" id="f${gi}${ii}"><span>${it[0]}</span><span class="blank">?</span><span>${it[1]}</span></div>
@@ -287,7 +311,7 @@ function selB(el,i){const v=BAI[i].viet.noi;if(el.classList.contains("paired"))r
 /* 6 nghe – viết */
 function ngheViet(i,k){
  const v=BAI[i].viet,items=[...v.van.map(x=>["Vần",x]),...v.tu.map(x=>["Từ",x])];
- app.innerHTML=topBar(`🎧 Nghe – viết – Bài ${i+1}`,`menu(${i})`)+`
+ app.innerHTML=topBar(`🎧 Nghe – viết – ${i===3?"Đề trộn":"Bài "+(i+1)}`,`menu(${i})`)+`
  <div class="box"><p class="tip">👉 ${canSpeak()?"Bấm 🔊 nghe đọc (hoặc nhờ bố mẹ đọc)":"Nhờ bố mẹ đọc cho con"}, con viết vào vở ô li. Viết xong bấm 👀 để xem chữ và tự kiểm tra.</p>
  <h3>1. Viết vần</h3>${items.slice(0,4).map((x,j)=>row(x,j)).join("")}
  <h3 style="margin-top:14px">2. Viết từ ngữ</h3>${items.slice(4).map((x,j)=>row(x,j+4)).join("")}</div>
