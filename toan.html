@@ -125,6 +125,7 @@ const DE=[
  {t:"Trong bể có 4 con cá, mẹ thả thêm 5 con cá. Hỏi trong bể có tất cả bao nhiêu con cá?",k:"eqn",img:"d3_10",ans:[[4,"+",5,9],[5,"+",4,9]],h:"\"Thả thêm\" thì con làm phép tính cộng."}]}
 ];
 
+const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 /* ---------- state ---------- */
 let S={best:{},stars:0};try{const x=JSON.parse(localStorage.getItem("onToanHK1")||"null");if(x)S=Object.assign(S,x)}catch(e){}
 function save(){try{localStorage.setItem("onToanHK1",JSON.stringify(S))}catch(e){}}
@@ -143,56 +144,79 @@ function topBar(t,back){return `<div class="top">${back?`<button class="back" on
 /* ---------- home ---------- */
 function home(){
  app.innerHTML=topBar("Bé vui ôn Toán 1","")+`<div class="hero"><div class="mascot">🦉</div><h1>Bé vui ôn Toán</h1><p>Ôn tập cuối học kì I · Chọn một đề để bắt đầu!</p></div>
- <div class="grid">${DE.map((d,i)=>`<button class="de" style="background:${d.bg}" onclick="start(${i})"><div class="n">${d.ten}</div><div class="t">10 trạm thử thách</div><div class="best">${S.best[i]!=null?"🏅 Điểm cao nhất: "+S.best[i]+"/10":"Chưa chơi"}</div><span class="e">${d.emo}</span></button>`).join("")}</div>
+ <div class="grid">${DE.map((d,i)=>`<button class="de" style="background:${d.bg}" onclick="start(${i})"><div class="n">${d.ten}</div><div class="t">10 trạm thử thách</div><div class="best">${S.best[i]!=null?"🏅 Đề gốc: "+S.best[i]+"/10":"Chưa chơi"}${S.bestV&&S.bestV[i]!=null?" · 🎲 "+S.bestV[i]+"/10":""}</div><span class="e">${d.emo}</span></button>`).join("")}</div>
  <button class="extra" onclick="race()"><span class="ic">🏎️</span><span><b>Đua xe tính nhẩm</b><small>Luyện thêm phép cộng, trừ trong phạm vi 10</small></span></button>
  <a class="link" href="./">📚 Sang phần ôn Tiếng Việt</a>`;
 }
 /* ---------- play ---------- */
 let G=null;
-function start(i){G={d:i,k:0,score:0,res:[]};show()}
-function road(){return `<div class="road">${DE[G.d].q.map((_,j)=>`<div class="st ${j===G.k?"cur":""} ${G.res[j]===1?"ok":G.res[j]!=null?"half":""}">${j+1}</div>`).join("")}</div>`}
+function start(i){
+ const d=DE[i];
+ app.innerHTML=topBar(d.ten,"home()")+`<div class="hero"><div class="mascot">${d.emo}</div><h1 style="font-size:38px">${d.ten}</h1><p>Con muốn chơi kiểu nào?</p></div>
+ <button class="extra" onclick="play(${i},'g')"><span class="ic" style="background:#d0ebff">📘</span><span><b>Làm đề gốc</b><small>Đúng số trong đề, đáp án đổi chỗ mỗi lần chơi${S.best[i]!=null?" · 🏅 "+S.best[i]+"/10":""}</small></span></button>
+ <button class="extra" onclick="play(${i},'v')"><span class="ic" style="background:#ffe8cc">🎲</span><span><b>Luyện tập đổi số</b><small>Cùng dạng bài, số mới mỗi lần chơi${S.bestV&&S.bestV[i]!=null?" · 🏅 "+S.bestV[i]+"/10":""}</small></span></button>`;scrollTo(0,0)}
+function play(i,m){G={d:i,k:0,score:0,res:[],mode:m,q:m==="v"?variant(DE[i].q):DE[i].q};show()}
+/* ---------- variant generator (giữ dạng bài, phạm vi 10) ---------- */
+const RN=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function near(c){const s=new Set([c]);let g=0;while(s.size<3&&g++<50){const x=c+[-2,-1,1,2,3][RN(0,4)];if(x>=0&&x<=10)s.add(x)}return [...s]}
+function mkOpts(c){const o=SH(near(c)).map(String);return{o,a:o.indexOf(String(c))}}
+function val(e){const t=e.split(" ");let v=+t[0];for(let i=1;i<t.length;i+=2)v=t[i]==="+"?v+ +t[i+1]:v- +t[i+1];return v}
+function regen(e){const t=e.split(" ");if(t.length===1)return String(RN(0,10));for(let k=0;k<300;k++){let v=RN(1,10),ok=true,out=[String(v)];for(let i=1;i<t.length;i+=2){const n=RN(1,9);v=t[i]==="+"?v+n:v-n;if(v<0||v>10){ok=false;break}out.push(t[i],String(n))}if(ok&&out.join(" ")!==e)return out.join(" ")}return e}
+function variant(Q){return Q.map(q0=>{const q=JSON.parse(JSON.stringify(q0));
+ if(q.k==="mc"&&/lớn nhất|bé nhất/.test(q.t)){const big=/lớn nhất/.test(q.t),s=new Set();while(s.size<4)s.add(RN(0,10));const n=[...s],c=big?Math.max(...n):Math.min(...n);const others=SH(n.filter(x=>x!==c)).slice(0,2);const o=SH([c,...others]).map(String);q.t=`Số ${big?"lớn":"bé"} nhất trong các số ${n.join(", ")} là:`;q.o=o;q.a=o.indexOf(String(c))}
+ else if(q.k==="mc"&&/chỗ chấm/.test(q.t)){let t,c;
+  if(/^… \+/.test(q.t.split(": ")[1])){const b=RN(1,8),r=RN(b+1,10);c=r-b;t=`… + ${b} = ${r}`}
+  else if(/–/.test(q.t)){const a=RN(3,10),r=RN(0,a-1);c=a-r;t=`${a} – … = ${r}`}
+  else{const a=RN(1,8),r=RN(a+1,10);c=r-a;t=`${a} + … = ${r}`}
+  q.t="Số thích hợp điền vào chỗ chấm: "+t;const m=mkOpts(c);q.o=m.o;q.a=m.a}
+ else if(q.k==="mc2"){q.parts=q.parts.map(p=>{const e=regen(p.e.replace(" = ?",""));const m=mkOpts(val(e));return{e:e+" = ?",o:m.o,a:m.a}})}
+ else if(q.k==="calc"){q.items=q.items.map(([e])=>{const n=regen(e);return[n,val(n)]})}
+ else if(q.k==="cmp"){q.items=q.items.map(([l,r])=>{let L=regen(l),Rr=regen(r);if(Math.random()<.3){if(r.split(" ").length===1)Rr=String(val(L));else if(l.split(" ").length===1)L=String(val(Rr))}const a=val(L),b=val(Rr);return[L,Rr,a>b?">":a<b?"<":"="]})}
+ else if(q.k==="eqn"){const plus=q.ans[0][1]==="+";let a,b;if(plus){a=RN(2,8);b=RN(1,10-a)}else{a=RN(4,10);b=RN(1,a-2)}let k=0;q.t=q.t.replace(/\d+/g,()=>String(k++===0?a:b));q.ans=plus?[[a,"+",b,a+b],[b,"+",a,a+b]]:[[a,"–",b,a-b]]}
+ return q})}
+function road(){return `<div class="road">${G.q.map((_,j)=>`<div class="st ${j===G.k?"cur":""} ${G.res[j]===1?"ok":G.res[j]!=null?"half":""}">${j+1}</div>`).join("")}</div>`}
 function show(){
- const d=DE[G.d],q=d.q[G.k];
+ const d=DE[G.d],q=G.q[G.k];
  G.tries=0;G.pts=0;G.left=0;
  let body="";
- const head=`<div class="qh"><span class="qn">Câu ${G.k+1}</span><span class="qt">${q.t}</span>${HAS_SS?`<button class="spk" onclick="say(DE[G.d].q[G.k].t)" aria-label="Nghe đọc">🔊</button>`:""}</div>`;
+ const head=`<div class="qh"><span class="qn">Câu ${G.k+1}</span><span class="qt">${q.t}</span>${HAS_SS?`<button class="spk" onclick="say(G.q[G.k].t)" aria-label="Nghe đọc">🔊</button>`:""}</div>`;
  if(q.k==="mc"){G.left=1;body=opts(q.o,q.a,0)}
  if(q.k==="count2"){G.left=2;body=q.parts.map((p,j)=>`<div class="sub">${"ab"[j]})</div><img class="pic" src="${IMG[p.img]}" alt="">${opts(p.o,p.a,j)}`).join("")}
  if(q.k==="mc2"){G.left=2;body=q.parts.map((p,j)=>`<div class="sub">${"ab"[j]}) <span class="fun" style="font-size:28px">${p.e}</span></div>${opts(p.o,p.a,j)}`).join("")}
- if(q.k==="pics"){G.left=1;body=`<div class="opts">${q.imgs.map((im,j)=>`<button class="opt pic3" onclick="mc(this,${j},${q.a},0)"><img src="${IMG[im]}" alt="hình ${"ABC"[j]}"><span class="l">${"ABC"[j]}</span></button>`).join("")}</div>`}
+ if(q.k==="pics"){G.left=1;body=`<div class="opts">${SH(q.imgs.map((im,j)=>[im,j])).map(([im,j],pos)=>`<button class="opt pic3" data-j="${j}" onclick="mc(this,${j},${q.a},0)"><img src="${IMG[im]}" alt="hình ${"ABC"[pos]}"><span class="l">${"ABC"[pos]}</span></button>`).join("")}</div>`}
  if(q.k==="calc"){G.left=q.items.length;body=q.items.map((it,j)=>`<div class="eq">${it[0]} = <span class="slot" data-j="${j}" onclick="focusSlot(this)">?</span></div>`).join("")+pad(false)}
  if(q.k==="cmp"){G.left=q.items.length;body=q.items.map((it,j)=>`<div class="eq" style="justify-content:center">${it[0]} <span class="slot" id="c${j}">?</span> ${it[1]}</div><div class="opts" style="justify-content:center;margin-bottom:10px">${[">","<","="].map(s=>`<button class="opt" style="min-width:70px" onclick="cmp(this,${j},'${s}')">${s}</button>`).join("")}</div>`).join("")}
  if(q.k==="count"){G.left=q.items.length;body=`<img class="pic" src="${IMG[q.img]}" alt="" style="max-height:200px">`+q.items.map((it,j)=>`<div class="eq" style="font-size:24px">Có <span class="slot" data-j="${j}" onclick="focusSlot(this)">?</span> ${it[0]}.</div>`).join("")+pad(false)}
- if(q.k==="eqn"){G.left=1;body=`<img class="pic" src="${IMG[q.img]}" alt="" style="max-height:150px"><p style="margin:6px 0">Viết phép tính thích hợp vào ô trống:</p><div class="eq" style="justify-content:center">${[0,1,2].map(j=>`<span class="slot" data-j="${j}" onclick="focusSlot(this)">?</span>`).join("")} = <span class="slot" data-j="3" onclick="focusSlot(this)">?</span></div>`+pad(true)+`<div class="btns"><button class="btn b" onclick="checkEqn()">✔️ Kiểm tra</button></div>`}
+ if(q.k==="eqn"){G.left=1;body=`${G.mode==="v"?"":`<img class="pic" src="${IMG[q.img]}" alt="" style="max-height:150px">`}<p style="margin:6px 0">Viết phép tính thích hợp vào ô trống:</p><div class="eq" style="justify-content:center">${[0,1,2].map(j=>`<span class="slot" data-j="${j}" onclick="focusSlot(this)">?</span>`).join("")} = <span class="slot" data-j="3" onclick="focusSlot(this)">?</span></div>`+pad(true)+`<div class="btns"><button class="btn b" onclick="checkEqn()">✔️ Kiểm tra</button></div>`}
  app.innerHTML=topBar(`${d.ten} · Câu ${G.k+1}/10`,"home()")+road()+`<div class="box">${head}${body}<div class="hint" id="hint">💡 ${q.h}</div></div>
   <div class="btns"><button class="btn o" onclick="$('#hint').classList.add('show')">💡 Gợi ý</button><button class="btn b hide" id="next" style="display:none" onclick="next()">Câu tiếp ➡️</button></div>`;
  const f=document.querySelector(".slot[data-j]");if(f)focusSlot(f);
  scrollTo(0,0);
 }
-function opts(o,a,part){return `<div class="opts">${o.map((x,j)=>`<button class="opt" onclick="mc(this,${j},${a},${part})"><span class="l">${"ABC"[j]}.</span>${x}</button>`).join("")}</div>`}
+function opts(o,a,part){return `<div class="opts">${SH(o.map((x,j)=>[x,j])).map(([x,j],pos)=>`<button class="opt" data-j="${j}" onclick="mc(this,${j},${a},${part})"><span class="l">${"ABC"[pos]}.</span>${x}</button>`).join("")}</div>`}
 function pad(ops){return `<div class="pad">${[0,1,2,3,4,5,6,7,8,9,10].map(n=>`<button onclick="key('${n}')">${n}</button>`).join("")}${ops?`<button class="op" onclick="key('+')">+</button><button class="op" onclick="key('–')">–</button>`:""}<button class="del" onclick="key('x')">⌫</button></div>`}
 /* scoring: each sub-part worth (1/parts); full value on first try, half on second, 0 after */
-function partVal(){const q=DE[G.d].q[G.k];return 1/({mc:1,pics:1,eqn:1,count2:2,mc2:2}[q.k]||q.items.length)}
+function partVal(){const q=G.q[G.k];return 1/({mc:1,pics:1,eqn:1,count2:2,mc2:2}[q.k]||q.items.length)}
 function okPart(first){G.pts+=first?partVal():partVal()/2;star();G.left--;if(G.left<=0)done();else toast(PRAISE[Math.random()*5|0])}
 function done(){G.res[G.k]=G.pts>=.999?1:.5;G.score+=G.pts;confetti();toast(PRAISE[Math.random()*5|0]);const n=$("#next");n.style.display="inline-flex";n.scrollIntoView({behavior:"smooth",block:"center"})}
 function bad(el){toast("Chưa đúng, con thử lại nhé! 💪",true);$("#hint").classList.add("show")}
 const tries={};
 function mc(el,j,a,part){const box=el.parentNode;if(box.dataset.done)return;const key=G.k+"_"+part;tries[key]=(tries[key]||0);
  if(j===a){el.classList.add("good");box.dataset.done=1;box.querySelectorAll("button").forEach(b=>{if(b!==el)b.disabled=true});okPart(tries[key]===0)}
- else{el.classList.add("wrong");setTimeout(()=>el.classList.remove("wrong"),600);tries[key]++;bad();if(tries[key]>=2){box.children[a].classList.add("good");box.dataset.done=1;G.left--;G.res[G.k]=0;if(G.left<=0)done();toast("Đáp án đúng là "+"ABC"[a]+" nhé!",true)}}}
+ else{el.classList.add("wrong");setTimeout(()=>el.classList.remove("wrong"),600);tries[key]++;bad();if(tries[key]>=2){const cb=box.querySelector(`[data-j="${a}"]`);cb.classList.add("good");box.dataset.done=1;G.left--;G.res[G.k]=0;if(G.left<=0)done();toast("Đáp án đúng là "+cb.querySelector(".l").textContent.replace(".","")+" nhé!",true)}}}
 let FS=null;
 function focusSlot(el){if(el.classList.contains("ok"))return;document.querySelectorAll(".slot.on").forEach(s=>s.classList.remove("on"));el.classList.add("on");FS=el}
-function key(k){if(!FS||FS.classList.contains("ok"))return;const q=DE[G.d].q[G.k];
+function key(k){if(!FS||FS.classList.contains("ok"))return;const q=G.q[G.k];
  if(k==="x"){FS.textContent="?";return}
  if(q.k==="eqn"){FS.textContent=k;FS.classList.remove("bad");const all=[...document.querySelectorAll(".slot[data-j]")];const nx=all.find(s=>s.textContent==="?");if(nx)focusSlot(nx);return}
  if(k==="+"||k==="–")return;
  const j=+FS.dataset.j,ans=q.k==="calc"?q.items[j][1]:q.items[j][1];FS.textContent=k;const tk=G.k+"_s"+j;tries[tk]=tries[tk]||0;
  if(+k===ans){FS.classList.remove("on","bad");FS.classList.add("ok");okPart(tries[tk]===0);const nx=[...document.querySelectorAll(".slot[data-j]")].find(s=>!s.classList.contains("ok"));if(nx)focusSlot(nx)}
  else{tries[tk]++;FS.classList.add("bad");setTimeout(()=>{FS&&FS.classList.remove("bad")},400);bad();if(tries[tk]>=2){FS.textContent=ans;FS.classList.remove("on");FS.classList.add("ok");G.left--;G.res[G.k]=0;toast("Kết quả đúng là "+ans+" nhé!",true);if(G.left<=0)done();else{const nx=[...document.querySelectorAll(".slot[data-j]")].find(s=>!s.classList.contains("ok"));if(nx)focusSlot(nx)}}}}
-function cmp(el,j,s){const q=DE[G.d].q[G.k],sl=$("#c"+j);if(sl.classList.contains("ok"))return;const tk=G.k+"_c"+j;tries[tk]=tries[tk]||0;sl.textContent=s;
+function cmp(el,j,s){const q=G.q[G.k],sl=$("#c"+j);if(sl.classList.contains("ok"))return;const tk=G.k+"_c"+j;tries[tk]=tries[tk]||0;sl.textContent=s;
  if(s===q.items[j][2]){sl.classList.add("ok");el.classList.add("good");okPart(tries[tk]===0)}
  else{tries[tk]++;sl.classList.add("bad");el.classList.add("wrong");setTimeout(()=>{sl.classList.remove("bad");el.classList.remove("wrong")},500);bad();if(tries[tk]>=2){sl.textContent=q.items[j][2];sl.classList.add("ok");G.left--;G.res[G.k]=0;toast("Dấu đúng là "+q.items[j][2]+" nhé!",true);if(G.left<=0)done()}}}
-function checkEqn(){const q=DE[G.d].q[G.k],sl=[...document.querySelectorAll(".slot[data-j]")];if(sl[0].classList.contains("ok"))return;
+function checkEqn(){const q=G.q[G.k],sl=[...document.querySelectorAll(".slot[data-j]")];if(sl[0].classList.contains("ok"))return;
  const v=sl.map(s=>s.textContent);if(v.includes("?")){toast("Con điền đủ 4 ô nhé!",true);return}
  const hit=q.ans.some(a=>a[0]==+v[0]&&a[1]===v[1]&&a[2]==+v[2]&&a[3]==+v[3]);const tk=G.k+"_e";tries[tk]=tries[tk]||0;
  if(hit){sl.forEach(s=>{s.classList.remove("on");s.classList.add("ok")});okPart(tries[tk]===0)}
@@ -201,14 +225,14 @@ function checkEqn(){const q=DE[G.d].q[G.k],sl=[...document.querySelectorAll(".sl
 function next(){G.k++;if(G.k>=10)finish();else show()}
 function finish(){
  const sc=Math.round(G.score*10)/10,pt=Math.round(sc+.0001*0),r=Math.round(sc);/* làm tròn như hướng dẫn chấm */
- S.best[G.d]=Math.max(S.best[G.d]??0,r);save();confetti();setTimeout(confetti,700);
+ if(G.mode==="v"){S.bestV=S.bestV||{};S.bestV[G.d]=Math.max(S.bestV[G.d]??0,r)}else S.best[G.d]=Math.max(S.best[G.d]??0,r);save();confetti();setTimeout(confetti,700);
  const st=r>=9?3:r>=7?2:r>=5?1:0;
  app.innerHTML=topBar(DE[G.d].ten+" · Kết quả","home()")+`<div class="box cert"><div class="tro">${st===3?"🏆":st===2?"🥈":st===1?"🥉":"🌱"}</div>
  <div class="fun" style="font-size:24px">Con được</div><div class="sc">${r}/10</div><div class="stars3">${"⭐".repeat(st)}${"☆".repeat(3-st)}</div>
  <p>${r>=9?"Con giỏi lắm! Con đã sẵn sàng cho bài kiểm tra rồi!":r>=7?"Con làm tốt lắm! Ôn thêm một chút nữa nhé!":"Con cố gắng lên! Chơi lại để nhớ bài hơn nhé!"}</p>
- <table class="tbl">${DE[G.d].q.map((q,j)=>`<tr><td>Câu ${j+1}</td><td>${q.t.length>46?q.t.slice(0,44)+"…":q.t}</td><td style="text-align:right">${G.res[j]===1?"✅":G.res[j]===.5?"🟠":"❌"}</td></tr>`).join("")}</table>
+ <table class="tbl">${G.q.map((q,j)=>`<tr><td>Câu ${j+1}</td><td>${q.t.length>46?q.t.slice(0,44)+"…":q.t}</td><td style="text-align:right">${G.res[j]===1?"✅":G.res[j]===.5?"🟠":"❌"}</td></tr>`).join("")}</table>
  <p style="font-size:16px;color:var(--muted)">✅ đúng ngay lần đầu · 🟠 đúng ở lần thử lại · ❌ cần ôn thêm</p>
- <div class="btns"><button class="btn" onclick="start(${G.d})">🔁 Chơi lại</button><button class="btn p" onclick="home()">🏠 Chọn đề khác</button></div></div>`;scrollTo(0,0)}
+ <div class="btns"><button class="btn" onclick="play(${G.d},'${G.mode}')">🔁 Chơi lại</button><button class="btn o" onclick="play(${G.d},'${G.mode==="v"?"g":"v"}')">${G.mode==="v"?"📘 Làm đề gốc":"🎲 Luyện đổi số"}</button><button class="btn p" onclick="home()">🏠 Chọn đề khác</button></div></div>`;scrollTo(0,0)}
 
 /* ---------- race mode ---------- */
 let R=null;

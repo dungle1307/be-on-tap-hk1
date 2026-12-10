@@ -157,6 +157,7 @@ const ACTS=[
  {k:"bt",ic:"✏️",bg:"#e5dbff",t:"Bài tập Tiếng Việt",s:"Điền chữ, nối câu, viết tiếp"},
  {k:"nv",ic:"🎧",bg:"#ffdeeb",t:"Nghe – viết",s:"Nghe rồi viết vào vở"}];
 
+const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 /* ---------- state ---------- */
 let S={stars:0,done:{},name:""};
 try{const x=JSON.parse(localStorage.getItem("onTapHK1")||"null");if(x)S=Object.assign(S,x)}catch(e){}
@@ -242,9 +243,9 @@ function docHieu(i,k){
  <div class="box"><p class="tip">👉 Con đọc kĩ bài đọc, sau đó trả lời các câu hỏi bên dưới.</p>${passage(d)}
  ${canSpeak()?`<div class="btns"><button class="btn spk" data-say="${d.t}. ${d.s.join(" ")}" data-rate="0.8">🔊 Nghe cả bài</button></div>`:""}</div>
  <div class="box"><p class="q"><span class="qn">Câu 1</span>Nối hình với từ ngữ đúng.</p><p class="tip">Chạm vào một hình, rồi chạm vào từ đúng. (Có 1 từ thừa đấy!)</p>
-  <div class="match"><div class="mcol">${d.pics.map((p,j)=>`<button class="pcard" data-p="${j}" onclick="selP(this)"><img src="${IMG[p[0]]}" alt="hình ${j+1}"></button>`).join("")}</div>
-  <div class="mcol">${d.words.map(w=>`<button class="wcard" data-w="${w}" onclick="selW(this,${i})">${w}</button>`).join("")}</div></div></div>
- <div class="box"><p class="q"><span class="qn">Câu 2</span>${d.c2.q}</p>${d.c2.o.map((o,j)=>`<button class="opt" onclick="pick(this,${j},${d.c2.a})"><span class="l">${"ABC"[j]}</span>${o}</button>`).join("")}</div>
+  <div class="match"><div class="mcol">${SH(d.pics.map((p,j)=>[p,j])).map(([p,j])=>`<button class="pcard" data-p="${j}" onclick="selP(this)"><img src="${IMG[p[0]]}" alt="hình ${j+1}"></button>`).join("")}</div>
+  <div class="mcol">${SH(d.words).map(w=>`<button class="wcard" data-w="${w}" onclick="selW(this,${i})">${w}</button>`).join("")}</div></div></div>
+ <div class="box"><p class="q"><span class="qn">Câu 2</span>${d.c2.q}</p>${SH(d.c2.o.map((o,j)=>[o,j])).map(([o,j],pos)=>`<button class="opt" onclick="pick(this,${j},${d.c2.a})"><span class="l">${"ABC"[pos]}</span>${o}</button>`).join("")}</div>
  <div class="box"><p class="q"><span class="qn">Câu 3</span>${d.c3.q}</p><textarea placeholder="Con viết câu trả lời vào đây…"></textarea>
   <div class="btns"><button class="btn p" onclick="this.closest('.box').querySelector('.hint').classList.add('show')">💡 Xem gợi ý</button></div><div class="hint">${d.c3.g}<br><small>Nhớ: đầu câu viết hoa, cuối câu có dấu chấm.</small></div></div>`+finishBtn(i,k);
  window._P=null;window._m=0;
@@ -265,10 +266,10 @@ function baiTap(i,k){
  <div class="box"><p class="q"><span class="qn">Câu 1</span>Chọn chữ đúng điền vào chỗ trống.</p>
  ${v.bt1.map((g,gi)=>`<p class="tip" style="margin:14px 0 4px"><b style="color:var(--orange);font-size:22px">${g.p}</b></p>${g.items.map((it,ii)=>`
    <div class="fill" id="f${gi}${ii}"><span>${it[0]}</span><span class="blank">?</span><span>${it[1]}</span></div>
-   <div class="choice">${g.opts.map(o=>`<button onclick="fillB(this,'${gi}${ii}','${o}','${it[2]}','${it[0]}${it[2]}${it[1]}')">${o}</button>`).join("")}</div>`).join("")}`).join("")}</div>
+   <div class="choice">${SH(g.opts).map(o=>`<button onclick="fillB(this,'${gi}${ii}','${o}','${it[2]}','${it[0]}${it[2]}${it[1]}')">${o}</button>`).join("")}</div>`).join("")}`).join("")}</div>
  <div class="box"><p class="q"><span class="qn">Câu 2</span>Nối ô ở cột A với ô ở cột B cho phù hợp.</p><p class="tip">Chạm vào ô cột A, rồi chạm vào ô cột B.</p>
-  <div class="match"><div class="mcol"><b class="fun" style="text-align:center">A</b>${v.noi.a.map((a,j)=>`<button class="wcard" data-a="${j}" onclick="selA(this)">${a}</button>`).join("")}</div>
-  <div class="mcol"><b class="fun" style="text-align:center">B</b>${v.noi.b.map((b,j)=>`<button class="wcard" data-b="${j}" onclick="selB(this,${i})">${b}</button>`).join("")}</div></div><div id="noiOut"></div></div>
+  <div class="match"><div class="mcol"><b class="fun" style="text-align:center">A</b>${SH(v.noi.a.map((a,j)=>[a,j])).map(([a,j])=>`<button class="wcard" data-a="${j}" onclick="selA(this)">${a}</button>`).join("")}</div>
+  <div class="mcol"><b class="fun" style="text-align:center">B</b>${SH(v.noi.b.map((b,j)=>[b,j])).map(([b,j])=>`<button class="wcard" data-b="${j}" onclick="selB(this,${i})">${b}</button>`).join("")}</div></div><div id="noiOut"></div></div>
  <div class="box"><p class="q"><span class="qn">Câu 3</span>Viết tiếp để hoàn thành câu:</p><p class="big"><b>${v.tiep.q}</b></p><textarea placeholder="Con viết tiếp vào đây…"></textarea>
   <div class="btns"><button class="btn p" onclick="this.closest('.box').querySelector('.hint').classList.add('show')">💡 Xem gợi ý</button></div><div class="hint">${v.tiep.g}</div></div>`+finishBtn(i,k);
  window._A=null;window._n=0;
