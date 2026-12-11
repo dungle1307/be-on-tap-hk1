@@ -169,6 +169,7 @@ function topBar(t,back){return `<div class="top">${back?`<button class="back" on
 function home(){
  app.innerHTML=topBar("Bé vui ôn Toán 1","")+`<div class="hero"><div class="mascot">🦉</div><h1>Bé vui ôn Toán</h1><p>Ôn tập cuối học kì I · Chọn một đề để bắt đầu!</p>${hsChip()}</div>
  <div class="grid">${DE.map((d,i)=>`<button class="de" style="background:${d.bg}" onclick="start(${i})"><div class="n">${d.ten}</div><div class="t">10 trạm thử thách</div><div class="best">${S.best[i]!=null?"🏅 Đề gốc: "+S.best[i]+"/10":(S.bestV&&S.bestV[i]!=null?"📘 Đề gốc: chưa làm":"Chưa chơi")}${S.bestV&&S.bestV[i]!=null?" · 🎲 "+S.bestV[i]+"/10":""}</div><span class="e">${d.emo}</span></button>`).join("")}</div>
+ <button class="extra" onclick="MG.hub()" style="background:linear-gradient(135deg,#fff3bf,#ffd8a8)"><span class="ic" style="background:#ffa94d">🎮</span><span><b>Trò chơi Toán</b><small>Đếm nhanh · bắn bóng · cân so sánh · ếch nhảy · tách số · xếp số · săn hình</small></span></button>
  <button class="extra" onclick="race()"><span class="ic">🏎️</span><span><b>Đua xe tính nhẩm</b><small>Luyện thêm phép cộng, trừ trong phạm vi 10</small></span></button>
  ${stickerShelf()}
  <a class="link" href="./">📚 Sang phần ôn Tiếng Việt</a>`;
@@ -362,5 +363,73 @@ FX.sparkle=function(){if(!FX.on)return;try{const c=new(window.AudioContext||wind
 const _dnV=done;done=function(){_dnV();FX.sparkle();voice(PRAISE_VOICE[Math.random()*PRAISE_VOICE.length|0])};
 const _fnV=finish;finish=function(){_fnV();setTimeout(()=>{FX.clap();voice(END_VOICE[Math.random()*END_VOICE.length|0])},1300)};
 const _drV=drawRace;drawRace=function(){_drV();if(R&&R.n>=10)setTimeout(()=>{FX.clap();voice("Về đích rồi! Hoan hô con!")},800)};
+/* ===================== TRÒ CHƠI TOÁN (phạm vi 10, hình phẳng) ===================== */
+const MG=(()=>{
+ const RN=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),EM=["🍎","🐟","🌸","⭐","🐥","🍌","🎈","🦆","🍊","🐞"];
+ const GAMES=[
+  {k:"dem",ic:"🍎",bg:"#ffe3e3",t:"Đếm nhanh",s:"Đếm đồ vật, chọn số đúng"},
+  {k:"bong",ic:"🎈",bg:"#d0ebff",t:"Bắn bóng số",s:"Chạm quả bóng có kết quả đúng"},
+  {k:"can",ic:"⚖️",bg:"#fff3bf",t:"Cân so sánh",s:"Bên nào nặng hơn? Chọn >, <, ="},
+  {k:"ech",ic:"🐸",bg:"#d3f9d8",t:"Ếch nhảy tia số",s:"Ếch nhảy tới số nào?"},
+  {k:"tach",ic:"🧩",bg:"#e5dbff",t:"Tách – gộp số",s:"7 gồm 3 và mấy?"},
+  {k:"day",ic:"🔢",bg:"#ffdeeb",t:"Số còn thiếu",s:"Điền số còn thiếu trong dãy"},
+  {k:"xep",ic:"📶",bg:"#c3fae8",t:"Xếp số",s:"Xếp các số từ bé đến lớn"},
+  {k:"hinh",ic:"🔺",bg:"#ffe8cc",t:"Săn hình",s:"Chạm vào tất cả hình được gọi tên"}];
+ let g=null;
+ function hub(){app.innerHTML=topBar("🎮 Trò chơi Toán","home()")+`<div class="box" style="text-align:center;background:linear-gradient(135deg,#ffd8a8,#ffc9c9);color:#22284d"><div style="font-size:54px">🎮</div><div class="fun" style="font-size:24px">Vừa chơi vừa giỏi Toán!</div><div style="font-size:17px">Mỗi trò 10 lượt · số trong phạm vi 10</div></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${GAMES.map(x=>`<button class="extra" style="margin:0" onclick="MG.start('${x.k}')"><span class="ic" style="background:${x.bg}">${x.ic}</span><span><b>${x.t}</b><small>${x.s}${S.bestG&&S.bestG[x.k]!=null?" · 🏅 "+S.bestG[x.k]+"/10":""}</small></span></button>`).join("")}</div>`;scrollTo(0,0)}
+ const opts3=(c,lo=0,hi=10)=>{const s=new Set([c]);let k=0;while(s.size<3&&k++<60){const x=c+RN(-3,3);if(x>=lo&&x<=hi)s.add(x)}while(s.size<3)s.add(RN(lo,hi));return SH([...s])};
+ const expr=t=>{for(;;){const op=Math.random()<.5?"+":"–";const a=RN(0,10),b=RN(0,10),r=op==="+"?a+b:a-b;if(r>=0&&r<=10&&(t==null||r===t))return[`${a} ${op} ${b}`,r]}};
+ const val=e=>{const t=e.split(" ");return t.length===1?+t[0]:t[1]==="+"?+t[0]+ +t[2]:+t[0]-+t[2]};
+ function shapeSVG(type,col){const s=70;const r=RN(-15,15);let inner="";
+  if(type==="tròn")inner=`<circle cx="35" cy="35" r="${RN(20,30)}" fill="${col}"/>`;
+  if(type==="vuông"){const w=RN(36,52);inner=`<rect x="${35-w/2}" y="${35-w/2}" width="${w}" height="${w}" fill="${col}" transform="rotate(${r} 35 35)"/>`}
+  if(type==="chữ nhật"){const w=RN(54,64),h=RN(26,34);inner=`<rect x="${35-w/2}" y="${35-h/2}" width="${w}" height="${h}" fill="${col}" transform="rotate(${r} 35 35)"/>`}
+  if(type==="tam giác"){const h=RN(44,58);inner=`<polygon points="35,${35-h/2} ${35+h/1.8},${35+h/2} ${35-h/1.8},${35+h/2}" fill="${col}" transform="rotate(${r} 35 35)"/>`}
+  return `<svg viewBox="0 0 70 70" width="${s}" height="${s}">${inner}</svg>`}
+ function mk(k){
+  if(k==="dem"){const n=RN(3,10),e=EM[RN(0,EM.length-1)];return{q:"Có bao nhiêu?",show:`<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;font-size:40px;text-align:center;max-width:320px;margin:0 auto">${Array(n).fill(e).map(x=>`<span>${x}</span>`).join("")}</div>`,opts:opts3(n,1,10),ans:n,say:"Có bao nhiêu"}}
+  if(k==="bong"){const t=RN(2,10),good=expr(t)[0],bad=[];while(bad.length<3){const e=expr()[0];if(val(e)!==t&&!bad.includes(e))bad.push(e)}
+   return{q:`Chạm quả bóng có kết quả bằng <b style="font-size:40px;color:var(--orange)">${t}</b>`,balloons:SH([good,...bad]),ans:good,say:"Quả bóng nào bằng "+t}}
+  if(k==="can"){let L=Math.random()<.6?expr()[0]:String(RN(0,10)),R=String(RN(0,10));if(Math.random()<.3)R=String(val(L));if(Math.random()<.5)[L,R]=[R,L];const a=val(L),b=val(R);return{q:"Chọn dấu đúng",L,R,opts:[">","<","="],ans:a>b?">":a<b?"<":"=",say:L+" và "+R}}
+  if(k==="ech"){const up=Math.random()<.5;let a,b;if(up){a=RN(0,8);b=RN(1,10-a)}else{a=RN(2,10);b=RN(1,a)}const r=up?a+b:a-b;
+   return{q:`Ếch đang ở số <b>${a}</b>, nhảy ${up?"tới":"lùi"} <b>${b}</b> bước. Ếch đến số mấy?`,frog:a,opts:opts3(r),ans:r,expr:`${a} ${up?"+":"–"} ${b} = ${r}`,say:`Ếch ở số ${a}, nhảy ${up?"tới":"lùi"} ${b} bước`}}
+  if(k==="tach"){const n=RN(3,10),a=RN(1,n-1);return{q:`<b style="font-size:34px">${n}</b> gồm <b style="font-size:34px">${a}</b> và mấy?`,bond:[n,a],opts:opts3(n-a,0,10),ans:n-a,say:`${n} gồm ${a} và mấy`}}
+  if(k==="day"){const st=RN(0,6),inc=Math.random()<.75,arr=Array.from({length:5},(_,i)=>inc?st+i:st+4-i),miss=RN(1,3);return{q:"Số nào còn thiếu?",seq:arr,miss,opts:opts3(arr[miss]),ans:arr[miss],say:"Số nào còn thiếu"}}
+  if(k==="xep"){const s=new Set();while(s.size<4)s.add(RN(0,10));const n=[...s],up=Math.random()<.6;return{q:`Chạm các số theo thứ tự từ <b>${up?"bé đến lớn":"lớn đến bé"}</b>`,nums:SH(n),order:[...n].sort((a,b)=>up?a-b:b-a),say:up?"Xếp từ bé đến lớn":"Xếp từ lớn đến bé"}}
+  if(k==="hinh"){const T=["tròn","vuông","tam giác","chữ nhật"],tgt=T[RN(0,3)],cols=["#ff6b6b","#4dabf7","#51cf66","#fcc419","#9775fa","#ff922b"];const n=RN(2,3);const items=SH([...Array(n).fill(tgt),...Array.from({length:8-n},()=>{let x;do{x=T[RN(0,3)]}while(x===tgt);return x})]).map(t=>({t,c:cols[RN(0,5)]}));
+   return{q:`Chạm vào tất cả <b>hình ${tgt}</b>`,shapes:items,tgt,need:n,say:"Chạm vào tất cả hình "+tgt}}
+ }
+ function start(k){g={k,n:0,ok:0,first:true,r:mk(k)};draw()}
+ function draw(){const x=GAMES.find(z=>z.k===g.k),r=g.r;let b=`<div class="qt" style="text-align:center;margin-bottom:12px;font-size:22px">${r.q} ${typeof say==="function"?`<button class="spk" style="display:inline-grid;vertical-align:middle" onclick="say(MG.cur().say)">🔊</button>`:""}</div>`;
+  if(r.show)b+=r.show;
+  if(g.k==="bong")b+=`<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:6px">${r.balloons.map((e,i)=>`<button class="bal" data-e="${e}" onclick="MG.pick(this,'${e}')" style="position:relative;height:120px;border-radius:50% 50% 46% 46%;background:${["#ff8787","#74c0fc","#8ce99a","#ffd43b"][i]};color:#22284d;font-size:28px;font-weight:800;font-family:'Baloo 2';box-shadow:inset -10px -12px 0 rgba(0,0,0,.08);animation:bob ${2+i*.3}s ease-in-out infinite">${e}<span style="position:absolute;bottom:-18px;left:50%;width:2px;height:20px;background:#adb5bd"></span></button>`).join("")}</div>`;
+  if(g.k==="can")b+=`<div style="display:flex;align-items:center;justify-content:center;gap:14px;font-size:34px;font-weight:800;font-family:'Baloo 2'"><div class="cell" style="padding:14px 18px;background:#e7f5ff;border-radius:18px">${r.L}</div><div class="slot" id="cs" style="min-width:70px">?</div><div class="cell" style="padding:14px 18px;background:#fff4e6;border-radius:18px">${r.R}</div></div>`;
+  if(g.k==="ech")b+=`<div style="overflow-x:auto;padding:8px 0 4px"><div style="display:grid;grid-template-columns:repeat(11,1fr);min-width:290px;text-align:center;font-size:15px"><div style="grid-column:1/-1;height:4px;background:#adb5bd;margin:46px 0 -26px"></div>${Array.from({length:11},(_,i)=>`<div><div style="height:40px;font-size:30px">${i===r.frog?"🐸":""}</div><div style="width:12px;height:12px;border-radius:50%;background:${i===r.frog?"#2f9e44":"#868e96"};margin:4px auto"></div><div style="font-weight:800">${i}</div></div>`).join("")}</div></div>`;
+  if(g.k==="tach")b+=`<div style="display:flex;flex-direction:column;align-items:center;gap:6px"><div style="width:76px;height:76px;border-radius:50%;background:var(--purple);color:#fff;display:grid;place-items:center;font-size:36px;font-weight:800">${r.bond[0]}</div><div style="display:flex;gap:70px;font-size:28px;color:#aaa">╱ &nbsp; ╲</div><div style="display:flex;gap:50px"><div style="width:70px;height:70px;border-radius:50%;background:#ffd43b;display:grid;place-items:center;font-size:32px;font-weight:800">${r.bond[1]}</div><div id="tb" style="width:70px;height:70px;border-radius:50%;border:4px dashed var(--orange);display:grid;place-items:center;font-size:32px;font-weight:800;color:var(--orange)">?</div></div></div>`;
+  if(g.k==="day")b+=`<div style="display:flex;justify-content:center;gap:6px">${r.seq.map((v,i)=>`<div class="slot" ${i===r.miss?'id="dm"':""} style="${i===r.miss?"":"border-style:solid;border-color:var(--blue);color:var(--ink)"};font-size:28px;min-width:52px;height:56px;padding:0 4px">${i===r.miss?"?":v}</div>`).join("")}</div>`;
+  if(g.k==="xep")b+=`<div id="xo" style="min-height:70px;border:3px dashed var(--line);border-radius:18px;display:flex;gap:10px;justify-content:center;align-items:center;margin-bottom:14px;font-size:32px;font-weight:800"></div><div style="display:flex;gap:12px;justify-content:center">${r.nums.map(v=>`<button class="opt" style="width:72px;margin:0;justify-content:center;font-size:32px" onclick="MG.xep(this,${v})">${v}</button>`).join("")}</div>`;
+  if(g.k==="hinh")b+=`<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">${r.shapes.map((s,i)=>`<button class="opt" style="width:auto;margin:0;justify-content:center;height:96px;background:#fff" onclick="MG.shape(this,'${s.t}')">${shapeSVG(s.t,s.c)}</button>`).join("")}</div><p style="text-align:center;color:var(--muted)">Còn <b id="hl">${r.need}</b> hình cần tìm</p>`;
+  if(r.opts)b+=`<div class="opts" style="justify-content:center;margin-top:16px">${r.opts.map(o=>`<button class="opt" style="min-width:86px;justify-content:center" onclick="MG.pick(this,'${o}')">${o}</button>`).join("")}</div>`;
+  app.innerHTML=topBar(`${x.ic} ${x.t}`,"MG.hub()")+`<div style="display:flex;gap:6px;justify-content:center;margin:6px 0">${Array.from({length:10},(_,i)=>`<span style="width:22px;height:22px;border-radius:50%;background:${i<g.n?"var(--green)":i===g.n?"var(--yellow)":"var(--line)"}"></span>`).join("")}</div><div class="box">${b}</div>`}
+ function good(){if(g.first)g.ok++;try{FX.ok();buddy(true)}catch(e){}star();setTimeout(next,1100)}
+ function bad(el){g.first=false;if(el){el.classList.add("wrong");setTimeout(()=>el.classList.remove("wrong"),600)}toast("Chưa đúng, con thử lại nhé! 💪",true)}
+ function pick(el,o){const r=g.r;if(el.dataset.done)return;
+  if(String(o)===String(r.ans)){el.dataset.done=1;el.classList.add("good");
+   if(g.k==="can")$("#cs").textContent=o,$("#cs").classList.add("ok");if(g.k==="tach"){$("#tb").textContent=o}if(g.k==="day"){$("#dm").textContent=o;$("#dm").classList.add("ok")}
+   if(g.k==="bong"){el.style.transition=".5s";el.style.transform="translateY(-60px) scale(1.2)";el.style.opacity=0}
+   if(g.k==="ech")toast(r.expr);good()}else bad(el)}
+ function xep(el,v){const r=g.r,out=$("#xo"),pos=out.children.length;if(el.disabled)return;
+  if(v===r.order[pos]){el.disabled=true;el.style.opacity=.3;out.insertAdjacentHTML("beforeend",`<span>${v}</span>`);if(pos===3)good()}else bad(el)}
+ function shape(el,t){const r=g.r;if(el.dataset.done)return;if(t===r.tgt){el.dataset.done=1;el.classList.add("good");r.need--;$("#hl").textContent=r.need;try{FX.star()}catch(e){}if(r.need===0)good()}else bad(el)}
+ function next(){g.n++;if(g.n>=10)return end();g.first=true;g.r=mk(g.k);draw()}
+ function end(){const x=GAMES.find(z=>z.k===g.k);S.bestG=S.bestG||{};S.bestG[g.k]=Math.max(S.bestG[g.k]??0,g.ok);save();
+  try{sendResult("Trò chơi Toán – "+x.t,g.ok+"/10 đúng ngay lần đầu")}catch(e){}
+  const st=g.ok>=9?3:g.ok>=7?2:g.ok>=5?1:0;
+  app.innerHTML=topBar(`${x.ic} ${x.t}`,"MG.hub()")+`<div class="box cert"><div class="tro">${st===3?"🏆":st===2?"🥈":st===1?"🥉":"🌱"}</div><div class="fun" style="font-size:24px">Con làm đúng ngay</div><div class="sc">${g.ok}/10</div><div class="stars3">${"⭐".repeat(st)}${"☆".repeat(3-st)}</div>
+  <div class="btns"><button class="btn" onclick="MG.start('${g.k}')">🔁 Chơi lại</button><button class="btn p" onclick="MG.hub()">🎮 Trò khác</button></div></div>`;
+  setTimeout(()=>{try{FX.win();FX.clap();voice(END_VOICE[Math.random()*END_VOICE.length|0]);giveSticker()}catch(e){}},500);scrollTo(0,0)}
+ return{hub,start,pick,xep,shape,cur:()=>g.r}})();
+
 home();askHs();
 </script></body></html>
