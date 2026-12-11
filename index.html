@@ -224,6 +224,7 @@ function home(){
  <div class="grid g3" style="margin-top:16px">${BAI.slice(0,3).map((b,i)=>{const d=ACTS.filter(a=>S.done[i+"_"+a.k]).length;return `
   <button class="bai" style="background:${b.color}" onclick="menu(${i})"><div class="n">${i===3?"Đề trộn":"Bài "+(i+1)}</div><div class="t">${b.ten}</div>
   <div class="pg"><i style="width:${d/6*100}%"></i></div><div class="t" style="font-size:15px;margin-top:4px">Đã xong ${d}/6 phần</div><span class="e">${b.emoji}</span></button>`}).join("")}</div>
+ <button class="act" onclick="G3.hub()" style="margin-top:16px;width:100%;background:linear-gradient(135deg,#d0ebff,#e5dbff)"><span class="ic" style="background:#74c0fc">🎮</span><span><b>Trò chơi luyện đọc</b><small>Nghe chọn vần, từ, câu · nhìn hình · ghép câu · lật thẻ</small></span><span class="ck">▶️</span></button>
  <button class="act" onclick="mix()" style="margin-top:16px;width:100%;background:linear-gradient(135deg,#fff3bf,#ffe8cc)"><span class="ic" style="background:#ffd43b">🎲</span><span><b>Đề trộn – mỗi lần một khác</b><small>Trộn vần, từ, bài đọc, bài tập của 3 đề</small></span><span class="ck">▶️</span></button>
  <a class="act" href="toan.html" style="margin-top:16px;text-decoration:none;color:inherit"><span class="ic" style="background:#d0ebff">🔢</span><span><b>Bé vui ôn Toán</b><small>Chơi 3 đề Toán cuối học kì I và đua xe tính nhẩm</small></span><span class="ck">▶️</span></a>
  ${stickerShelf()}
@@ -406,5 +407,88 @@ function hsChip(){const h=hs();return h&&h.ten?`<button class="hschip" onclick="
 
 const _fiT=finish;finish=function(i,k){const a=ACTS.find(x=>x.k===k);sendResult("Tiếng Việt – "+nm(i)+" – "+(a?a.t:k),"Hoàn thành");_fiT(i,k)};
 function onHsChange(){if(document.querySelector(".hero"))home()}
+/* ===================== TRÒ CHƠI LUYỆN ĐỌC (nội dung trong 3 đề) ===================== */
+const G3=(()=>{
+ const B=()=>BAI.slice(0,3);
+ const uniq=a=>[...new Set(a)];
+ const VAN=()=>uniq(B().flatMap(b=>[...b.van,...b.viet.van]));
+ const TU=()=>uniq(B().flatMap(b=>[...b.tu,...b.dh.pics.map(p=>p[1]),...b.viet.tu]));
+ const PICS=()=>B().flatMap(b=>b.dh.pics);
+ const CAU=()=>uniq(B().flatMap(b=>[...b.doan.s,...b.dh.s,b.viet.cau]).map(s=>s.trim()));
+ const SHORT=()=>CAU().filter(s=>{const n=s.split(" ").length;return n>=4&&n<=7});
+ /* tách vần của một tiếng */
+ const TON=/[̣̀́̃̉]/g;
+ const INI=["ngh","ng","gh","gi","kh","nh","ph","qu","th","tr","ch","b","c","d","đ","g","h","k","l","m","n","p","r","s","t","v","x"];
+ function van(t){let s=t.toLowerCase().normalize("NFD").replace(TON,"").normalize("NFC").replace(/[^a-zà-ỹđăâêôơư]/g,"");
+  for(const i of INI)if(s.startsWith(i)&&s.length>i.length){let r=s.slice(i.length);if(i==="gi"&&(!/^[aăâeêoôơuư]/.test(r)||/^ê/.test(r)))r="i"+r;return r}return s}
+ const wordsWith=v=>uniq([...TU(),...CAU().flatMap(s=>s.replace(/[.,!?]/g,"").toLowerCase().split(" "))]).filter(w=>w.split(" ").some(t=>van(t)===v));
+ const pick=(a,n)=>SH(a).slice(0,n);
+ let g=null;
+ const GAMES=[
+  {k:"nv",ic:"🎧",bg:"#d0ebff",t:"Nghe – chọn vần",s:"Nghe đọc rồi chạm vào vần đúng"},
+  {k:"nt",ic:"👂",bg:"#d3f9d8",t:"Nghe – chọn từ",s:"Nghe đọc rồi chạm vào từ đúng"},
+  {k:"nc",ic:"🗣️",bg:"#fff3bf",t:"Nghe – chọn câu",s:"Nghe đọc rồi chọn câu đúng"},
+  {k:"ht",ic:"🖼️",bg:"#ffe3e3",t:"Nhìn hình – chọn từ",s:"Xem hình, chọn từ đúng tên"},
+  {k:"tv",ic:"🔎",bg:"#e5dbff",t:"Tìm tiếng có vần",s:"Từ nào có vần đã cho?"},
+  {k:"gc",ic:"🧩",bg:"#ffdeeb",t:"Ghép chữ thành câu",s:"Chạm các tiếng theo đúng thứ tự"},
+  {k:"lt",ic:"🃏",bg:"#c3fae8",t:"Lật thẻ tìm cặp",s:"Tìm vần và tiếng đi với nhau"}];
+ function hub(){
+  app.innerHTML=topBar("🎮 Trò chơi luyện đọc","home()")+`<div class="box" style="text-align:center;background:linear-gradient(135deg,#a5d8ff,#d0bfff);color:#22284d"><div style="font-size:54px">🎮</div><div class="fun" style="font-size:24px">Chơi mà học – đọc thật giỏi!</div><div style="font-size:17px">Mỗi trò 10 lượt, nội dung trong 3 đề ôn tập</div></div>
+  <div class="grid g2">${GAMES.map(x=>`<button class="act${S.done["g_"+x.k]?" done":""}" onclick="G3.start('${x.k}')"><span class="ic" style="background:${x.bg}">${x.ic}</span><span><b>${x.t}</b><small>${x.s}</small></span><span class="ck">${S.done["g_"+x.k]?"✅":"▶️"}</span></button>`).join("")}</div>`;scrollTo(0,0)}
+ function mkRound(k){
+  if(k==="nv"){const a=pick(VAN(),4);return{say:a[0],ans:a[0],opts:SH(a),big:true}}
+  if(k==="nt"){const a=pick(TU(),3);return{say:a[0],ans:a[0],opts:SH(a)}}
+  if(k==="nc"){const a=pick(CAU().filter(s=>s.split(" ").length<=10),3);return{say:a[0],ans:a[0],opts:SH(a),long:true}}
+  if(k==="ht"){const p=pick(PICS(),1)[0],o=pick(TU().filter(w=>w!==p[1]),2);return{img:p[0],ans:p[1],opts:SH([p[1],...o]),say:p[1]}}
+  if(k==="tv"){for(let n=0;n<50;n++){const v=pick(VAN(),1)[0],ws=wordsWith(v);if(!ws.length)continue;const w=pick(ws,1)[0];
+    const others=pick(TU().filter(x=>!x.split(" ").some(t=>van(t)===v)),2);if(others.length<2)continue;return{vq:v,ans:w,opts:SH([w,...others]),say:"Tìm tiếng có vần "+v}}}
+  if(k==="gc"){const s=pick(SHORT(),1)[0];return{sent:s,ans:s,say:s}}
+ }
+ function start(k){if(k==="lt")return memory();g={k,n:0,ok:0,first:true,r:mkRound(k)};draw()}
+ function draw(){const x=GAMES.find(z=>z.k===g.k),r=g.r;
+  let body="";
+  const listen=["nv","nt","nc"].includes(g.k);
+  if(listen)body+=`<div style="text-align:center;margin:6px 0 14px"><button class="btn b" style="font-size:24px;min-height:72px;padding:10px 30px" onclick="G3.say()">🔊 Nghe đọc</button>
+   <div><button class="mini" style="display:inline-grid;width:auto;margin-top:10px;font-size:15px;padding:0 12px" onclick="this.nextElementSibling.classList.toggle('hide')">👀 Bố mẹ xem chữ cần đọc</button><div class="hide" style="margin-top:6px;font-size:18px;color:var(--muted)">Bố mẹ đọc to: <b>${r.say}</b></div></div></div>`;
+  if(g.k==="ht")body+=`<img class="pic" src="${IMG[r.img]}" alt="" style="max-width:200px">`;
+  if(g.k==="tv")body+=`<div style="text-align:center;font-size:22px">Từ nào có tiếng chứa vần</div><div style="text-align:center;font-size:64px;font-weight:700;color:var(--purple);margin:4px 0 10px">${r.vq}</div>`;
+  if(g.k==="gc"){const toks=r.sent.split(" ");body+=`<p class="tip">Chạm vào các tiếng theo đúng thứ tự để ghép thành câu:</p><div id="gcOut" style="min-height:70px;border:3px dashed var(--line);border-radius:18px;padding:10px;font-size:28px;font-weight:700;margin-bottom:12px"></div>
+   <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">${SH(toks.map((t,i)=>[t,i])).map(([t,i])=>`<button class="opt" style="width:auto;margin:0;font-size:26px" data-i="${i}" onclick="G3.chip(this)">${t}</button>`).join("")}</div>
+   <div class="btns"><button class="btn o" onclick="G3.redo()">↺ Làm lại</button></div>`}
+  else body+=`<div class="${r.big?"tiles":""}" style="${r.big?"grid-template-columns:repeat(2,1fr)":""}">${r.opts.map(o=>`<button class="${r.big?"tile v":"opt"}" style="${r.big?"cursor:pointer":""}${r.long?"font-size:20px":""}" data-o="${o.replace(/"/g,"&quot;")}" onclick="G3.pick(this)">${r.big?`<span class="w">${o}</span>`:o}</button>`).join("")}</div>`;
+  app.innerHTML=topBar(`${x.ic} ${x.t}`,"G3.hub()")+`<div class="road" style="display:flex;gap:6px;justify-content:center;margin:4px 0">${Array.from({length:10},(_,i)=>`<span style="width:22px;height:22px;border-radius:50%;background:${i<g.n?"var(--green)":i===g.n?"var(--yellow)":"var(--line)"}"></span>`).join("")}</div>
+   <div class="box">${body}</div>`;
+  if(listen||g.k==="gc")setTimeout(()=>{if(listen)G3.say()},350)}
+ function sayNow(){speak(g.r.say,.8)}
+ function pickO(el){const r=g.r;if(el.dataset.done)return;
+  if(el.dataset.o===r.ans){el.classList.add(r.big?"ok":"good");el.dataset.done=1;if(g.first)g.ok++;cheer();speak(r.ans);setTimeout(next,1100)}
+  else{el.classList.add(r.big?"shake":"wrong");setTimeout(()=>el.classList.remove("shake","wrong"),600);g.first=false;oops();if(["nv","nt","nc"].includes(g.k))setTimeout(sayNow,700)}}
+ function chip(el){if(el.disabled)return;const out=$("#gcOut"),toks=g.r.sent.split(" "),pos=out.children.length;
+  if(+el.dataset.i===pos||toks[+el.dataset.i]===toks[pos]){el.disabled=true;el.style.opacity=.35;out.insertAdjacentHTML("beforeend",`<span style="margin-right:8px">${el.textContent}</span>`);
+   if(pos+1===toks.length){if(g.first)g.ok++;cheer();speak(g.r.sent);setTimeout(next,1400)}}
+  else{el.classList.add("wrong");setTimeout(()=>el.classList.remove("wrong"),500);g.first=false;oops()}}
+ function redo(){g.first=false;draw()}
+ function next(){g.n++;if(g.n>=10)return end();g.first=true;g.r=mkRound(g.k);draw()}
+ function end(){const x=GAMES.find(z=>z.k===g.k),first=!S.done["g_"+g.k];S.done["g_"+g.k]=1;addStar(3);save();
+  try{sendResult("Trò chơi đọc – "+x.t,g.k==="lt"?"6 cặp / "+g.moves+" lượt lật":g.ok+"/10 đúng ngay lần đầu")}catch(e){}
+  const st=g.ok>=9?3:g.ok>=7?2:g.ok>=5?1:0;
+  app.innerHTML=topBar(`${x.ic} ${x.t}`,"G3.hub()")+`<div class="box" style="text-align:center"><div style="font-size:90px">${st===3?"🏆":st===2?"🥈":st===1?"🥉":"🌱"}</div>${g.k==="lt"?`<div class="fun" style="font-size:26px">Con tìm đủ 6 cặp sau</div><div class="fun" style="font-size:60px;color:var(--orange);line-height:1">${g.moves} lượt</div>`:`<div class="fun" style="font-size:26px">Con làm đúng ngay</div><div class="fun" style="font-size:60px;color:var(--orange);line-height:1">${g.ok}/10</div>`}<div style="font-size:40px">${"⭐".repeat(st)}${"☆".repeat(3-st)}</div>
+   <div class="btns"><button class="btn g" onclick="G3.start('${g.k}')">🔁 Chơi lại</button><button class="btn p" onclick="G3.hub()">🎮 Trò khác</button></div></div>`;
+  setTimeout(()=>{try{FX.win();if(first)giveSticker()}catch(e){}},500);scrollTo(0,0)}
+ /* lật thẻ: vần ↔ từ chứa vần */
+ let M=null;
+ function memory(){const pairs=[];for(const v of SH(VAN())){const ws=wordsWith(v);if(ws.length){pairs.push([v,pick(ws,1)[0]])}if(pairs.length===6)break}
+  const cards=SH(pairs.flatMap((p,i)=>[{t:p[0],i,v:1},{t:p[1],i}]));M={cards,open:[],done:0,moves:0,lock:false};drawM()}
+ function drawM(){app.innerHTML=topBar("🃏 Lật thẻ tìm cặp","G3.hub()")+`<div class="box"><p class="tip">Lật 2 thẻ: một thẻ <b>vần</b> và một thẻ <b>từ có vần đó</b>. Tìm hết 6 cặp nhé!</p>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${M.cards.map((c,j)=>`<button class="mc" id="mc${j}" onclick="G3.flip(${j})" style="height:96px;border-radius:18px;font-size:30px;font-weight:700;background:linear-gradient(135deg,#74c0fc,#9775fa);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.15)">❓</button>`).join("")}</div>
+  <p style="text-align:center;color:var(--muted);margin:10px 0 0">Số lượt lật: <b id="mv">0</b></p></div>`}
+ function flip(j){if(M.lock)return;const c=M.cards[j],el=$("#mc"+j);if(c.done||M.open.includes(j))return;
+  el.textContent=c.t;el.style.fontSize=c.v?"34px":"22px";el.style.background=c.v?"#fff3bf":"#fff";el.style.color="#22284d";speak(c.t);M.open.push(j);
+  if(M.open.length===2){M.moves++;$("#mv").textContent=M.moves;const [a,b]=M.open.map(x=>M.cards[x]);
+   if(a.i===b.i&&a.v!==b.v){a.done=b.done=1;M.open.forEach(x=>{$("#mc"+x).style.background="var(--okbg)";$("#mc"+x).style.outline="3px solid var(--green)"});M.open=[];M.done++;addStar();cheer();
+    if(M.done===6)setTimeout(()=>{g={k:"lt",moves:M.moves,ok:M.moves<=10?10:M.moves<=14?8:M.moves<=20?6:4};end()},1200)}
+   else{M.lock=true;setTimeout(()=>{M.open.forEach(x=>{const e=$("#mc"+x);e.textContent="❓";e.style.fontSize="30px";e.style.background="linear-gradient(135deg,#74c0fc,#9775fa)";e.style.color="#fff"});M.open=[];M.lock=false},1000)}}}
+ return{hub,start,say:sayNow,pick:pickO,chip,redo,flip,_van:van,_ww:wordsWith,_VAN:VAN}})();
+
 home();askHs();
 </script></body></html>
