@@ -348,5 +348,19 @@ function hsChip(){const h=hs();return h&&h.ten?`<button class="hschip" onclick="
 const _fnT=finish;finish=function(){sendResult("Toán – "+DE[G.d].ten+" – "+(G.mode==="v"?"luyện đổi số":"đề gốc"),Math.round(G.score)+"/10");_fnT()};
 const _drT=drawRace;drawRace=function(){if(R&&R.n>=10)sendResult("Toán – Đua xe tính nhẩm",R.ok+"/10 câu đúng");_drT()};
 function onHsChange(){if(document.querySelector(".hero"))home()}
+
+/* tiếng vỗ tay + lời khen bằng giọng nói */
+FX.clap=function(){if(!FX.on)return;try{const c=new(window.AudioContext||window.webkitAudioContext)();const now=c.currentTime;
+ for(let i=0;i<26;i++){const t=now+i*.07+Math.random()*.04,len=.05,buf=c.createBuffer(1,c.sampleRate*len,c.sampleRate),d=buf.getChannelData(0);
+  for(let j=0;j<d.length;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/d.length,3);
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=buf;f.type="bandpass";f.frequency.value=1200+Math.random()*900;g.gain.value=.5*(1-i/30);
+  s.connect(f);f.connect(g);g.connect(c.destination);s.start(t)}}catch(e){}};
+const PRAISE_VOICE=["Giỏi quá!","Hoan hô con!","Con giỏi lắm!","Tuyệt vời!","Đúng rồi, con giỏi quá!"],END_VOICE=["Hoan hô! Con đã làm xong rồi. Con giỏi lắm!","Tuyệt vời! Con đã hoàn thành bài rồi!","Xuất sắc! Cô khen con nhé!"];
+function voice(t){try{if(!FX.on)return;if(typeof speak==="function"){if((typeof TTS!=="undefined"&&TTS)||(typeof viVoice!=="undefined"&&viVoice))speak(t,1)}else if(typeof say==="function"){pv();if(vv)say(t)}}catch(e){}}
+FX.sparkle=function(){if(!FX.on)return;try{const c=new(window.AudioContext||window.webkitAudioContext)();[1568,2093,2637,3136].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.05;o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.3)})}catch(e){}};
+
+const _dnV=done;done=function(){_dnV();FX.sparkle();voice(PRAISE_VOICE[Math.random()*PRAISE_VOICE.length|0])};
+const _fnV=finish;finish=function(){_fnV();setTimeout(()=>{FX.clap();voice(END_VOICE[Math.random()*END_VOICE.length|0])},1300)};
+const _drV=drawRace;drawRace=function(){_drV();if(R&&R.n>=10)setTimeout(()=>{FX.clap();voice("Về đích rồi! Hoan hô con!")},800)};
 home();askHs();
 </script></body></html>
