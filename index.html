@@ -124,6 +124,14 @@ textarea:focus{outline:none;border-color:var(--blue)}
 @media (max-width:480px){.top h2{font-size:17px!important}.top{gap:6px!important}.back{width:44px!important;height:44px!important}}
 .shelf{background:var(--card);border-radius:22px;padding:14px 16px;box-shadow:var(--shadow);margin-top:16px}
 .shelf .sh{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:34px}
+#hsBox{position:fixed;inset:0;background:rgba(20,20,40,.55);display:none;place-items:center;z-index:50;padding:16px}
+#hsBox.show{display:grid}
+#hsBox .hsc{background:var(--card);border-radius:28px;padding:22px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3);animation:pop .4s}
+#hsBox input{font:inherit;font-size:22px;width:100%;border-radius:16px;border:3px solid var(--line);padding:12px;text-align:center;background:var(--bg);color:var(--ink);margin-top:6px}
+#hsBox .hsl{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:12px}
+#hsBox .hsl button{height:52px;border-radius:14px;background:var(--bg);border:3px solid var(--line);font-weight:700;font-size:18px}
+#hsBox .hsl button.on{background:#4dabf7;color:#fff;border-color:#4dabf7}
+.hschip{display:inline-block;margin-top:10px;background:var(--card);border-radius:99px;padding:8px 16px;box-shadow:var(--shadow);font-size:17px;font-weight:700}
 </style></head><body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
@@ -212,7 +220,7 @@ function topBar(title,back){return `<div class="top">${back?`<button class="back
 function home(){
  app.innerHTML=topBar("Bé ôn tập Tiếng Việt 1","")+`
  <div class="hero"><div class="mascot">🦉</div><h1>Bé ôn tập cuối học kì I</h1><p>Chọn một bài để bắt đầu nhé!</p>
- <p style="margin-top:12px"><input class="nameIn" id="nm" placeholder="✍️ Tên của con" value="${S.name||""}"></p></div>
+ <p>${hsChip()}</p></div>
  <div class="grid g3" style="margin-top:16px">${BAI.slice(0,3).map((b,i)=>{const d=ACTS.filter(a=>S.done[i+"_"+a.k]).length;return `
   <button class="bai" style="background:${b.color}" onclick="menu(${i})"><div class="n">${i===3?"Đề trộn":"Bài "+(i+1)}</div><div class="t">${b.ten}</div>
   <div class="pg"><i style="width:${d/6*100}%"></i></div><div class="t" style="font-size:15px;margin-top:4px">Đã xong ${d}/6 phần</div><span class="e">${b.emoji}</span></button>`}).join("")}</div>
@@ -220,7 +228,6 @@ function home(){
  <a class="act" href="toan.html" style="margin-top:16px;text-decoration:none;color:inherit"><span class="ic" style="background:#d0ebff">🔢</span><span><b>Bé vui ôn Toán</b><small>Chơi 3 đề Toán cuối học kì I và đua xe tính nhẩm</small></span><span class="ck">▶️</span></a>
  ${stickerShelf()}
  <div class="foot">Lớp 1 · Ôn tập cuối học kì I · Trường PTNT TH-THCS Tân Thành<br><button class="mini" style="display:inline-grid;margin-top:8px;font-size:15px;width:auto" onclick="resetAll()">↺ Làm lại từ đầu</button></div>`;
- $("#nm").addEventListener("input",e=>{S.name=e.target.value;save()});
 }
 function resetAll(){S.stars=0;S.done={};save();home()}
 function menu(i){
@@ -375,5 +382,29 @@ const _ch=cheer;cheer=function(){FX.ok();buddy(true);_ch()};
 const _oo=oops;oops=function(){FX.bad();buddy(false);_oo()};
 const _as=addStar;addStar=function(n){FX.star();_as(n)};
 const _fi=finish;finish=function(i,k){const first=!S.done[i+"_"+k];_fi(i,k);setTimeout(()=>{FX.win();if(first)giveSticker()},1000)};
-home();
+/* ===== Ghi kết quả về Google Biểu mẫu của cô giáo ===== */
+const TRACK={url:"",e:{ten:"",lop:"",bai:"",kq:""}}; /* điền khi có biểu mẫu */
+const LOPS=["1A1","1A2","1A3","1A4","1A5"];
+function hs(){try{return JSON.parse(localStorage.getItem("hsInfo")||"null")}catch(e){return null}}
+function saveHs(v){try{localStorage.setItem("hsInfo",JSON.stringify(v))}catch(e){}}
+function askHs(force){const cur=hs();if(cur&&cur.ten&&!force)return;
+ let m=document.getElementById("hsBox");if(!m){m=document.createElement("div");m.id="hsBox";document.body.appendChild(m)}
+ m.innerHTML=`<div class="hsc"><div style="font-size:60px">🦉</div><h3 class="fun" style="margin:0 0 6px;font-size:26px">Chào con! Con tên gì?</h3>
+ <input id="hsTen" placeholder="Họ và tên của con" value="${(cur&&cur.ten||"").replace(/"/g,"")}" autocomplete="name">
+ <div class="hsl">${LOPS.map(l=>`<button class="${cur&&cur.lop===l?"on":""}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${l}</button>`).join("")}</div>
+ <button class="btn" style="margin-top:12px;width:100%" onclick="hsOk()">✅ Vào học thôi!</button></div>`;m.className="show"}
+function hsOk(){const t=document.getElementById("hsTen").value.trim(),l=document.querySelector("#hsBox .hsl .on");
+ if(t.length<2){document.getElementById("hsTen").focus();return}
+ if(!l){document.querySelector("#hsBox .hsl").classList.add("shake");setTimeout(()=>document.querySelector("#hsBox .hsl").classList.remove("shake"),400);return}
+ saveHs({ten:t,lop:l.textContent});document.getElementById("hsBox").className="";
+ try{if(typeof S!=="undefined"&&"name" in S){S.name=t;save()}}catch(e){}
+ if(typeof onHsChange==="function")onHsChange()}
+function sendResult(bai,kq){if(!TRACK.url)return;const h=hs()||{};
+ const fd=new URLSearchParams();fd.append(TRACK.e.ten,h.ten||"(chưa nhập tên)");fd.append(TRACK.e.lop,h.lop||"");fd.append(TRACK.e.bai,bai);fd.append(TRACK.e.kq,kq);
+ try{fetch(TRACK.url,{method:"POST",mode:"no-cors",body:fd}).catch(()=>{})}catch(e){}}
+function hsChip(){const h=hs();return h&&h.ten?`<button class="hschip" onclick="askHs(true)">👤 ${h.ten.replace(/</g,"")} · ${h.lop||""} ✏️</button>`:""}
+
+const _fiT=finish;finish=function(i,k){const a=ACTS.find(x=>x.k===k);sendResult("Tiếng Việt – "+nm(i)+" – "+(a?a.t:k),"Hoàn thành");_fiT(i,k)};
+function onHsChange(){if(document.querySelector(".hero"))home()}
+home();askHs();
 </script></body></html>
