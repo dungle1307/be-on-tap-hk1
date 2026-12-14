@@ -95,7 +95,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #stk{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;background:rgba(0,0,0,.35);z-index:40;opacity:0;pointer-events:none;transition:.3s}
 #stk.show{opacity:1}
 #stk .sk{font-size:150px;animation:spin 1s cubic-bezier(.3,1.6,.5,1)}
-#stk .st{text-align:center;padding:0 20px;font-family:"Baloo 2",sans-serif;font-size:30px;font-weight:800;color:#fff;text-shadow:0 3px 8px rgba(0,0,0,.4)}
+#stk .st{text-align:center;padding:0 20px;width:min(92vw,420px);box-sizing:border-box;font-family:"Baloo 2",sans-serif;font-size:30px;font-weight:800;color:#fff;text-shadow:0 3px 8px rgba(0,0,0,.4)}
 @keyframes spin{from{transform:scale(0) rotate(-200deg)}to{transform:scale(1) rotate(0)}}
 @media (max-width:480px){.top h2{font-size:17px!important}.top{gap:6px!important}.back{width:44px!important;height:44px!important}}
 .shelf{background:var(--card);border-radius:22px;padding:14px 16px;box-shadow:var(--shadow);margin-top:16px}
@@ -111,6 +111,16 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #hsBox .hsold{display:grid;gap:8px;margin-top:6px;max-height:240px;overflow:auto}
 #hsBox .hsold button{min-height:52px;border-radius:16px;background:#e7f5ff;border:3px solid #a5d8ff;font-size:19px;text-align:left;padding:6px 14px;color:#22284d}
 #hsBox .hsold small{color:#868e96;margin-left:6px}
+.srcard{background:#fff;border-radius:22px;padding:14px 16px;margin:0 0 14px;box-shadow:0 6px 0 rgba(0,0,0,.06),0 8px 20px rgba(0,0,0,.06);border:3px solid #ffe066}
+.srh{display:flex;align-items:center;gap:12px;font-size:20px}.srh b{font-size:30px;color:#f76707}.srh small{display:block;font-size:15px;color:#868e96}
+.fire{font-size:44px;line-height:1}
+.srdots{display:flex;justify-content:space-between;margin:12px 0 10px}
+.srd{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;color:#868e96}
+.srd i{width:34px;height:34px;border-radius:50%;background:#f1f3f5;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff;font-size:18px}
+.srd.on i{background:#ff922b}.srd.td i{outline:3px solid #ffd43b}
+.srb{width:100%;display:flex;flex-direction:column;align-items:center;background:linear-gradient(135deg,#ffd43b,#ff922b)!important;color:#3b2a00!important;font-size:21px}
+.srb small{font-size:15px;font-weight:500}
+.srnone{text-align:center;color:#5c940d;font-size:17px;background:#f4fce3;border-radius:14px;padding:8px}
 </style></head><body>
 <div class="wrap" id="app"></div><div class="toast" id="toast"></div><div class="confetti" id="conf"></div>
 <script>
@@ -155,7 +165,7 @@ const DE=[
 const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 /* ---------- state ---------- */
 let S={best:{},stars:0};try{const x=JSON.parse(localStorage.getItem("onToanHK1")||"null");if(x)S=Object.assign(S,x)}catch(e){}
-function save(){try{localStorage.setItem("onToanHK1",JSON.stringify(S))}catch(e){}}
+const S_BASE="onToanHK1",S_DEF={best:{},stars:0};
 const $=s=>document.querySelector(s),app=$("#app");
 const PRAISE=["Giỏi quá! 🎉","Tuyệt vời! 🌟","Đúng rồi! 👏","Hoan hô! 🥳","Xuất sắc! 🏆"];
 function toast(m,bad){const t=$("#toast");t.textContent=m;t.className="toast show"+(bad?" bad":"");clearTimeout(t._h);t._h=setTimeout(()=>t.className="toast"+(bad?" bad":""),1500)}
@@ -272,20 +282,21 @@ function finish(){
 /* ---------- race mode ---------- */
 let R=null;
 function newQ(){let a,b,op;if(Math.random()<.5){a=Math.random()*11|0;b=Math.random()*(11-a)|0;op="+"}else{a=1+(Math.random()*10|0);b=Math.random()*(a+1)|0;op="–"}return{a,b,op,ans:op==="+"?a+b:a-b}}
-function race(){R={n:0,ok:0,q:newQ(),inp:""};drawRace()}
+function race(){R={n:0,ok:0,q:newQ(),inp:"",max:10};drawRace()}
+function raceOn(){const q=SR.queue(10).map(x=>{const [a,op,b]=x.i.split("|");return{a:+a,b:+b,op,ans:op==="+"?+a+ +b:+a-+b}});if(!q.length)return race();R={n:0,ok:0,qs:q,q:q[0],inp:"",max:q.length,on:1};drawRace()}
 function drawRace(){
- if(R.n>=10){const st=R.ok>=9?3:R.ok>=7?2:R.ok>=5?1:0;confetti();
+ if(R.n>=(R.max||10)){const st=R.ok>=9?3:R.ok>=7?2:R.ok>=5?1:0;confetti();if(R.on){const left=SR.due().length;try{sendResult("Toán – Ôn phép tính hay sai",R.ok+"/"+R.max+" đúng")}catch(e){}app.innerHTML=topBar("⭐ Ôn phép tính hay sai","home()")+`<div class="box cert"><div class="tro">${R.ok===R.max?"🏆":"💪"}</div><div class="fun" style="font-size:24px">Con làm đúng</div><div class="sc">${R.ok}/${R.max}</div><p style="font-size:17px;color:var(--muted)">Phép tính đúng sẽ hẹn ôn lại sau vài ngày. Phép tính còn sai sẽ ôn lại vào ngày mai.</p><div class="btns">${left?`<button class="btn" onclick="raceOn()">⭐ Ôn tiếp (${left})</button>`:""}<button class="btn p" onclick="home()">🏠 Về trang chính</button></div></div>`;return}
   app.innerHTML=topBar("🏎️ Đua xe tính nhẩm","home()")+`<div class="box cert"><div class="tro">🏁</div><div class="fun" style="font-size:24px">Về đích! Con làm đúng</div><div class="sc">${R.ok}/10</div><div class="stars3">${"⭐".repeat(st)}${"☆".repeat(3-st)}</div><div class="btns"><button class="btn" onclick="race()">🔁 Đua lại</button><button class="btn p" onclick="home()">🏠 Về trang chính</button></div></div>`;return}
  const q=R.q;
- app.innerHTML=topBar("🏎️ Đua xe tính nhẩm","home()")+`<div class="box"><div class="race"><span class="car" style="left:${8+R.ok*8}%">🏎️</span><span class="flag">🏁</span></div>
- <p style="text-align:center;margin:0;color:var(--muted)">Câu ${R.n+1}/10 · Mỗi câu đúng xe chạy lên một đoạn!</p>
+ app.innerHTML=topBar(R.on?"⭐ Ôn phép tính hay sai":"🏎️ Đua xe tính nhẩm","home()")+`<div class="box"><div class="race"><span class="car" style="left:${8+R.ok*8}%">🏎️</span><span class="flag">🏁</span></div>
+ <p style="text-align:center;margin:0;color:var(--muted)">Câu ${R.n+1}/${R.max||10} · Mỗi câu đúng xe chạy lên một đoạn!</p>
  <div class="big">${q.a} ${q.op} ${q.b} = <span class="slot on" id="rs" style="font-size:46px;height:72px;min-width:90px">${R.inp||"?"}</span></div>${pad(false)}</div>`;
  FS=null;
 }
 const _key=key;
 key=function(k){if(R&&document.getElementById("rs")){ if(k==="x"||k==="+"||k==="–")return;const q=R.q,el=$("#rs");el.textContent=k;
-  if(+k===q.ans){el.classList.add("ok");R.ok++;star();toast(PRAISE[Math.random()*5|0]);setTimeout(()=>{R.n++;R.q=newQ();drawRace()},600)}
-  else{el.classList.add("bad");toast("Đáp án đúng: "+q.ans,true);setTimeout(()=>{R.n++;R.q=newQ();drawRace()},1100)}return}
+  const qi=q.a+"|"+q.op+"|"+q.b;if(+k===q.ans){el.classList.add("ok");R.ok++;SR.right("pt",qi);star();toast(PRAISE[Math.random()*5|0]);setTimeout(()=>{R.n++;R.q=R.qs?R.qs[R.n]:newQ();drawRace()},600)}
+  else{el.classList.add("bad");SR.wrong("pt",qi);toast("Đáp án đúng: "+q.a+" "+q.op+" "+q.b+" = "+q.ans,true);setTimeout(()=>{R.n++;R.q=R.qs?R.qs[R.n]:newQ();drawRace()},1600)}return}
  _key(k)};
 const _home=home;home=function(){R=null;G=null;_home()};
 /* ===== Âm thanh, thú cưng khen, sticker (dùng chung) ===== */
@@ -315,10 +326,10 @@ function buddy(good){let b=document.getElementById("buddy");if(!b){b=document.cr
  b.innerHTML=good?`<span class="be">${BUD_OK[Math.random()*BUD_OK.length|0]}</span><span class="bt">${BUD_TXT[Math.random()*BUD_TXT.length|0]}</span>`:`<span class="be">🤔</span><span class="bt" style="color:#e8590c">Thử lại nào!</span>`;
  b.className="show"+(good?"":" sad");clearTimeout(b._h);b._h=setTimeout(()=>b.className="",950)}
 const STK="🦁🐯🐻🐼🐨🐰🦊🐸🐵🐧🐤🦄🐳🐬🐙🦋🐞🐢🦖🐝🦒🐘🦓🦔🐿️🦜🦩🐠🦀🐌".match(/\p{Extended_Pictographic}️?/gu);
-function giveSticker(){let st=[];try{st=JSON.parse(localStorage.getItem("stickers")||"[]")}catch(e){}const s=STK[Math.random()*STK.length|0];st.push(s);try{localStorage.setItem("stickers",JSON.stringify(st.slice(-60)))}catch(e){}
+function giveSticker(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("stickers"))||"[]")}catch(e){}const s=STK[Math.random()*STK.length|0];st.push(s);try{localStorage.setItem(sKey("stickers"),JSON.stringify(st.slice(-60)))}catch(e){}
  let b=document.getElementById("stk");if(!b){b=document.createElement("div");b.id="stk";document.body.appendChild(b)}
  b.innerHTML=`<div class="sk">${s}</div><div class="st">Con nhận được sticker mới!</div>`;b.className="show";clearTimeout(b._h);b._h=setTimeout(()=>b.className="",2200);return s}
-function stickerShelf(){let st=[];try{st=JSON.parse(localStorage.getItem("stickers")||"[]")}catch(e){}
+function stickerShelf(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("stickers"))||"[]")}catch(e){}
  return `<div class="shelf"><div class="fun" style="font-size:20px">🎁 Bộ sưu tập sticker của con (${st.length})</div><div class="sh">${st.length?st.map(s=>`<span>${s}</span>`).join(""):'<small style="color:var(--muted)">Làm xong một phần để nhận sticker nhé!</small>'}</div></div>`}
 document.addEventListener("click",e=>{if(e.target.closest("button,a")&&!e.target.closest(".fxb"))FX.tap()},true);
 
@@ -350,12 +361,12 @@ function askHs(force){const cur=hs();if(cur&&cur.ten&&!force)return;
  <div class="hsl">${LOPS.map(l=>`<button class="${cur&&cur.lop===l?"on":""}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${l}</button>`).join("")}</div>
  <button class="btn" style="margin-top:12px;width:100%" onclick="hsOk()">✅ Vào học thôi!</button>
  ${cur&&cur.ten?`<button class="mini" style="display:inline-grid;width:auto;margin-top:8px;padding:0 14px;font-size:15px" onclick="document.getElementById('hsBox').className=''">Đóng</button>`:""}</div>`;m.className="show"}
-function hsPick(i){const x=hsList()[i];if(!x)return;saveHs(x);document.getElementById("hsBox").className="";try{if(typeof S!=="undefined"&&"name" in S){S.name=x.ten;save()}}catch(e){}if(typeof onHsChange==="function")onHsChange()}
+function hsPick(i){const x=hsList()[i];if(!x)return;saveHs(x);document.getElementById("hsBox").className="";try{loadS();if(typeof S!=="undefined"&&"name" in S){S.name=x.ten;save()}}catch(e){}if(typeof onHsChange==="function")onHsChange()}
 function hsOk(){const t=document.getElementById("hsTen").value.trim(),l=document.querySelector("#hsBox .hsl .on");
  if(t.length<2){document.getElementById("hsTen").focus();return}
  if(!l){document.querySelector("#hsBox .hsl").classList.add("shake");setTimeout(()=>document.querySelector("#hsBox .hsl").classList.remove("shake"),400);return}
  saveHs({ten:t,lop:l.textContent});document.getElementById("hsBox").className="";
- try{if(typeof S!=="undefined"&&"name" in S){S.name=t;save()}}catch(e){}
+ try{loadS();if(typeof S!=="undefined"&&"name" in S){S.name=t;save()}}catch(e){}
  if(typeof onHsChange==="function")onHsChange()}
 function histAll(){try{return JSON.parse(localStorage.getItem("hsHist")||"[]")}catch(e){return []}}
 function sendResult(bai,kq){const h=hs()||{};
@@ -372,7 +383,6 @@ function showHist(){const h=hs()||{},H=histAll().filter(x=>x.ten===h.ten&&x.lop=
 
 const _fnT=finish;finish=function(){sendResult("Toán – "+DE[G.d].ten+" – "+(G.mode==="v"?"luyện đổi số":"đề gốc"),Math.round(G.score)+"/10");_fnT()};
 const _drT=drawRace;drawRace=function(){if(R&&R.n>=10)sendResult("Toán – Đua xe tính nhẩm",R.ok+"/10 câu đúng");_drT()};
-function onHsChange(){if(document.querySelector(".hero"))home()}
 
 /* tiếng vỗ tay + lời khen bằng giọng nói */
 FX.clap=function(){if(!FX.on)return;try{const c=new(window.AudioContext||window.webkitAudioContext)();const now=c.currentTime;
@@ -455,5 +465,38 @@ const MG=(()=>{
   setTimeout(()=>{try{FX.win();FX.clap();voice(END_VOICE[Math.random()*END_VOICE.length|0]);giveSticker()}catch(e){}},500);scrollTo(0,0)}
  return{hub,start,pick,xep,shape,cur:()=>g.r}})();
 
-home();askHs();
+const SR_UNIT="phép tính",SR_GO=()=>raceOn();
+/* ==== Tiến độ riêng từng học sinh + Ôn chỗ hay sai (ôn ngắt quãng 1·3·7 ngày) + chuỗi ngày học ==== */
+function sKey(b){const h=hs();return h&&h.ten?b+"|"+h.ten+"|"+(h.lop||""):b}
+function loadS(){let x=null;try{x=JSON.parse(localStorage.getItem(sKey(S_BASE))||"null")}catch(e){}
+ if(!x){try{if(!localStorage.getItem("legacy_"+S_BASE)){x=JSON.parse(localStorage.getItem(S_BASE)||"null");localStorage.setItem("legacy_"+S_BASE,"1");
+   if(!localStorage.getItem(sKey("stickers"))&&localStorage.getItem("stickers"))localStorage.setItem(sKey("stickers"),localStorage.getItem("stickers"))}}catch(e){}}
+ S=Object.assign(JSON.parse(JSON.stringify(S_DEF)),x||{})}
+function save(){try{localStorage.setItem(sKey(S_BASE),JSON.stringify(S))}catch(e){}}
+const SR=(()=>{const DAY=864e5,GAP=[1,3,7];
+ const K=()=>sKey("srOn_"+S_BASE),KD=()=>sKey("srDays");const today=()=>{const d=new Date();d.setHours(0,0,0,0);return +d};
+ function get(){try{const o=JSON.parse(localStorage.getItem(K())||"null");if(o&&o.w)return o}catch(e){}return{w:{},days:[],thuoc:0}}
+ function put(o){try{localStorage.setItem(K(),JSON.stringify(o))}catch(e){}}
+ function wrong(t,i){if(!hs())return;const o=get();o.w[t+"::"+i]={t,i,lv:0,due:today()+DAY};put(o)}
+ function right(t,i){const o=get(),id=t+"::"+i,x=o.w[id];if(!x||x.due>today())return;x.lv++;
+  if(x.lv>=GAP.length){delete o.w[id];o.thuoc=(o.thuoc||0)+1}else x.due=today()+GAP[x.lv]*DAY;put(o)}
+ function gd(){try{return JSON.parse(localStorage.getItem(KD())||"[]")}catch(e){return[]}}
+ function mark(){const d=gd(),t=today();if(!d.includes(t)){d.push(t);try{localStorage.setItem(KD(),JSON.stringify(d.slice(-60)))}catch(e){}}}
+ function streak(){const d=new Set(gd());let t=today();if(!d.has(t))t-=DAY;let n=0;while(d.has(t)){n++;t-=DAY}return n}
+ const all=()=>Object.values(get().w);
+ const due=()=>all().filter(x=>x.due<=today());
+ function queue(n){return [...SH(due()),...SH(all().filter(x=>x.due>today()))].slice(0,n||10)}
+ function card(){if(!hs())return"";const o=get(),st=streak(),d=due().length,tot=all().length,days=new Set(gd()),t0=today();
+  const TH=["CN","T2","T3","T4","T5","T6","T7"];
+  const dots=Array.from({length:7},(_,k)=>{const t=t0-(6-k)*DAY,on=days.has(t);return `<span class="srd${on?" on":""}${k===6?" td":""}"><i>${on?"✓":""}</i><small>${k===6?"Nay":TH[new Date(t).getDay()]}</small></span>`}).join("");
+  return `<div class="srcard"><div class="srh"><span class="fire">🔥</span><div><b>${st}</b> ngày học liên tiếp<small>${st?"Giữ chuỗi bằng cách học mỗi ngày nhé!":"Hoàn thành 1 phần hôm nay để bắt đầu chuỗi!"}</small></div></div>
+  <div class="srdots">${dots}</div>
+  ${tot?`<button class="btn srb" onclick="SR_GO()">⭐ Ôn chỗ con hay sai<small>${d?`Hôm nay cần ôn lại <b>${d}</b> ${SR_UNIT}`:`Hôm nay chưa đến hẹn ôn · bấm để ôn thêm`}</small></button>`
+     :`<div class="srnone">⭐ Chưa có ${SR_UNIT} nào cần ôn lại. Con giỏi lắm!</div>`}
+  ${o.thuoc?`<div class="srnone" style="margin-top:6px">🏅 Con đã ôn thuộc <b>${o.thuoc}</b> ${SR_UNIT} từng sai</div>`:""}</div>`}
+ return{wrong,right,mark,streak,queue,card,due,all}})();
+(function(){const _sr=sendResult;sendResult=function(){try{SR.mark()}catch(e){}return _sr.apply(this,arguments)}})();
+(function(){const _h=home;home=function(){_h.apply(this,arguments);try{const h=document.querySelector("#app .hero");if(h)h.insertAdjacentHTML("afterend",SR.card())}catch(e){}}})();
+function onHsChange(){loadS();home()}
+loadS();home();askHs();
 </script></body></html>
