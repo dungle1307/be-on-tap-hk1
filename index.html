@@ -132,6 +132,9 @@ textarea:focus{outline:none;border-color:var(--blue)}
 #hsBox .hsl button{height:52px;border-radius:14px;background:var(--bg);border:3px solid var(--line);font-weight:700;font-size:18px}
 #hsBox .hsl button.on{background:#4dabf7;color:#fff;border-color:#4dabf7}
 .hschip{display:inline-block;margin-top:10px;background:var(--card);border-radius:99px;padding:8px 16px;box-shadow:var(--shadow);font-size:17px;font-weight:700}
+#hsBox .hsold{display:grid;gap:8px;margin-top:6px;max-height:240px;overflow:auto}
+#hsBox .hsold button{min-height:52px;border-radius:16px;background:#e7f5ff;border:3px solid #a5d8ff;font-size:19px;text-align:left;padding:6px 14px;color:#22284d}
+#hsBox .hsold small{color:#868e96;margin-left:6px}
 </style></head><body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
@@ -391,24 +394,45 @@ const _fi=finish;finish=function(i,k){const first=!S.done[i+"_"+k];_fi(i,k);setT
 /* ===== Ghi kết quả về Google Biểu mẫu của cô giáo ===== */
 const TRACK={url:"",e:{ten:"",lop:"",bai:"",kq:""}}; /* điền khi có biểu mẫu */
 const LOPS=["1A1","1A2","1A3","1A4","1A5"];
-function hs(){try{return JSON.parse(localStorage.getItem("hsInfo")||"null")}catch(e){return null}}
-function saveHs(v){try{localStorage.setItem("hsInfo",JSON.stringify(v))}catch(e){}}
+/* ---- lưu tên học sinh: localStorage + cookie, danh sách bạn đã học, link riêng ?ten=&lop= ---- */
+function ckGet(k){try{const m=document.cookie.match(new RegExp("(?:^|; )"+k+"=([^;]*)"));return m?decodeURIComponent(m[1]):null}catch(e){return null}}
+function ckSet(k,v){try{document.cookie=k+"="+encodeURIComponent(v)+";max-age=31536000;path=/;SameSite=Lax"}catch(e){}}
+function stGet(k){let v=null;try{v=localStorage.getItem(k)}catch(e){}if(!v)v=ckGet(k);return v}
+function stSet(k,v){try{localStorage.setItem(k,v)}catch(e){}ckSet(k,v)}
+function hs(){try{return JSON.parse(stGet("hsInfo")||"null")}catch(e){return null}}
+function hsList(){try{return JSON.parse(stGet("hsList")||"[]")}catch(e){return []}}
+function saveHs(v){stSet("hsInfo",JSON.stringify(v));let L=hsList().filter(x=>!(x.ten===v.ten&&x.lop===v.lop));L.unshift(v);stSet("hsList",JSON.stringify(L.slice(0,8)))}
+(function(){try{const q=new URLSearchParams(location.search),t=(q.get("ten")||"").trim(),l=(q.get("lop")||"").trim();
+ if(t.length>=2){saveHs({ten:t,lop:l});q.delete("ten");q.delete("lop");const s=q.toString();history.replaceState(null,"",location.pathname+(s?"?"+s:"")+location.hash)}}catch(e){}})();
+const esc=s=>String(s||"").replace(/[<>"&]/g,c=>({"<":"&lt;",">":"&gt;",'"':"&quot;","&":"&amp;"}[c]));
 function askHs(force){const cur=hs();if(cur&&cur.ten&&!force)return;
  let m=document.getElementById("hsBox");if(!m){m=document.createElement("div");m.id="hsBox";document.body.appendChild(m)}
- m.innerHTML=`<div class="hsc"><div style="font-size:60px">🦉</div><h3 class="fun" style="margin:0 0 6px;font-size:26px">Chào con! Con tên gì?</h3>
- <input id="hsTen" placeholder="Họ và tên của con" value="${(cur&&cur.ten||"").replace(/"/g,"")}" autocomplete="name">
+ const L=hsList();
+ m.innerHTML=`<div class="hsc"><div style="font-size:56px">🦉</div><h3 class="fun" style="margin:0 0 6px;font-size:25px">${L.length?"Con là bạn nào?":"Chào con! Con tên gì?"}</h3>
+ ${L.length?`<div class="hsold">${L.map((x,i)=>`<button onclick="hsPick(${i})">👤 <b>${esc(x.ten)}</b> <small>${esc(x.lop)}</small></button>`).join("")}</div><div style="margin:10px 0 2px;color:var(--muted);font-size:16px">Bạn khác? Nhập tên mới:</div>`:""}
+ <input id="hsTen" placeholder="Họ và tên của con" value="" autocomplete="name">
  <div class="hsl">${LOPS.map(l=>`<button class="${cur&&cur.lop===l?"on":""}" onclick="this.parentNode.querySelectorAll('button').forEach(b=>b.classList.remove('on'));this.classList.add('on')">${l}</button>`).join("")}</div>
- <button class="btn" style="margin-top:12px;width:100%" onclick="hsOk()">✅ Vào học thôi!</button></div>`;m.className="show"}
+ <button class="btn" style="margin-top:12px;width:100%" onclick="hsOk()">✅ Vào học thôi!</button>
+ ${cur&&cur.ten?`<button class="mini" style="display:inline-grid;width:auto;margin-top:8px;padding:0 14px;font-size:15px" onclick="document.getElementById('hsBox').className=''">Đóng</button>`:""}</div>`;m.className="show"}
+function hsPick(i){const x=hsList()[i];if(!x)return;saveHs(x);document.getElementById("hsBox").className="";try{if(typeof S!=="undefined"&&"name" in S){S.name=x.ten;save()}}catch(e){}if(typeof onHsChange==="function")onHsChange()}
 function hsOk(){const t=document.getElementById("hsTen").value.trim(),l=document.querySelector("#hsBox .hsl .on");
  if(t.length<2){document.getElementById("hsTen").focus();return}
  if(!l){document.querySelector("#hsBox .hsl").classList.add("shake");setTimeout(()=>document.querySelector("#hsBox .hsl").classList.remove("shake"),400);return}
  saveHs({ten:t,lop:l.textContent});document.getElementById("hsBox").className="";
  try{if(typeof S!=="undefined"&&"name" in S){S.name=t;save()}}catch(e){}
  if(typeof onHsChange==="function")onHsChange()}
-function sendResult(bai,kq){if(!TRACK.url)return;const h=hs()||{};
+function histAll(){try{return JSON.parse(localStorage.getItem("hsHist")||"[]")}catch(e){return []}}
+function sendResult(bai,kq){const h=hs()||{};
+ try{const H=histAll();H.unshift({t:Date.now(),ten:h.ten||"",lop:h.lop||"",bai,kq});localStorage.setItem("hsHist",JSON.stringify(H.slice(0,300)))}catch(e){}
+ if(!TRACK.url)return;
  const fd=new URLSearchParams();fd.append(TRACK.e.ten,h.ten||"(chưa nhập tên)");fd.append(TRACK.e.lop,h.lop||"");fd.append(TRACK.e.bai,bai);fd.append(TRACK.e.kq,kq);
  try{fetch(TRACK.url,{method:"POST",mode:"no-cors",body:fd}).catch(()=>{})}catch(e){}}
-function hsChip(){const h=hs();return h&&h.ten?`<button class="hschip" onclick="askHs(true)">👤 ${h.ten.replace(/</g,"")} · ${h.lop||""} ✏️</button>`:""}
+function hsChip(){const h=hs();return h&&h.ten?`<button class="hschip" onclick="askHs(true)">👤 ${esc(h.ten)} · ${esc(h.lop)} 🔄</button> <button class="hschip" onclick="showHist()">📒 Kết quả của con</button>`:""}
+function showHist(){const h=hs()||{},H=histAll().filter(x=>x.ten===h.ten&&x.lop===h.lop);
+ const d=t=>{const x=new Date(t);return x.getDate()+"/"+(x.getMonth()+1)+" "+String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0")};
+ app.innerHTML=topBar("📒 Kết quả của con","home()")+`<div class="box"><div class="fun" style="font-size:22px;text-align:center">👤 ${esc(h.ten)} · ${esc(h.lop)}</div>
+ <p style="text-align:center;color:var(--muted);margin:4px 0 12px">Con đã hoàn thành <b>${H.length}</b> lượt luyện tập trên máy này</p>
+ ${H.length?`<table class="tbl" style="width:100%;border-collapse:collapse;font-size:17px">${H.map(x=>`<tr><td style="padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap;color:var(--muted)">${d(x.t)}</td><td style="padding:6px 4px;border-bottom:1px solid var(--line)">${esc(x.bai)}</td><td style="padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;font-weight:700;white-space:nowrap">${esc(x.kq)}</td></tr>`).join("")}</table>`:`<p style="text-align:center">Con chưa làm xong bài nào. Cố lên nhé! 💪</p>`}</div>`;scrollTo(0,0)}
 
 const _fiT=finish;finish=function(i,k){const a=ACTS.find(x=>x.k===k);sendResult("Tiếng Việt – "+nm(i)+" – "+(a?a.t:k),"Hoàn thành");_fiT(i,k)};
 function onHsChange(){if(document.querySelector(".hero"))home()}
