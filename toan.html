@@ -605,5 +605,8 @@ function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("sticke
  const h=hs()||{},n=histAll().filter(x=>x.ten===h.ten&&x.lop===h.lop).length;
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong một phần để nhận sticker nhé!</div>`}</div>`}
+/* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
+const APPV="202612141935";
+setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 loadS();home();askHs();LUU.boot();INAPP.boot();
 </script></body></html>
