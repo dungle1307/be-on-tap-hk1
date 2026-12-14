@@ -145,7 +145,11 @@ textarea:focus{outline:none;border-color:var(--blue)}
 .srb{width:100%;display:flex;flex-direction:column;align-items:center;background:linear-gradient(135deg,#ffd43b,#ff922b)!important;color:#3b2a00!important;font-size:21px}
 .srb small{font-size:15px;font-weight:500}
 .srnone{text-align:center;color:#5c940d;font-size:17px;background:#f4fce3;border-radius:14px;padding:8px}
-.hschip.luu{background:#fff3bf;border-color:#ffd43b}</style></head><body>
+.hschip.luu{background:#fff3bf;border-color:#ffd43b}#inappBar{position:fixed;left:8px;right:8px;bottom:10px;z-index:35;background:#fff3bf;border:3px solid #fab005;border-radius:18px;padding:10px 34px 10px 12px;box-shadow:0 6px 18px rgba(0,0,0,.18);font-size:15px;color:#5c3c00;display:flex;flex-direction:column;gap:8px}
+#inappBar button{min-height:50px;border:0;border-radius:14px;background:#2ecc71;color:#fff;font-size:20px;font-weight:800;box-shadow:0 4px 0 #1f9e55}
+#inappBar b{position:absolute;top:6px;right:10px;font-size:20px;color:#868e96;cursor:pointer}
+@keyframes bob{to{transform:translateY(10px)}}
+</style></head><body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
 <div class="confetti" id="conf"></div>
@@ -634,12 +638,37 @@ const LUU=(()=>{
     else localStorage.setItem(k+suf,v)}catch(e){}}
   try{const H=histAll(),seen=new Set(H.map(x=>x.t+x.bai));(b.hist||[]).forEach(([t,bai,kq])=>{if(!seen.has(t+bai))H.push({t,ten:h.ten,lop:h.lop,bai,kq})});
    H.sort((a,c)=>c.t-a.t);localStorage.setItem("hsHist",JSON.stringify(H.slice(0,300)))}catch(e){}}
- async function boot(){const m=location.hash.match(/^#luu=([A-Za-z0-9_-]+)/);if(!m)return;
-  history.replaceState(null,"",location.pathname+location.search);
+ async function boot(){const m=location.hash.match(/^#luu=([A-Za-z0-9_-]+)/)||location.search.match(/[?&]luu=([A-Za-z0-9_-]+)/);if(!m)return;
+  history.replaceState(null,"",location.pathname);
   let b=null;try{b=await dec(m[1])}catch(e){toast("Link lưu bị lỗi hoặc thiếu chữ. Bố mẹ thử sao chép lại nhé.",true);return}
   if(!b||!b.h||!b.h.ten)return;apply(b);const x=document.getElementById("hsBox");if(x)x.className="";
   loadS();home();try{FX.win()}catch(e){}
   toast("✅ Đã lấy lại thành tích của "+b.h.ten+" (lưu ngày "+new Date(b.t).toLocaleDateString("vi-VN")+")")}
  return{open:open_,boot,link,_dec:dec}})();
-loadS();home();askHs();LUU.boot();
+/* ==== Mở trong Zalo/Facebook → chuyển sang trình duyệt (Chrome/Safari), mang theo tên + thành tích ==== */
+const INAPP=(()=>{const ua=navigator.userAgent||"";
+ const inapp=/Zalo|FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\/|TikTok|musical_ly/i.test(ua);
+ const and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&"ontouchend" in document);
+ async function target(){let u=location.origin+location.pathname;const h=hs();
+  if(h&&h.ten){try{const l=await LUU.link();if(l)return u+"?luu="+l.split("#luu=")[1]}catch(e){}return u+"?ten="+encodeURIComponent(h.ten)+"&lop="+encodeURIComponent(h.lop||"")}return u}
+ async function go(auto){const u=await target();
+  if(and){const fb=encodeURIComponent(location.href);location.href="intent://"+u.replace(/^https?:\/\//,"")+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+fb+";end";
+   if(!auto)setTimeout(help,1500);return}
+  if(ios){location.href="x-safari-"+u;if(!auto)setTimeout(help,1500);return}
+  help()}
+ function help(){let m=document.getElementById("hsBox");if(!m){m=document.createElement("div");m.id="hsBox";document.body.appendChild(m)}
+  m.innerHTML=`<div style="position:fixed;top:8px;right:14px;font-size:54px;animation:bob 1s infinite alternate">⬆️</div><div class="hsc"><div style="font-size:50px">🌐</div>
+  <h3 class="fun" style="margin:0 0 8px;font-size:23px">Mở bằng trình duyệt</h3>
+  <ol style="text-align:left;font-size:18px;margin:0 0 10px;padding-left:24px;line-height:1.5">
+   <li>Bấm nút <b>⋯</b> hoặc <b>⋮</b> ở <b>góc trên bên phải</b> màn hình.</li>
+   <li>Chọn <b>"Mở bằng trình duyệt"</b> (hoặc <b>"Mở trong Safari / Chrome"</b>).</li></ol>
+  <p style="font-size:15px;color:#868e96;margin:0 0 8px">Mở bằng trình duyệt giúp phần mềm đọc to tiếng Việt và nhớ thành tích của con tốt hơn.</p>
+  <button class="btn" style="width:100%" onclick="document.getElementById('hsBox').className=''">Đã hiểu</button></div>`;m.className="show"}
+ function bar(){if(!inapp||document.getElementById("inappBar"))return;const d=document.createElement("div");d.id="inappBar";
+  d.innerHTML=`<span>📱 Đang mở trong Zalo. Mở bằng trình duyệt để dùng đủ tính năng (đọc to, lưu tên).</span><button onclick="INAPP.go()">🌐 Mở bằng trình duyệt</button><b onclick="this.parentNode.remove();document.body.style.paddingBottom=''">✕</b>`;
+  document.body.appendChild(d);document.body.style.paddingBottom="150px"}
+ function boot(){if(!inapp)return;bar();
+  try{if(and&&!sessionStorage.getItem("inappTried")){sessionStorage.setItem("inappTried","1");setTimeout(()=>go(true),900)}}catch(e){}}
+ return{go,help,boot,inapp,_target:target}})();
+loadS();home();askHs();LUU.boot();INAPP.boot();
 </script></body></html>
