@@ -125,6 +125,27 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 #inappBar button{min-height:50px;border:0;border-radius:14px;background:#2ecc71;color:#fff;font-size:20px;font-weight:800;box-shadow:0 4px 0 #1f9e55}
 #inappBar b{position:absolute;top:6px;right:10px;font-size:20px;color:#868e96;cursor:pointer}
 @keyframes bob{to{transform:translateY(10px)}}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:rgba(128,128,128,.14);border-radius:16px;padding:4px;margin:12px 0 10px}
+.tabs a{display:block;text-align:center;padding:11px 0;border-radius:12px;font-weight:800;font-size:18px;text-decoration:none;color:inherit;opacity:.6}
+.tabs a.on{background:var(--card);opacity:1;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.prof{display:flex;align-items:center;gap:4px;background:var(--card);border-radius:18px;padding:8px 8px 8px 14px;box-shadow:var(--shadow)}
+.prof .nm{flex:1;font-weight:800;font-size:17px;min-width:0;line-height:1.2;overflow-wrap:anywhere}
+.prof .nm small{display:block;font-weight:500;color:var(--muted);font-size:14px}
+.prof button{min-height:52px;min-width:50px;border-radius:14px;background:rgba(128,128,128,.12);font-size:20px;padding:2px 6px;color:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;border:0}
+.prof button span{font-size:13px;font-weight:700}
+.sec{font-family:"Baloo 2",sans-serif;font-size:20px;font-weight:800;margin:20px 4px 8px;opacity:.85}
+.lst{display:grid;gap:10px}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:18px;padding:10px 12px;box-shadow:var(--shadow);width:100%;text-align:left;text-decoration:none;color:inherit;border:0;font:inherit}
+.row .ic{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:32px;flex:none}
+.row .tx{flex:1;min-width:0}.row .tx b{display:block;font-size:19px;font-family:"Baloo 2",sans-serif;line-height:1.15}.row .tx small{display:block;color:var(--muted);font-size:15px}
+.row .pg{display:block;height:8px;background:rgba(128,128,128,.18);border-radius:9px;margin-top:6px;overflow:hidden}.row .pg i{display:block;height:100%;background:#40c057;border-radius:9px}
+.row .go{font-size:26px;color:#adb5bd;flex:none}
+.ach{background:var(--card);border-radius:18px;padding:12px;box-shadow:var(--shadow)}
+.ach .nums{display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.ach .nums b{display:block;font-size:26px;font-family:"Baloo 2",sans-serif}.ach .nums small{color:var(--muted);font-size:14px}
+.ach .stk{font-size:28px;margin-top:8px;white-space:nowrap;overflow-x:auto;padding:4px 0;border-top:1px dashed rgba(128,128,128,.3)}
+.srcard{margin:0!important;padding:12px 14px!important;background:var(--card)!important}.fire{font-size:36px!important}.srh{font-size:18px!important}.srh b{font-size:26px!important}
+.srdots{margin:10px 0 8px!important}.srd i{width:30px!important;height:30px!important}
 </style></head><body>
 <div class="wrap" id="app"></div><div class="toast" id="toast"></div><div class="confetti" id="conf"></div>
 <script>
@@ -184,12 +205,12 @@ function topBar(t,back){return `<div class="top">${back?`<button class="back" on
 
 /* ---------- home ---------- */
 function home(){
- app.innerHTML=topBar("Bé vui ôn Toán 1","")+`<div class="hero"><div class="mascot">🦉</div><h1>Bé vui ôn Toán</h1><p>Ôn tập cuối học kì I · Chọn một đề để bắt đầu!</p>${hsChip()}</div>
- <div class="grid">${DE.map((d,i)=>`<button class="de" style="background:${d.bg}" onclick="start(${i})"><div class="n">${d.ten}</div><div class="t">10 trạm thử thách</div><div class="best">${S.best[i]!=null?"🏅 Đề gốc: "+S.best[i]+"/10":(S.bestV&&S.bestV[i]!=null?"📘 Đề gốc: chưa làm":"Chưa chơi")}${S.bestV&&S.bestV[i]!=null?" · 🎲 "+S.bestV[i]+"/10":""}</div><span class="e">${d.emo}</span></button>`).join("")}</div>
- <button class="extra" onclick="MG.hub()" style="background:linear-gradient(135deg,#fff3bf,#ffd8a8)"><span class="ic" style="background:#ffa94d">🎮</span><span><b>Trò chơi Toán</b><small>Đếm nhanh · bắn bóng · cân so sánh · ếch nhảy · tách số · xếp số · săn hình</small></span></button>
- <button class="extra" onclick="race()"><span class="ic">🏎️</span><span><b>Đua xe tính nhẩm</b><small>Luyện thêm phép cộng, trừ trong phạm vi 10</small></span></button>
- ${stickerShelf()}
- <a class="link" href="./">📚 Sang phần ôn Tiếng Việt</a>`;
+ app.innerHTML=topBar("Ôn tập cuối kì I","")+homeTop("toan")+todaySec()+`
+ <div class="sec">📚 Ôn theo đề</div><div class="lst">${DE.map((d,i)=>`<button class="row" onclick="start(${i})"><span class="ic" style="background:${d.bg}">${d.emo}</span><span class="tx"><b>${d.ten}</b><small>${S.best[i]!=null?"🏅 Đề gốc: "+S.best[i]+"/10":(S.bestV&&S.bestV[i]!=null?"📘 Đề gốc: chưa làm":"10 trạm thử thách · chưa chơi")}${S.bestV&&S.bestV[i]!=null?" · 🎲 "+S.bestV[i]+"/10":""}</small></span><span class="go">›</span></button>`).join("")}</div>
+ <div class="sec">🎮 Luyện thêm</div><div class="lst">
+ <button class="row" onclick="MG.hub()"><span class="ic" style="background:#ffd8a8">🎮</span><span class="tx"><b>Trò chơi Toán</b><small>Đếm nhanh · bắn bóng · cân · ếch nhảy · tách số · săn hình</small></span><span class="go">›</span></button>
+ <button class="row" onclick="race()"><span class="ic" style="background:#d3f9d8">🏎️</span><span class="tx"><b>Đua xe tính nhẩm</b><small>Cộng, trừ trong phạm vi 10</small></span><span class="go">›</span></button></div>
+ ${achCard()}<div style="height:20px"></div>`;
 }
 /* ---------- play ---------- */
 let G=null;
@@ -500,7 +521,6 @@ const SR=(()=>{const DAY=864e5,GAP=[1,3,7];
   ${o.thuoc?`<div class="srnone" style="margin-top:6px">🏅 Con đã ôn thuộc <b>${o.thuoc}</b> ${SR_UNIT} từng sai</div>`:""}</div>`}
  return{wrong,right,mark,streak,queue,card,due,all}})();
 (function(){const _sr=sendResult;sendResult=function(){try{SR.mark()}catch(e){}return _sr.apply(this,arguments)}})();
-(function(){const _h=home;home=function(){_h.apply(this,arguments);try{const h=document.querySelector("#app .hero");if(h)h.insertAdjacentHTML("afterend",SR.card())}catch(e){}}})();
 function onHsChange(){loadS();home()}
 /* ==== 💾 Lưu thành tích: gói toàn bộ dữ liệu của học sinh vào một link (#luu=...) để khôi phục trên máy khác ==== */
 const LUU=(()=>{
@@ -576,5 +596,14 @@ const INAPP=(()=>{const ua=navigator.userAgent||"";
  function boot(){if(!inapp)return;bar();
   try{if(and&&!sessionStorage.getItem("inappTried")){sessionStorage.setItem("inappTried","1");setTimeout(()=>go(true),900)}}catch(e){}}
  return{go,help,boot,inapp,_target:target}})();
+/* ==== Giao diện trang chính gọn: thanh chuyển môn, thẻ học sinh, thành tích ==== */
+function homeTop(tab){const h=hs()||{};
+ return `<div class="tabs"><a href="./" class="${tab==="tv"?"on":""}">📖 Tiếng Việt</a><a href="toan.html" class="${tab==="toan"?"on":""}">🔢 Toán</a></div>
+ ${h.ten?`<div class="prof"><div class="nm">👤 ${esc(h.ten)}<small>Lớp ${esc(h.lop||"")}</small></div><button onclick="askHs(true)">🔄<span>Đổi bạn</span></button><button onclick="showHist()">📒<span>Kết quả</span></button><button onclick="LUU.open()" style="background:#fff3bf;color:#5c3c00">💾<span>Lưu</span></button></div>`:""}`}
+function todaySec(){const c=SR.card();return c?`<div class="sec">📅 Hôm nay</div>${c}`:""}
+function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("stickers"))||"[]")}catch(e){}
+ const h=hs()||{},n=histAll().filter(x=>x.ten===h.ten&&x.lop===h.lop).length;
+ return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
+ ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong một phần để nhận sticker nhé!</div>`}</div>`}
 loadS();home();askHs();LUU.boot();INAPP.boot();
 </script></body></html>
