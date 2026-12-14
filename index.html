@@ -145,7 +145,7 @@ textarea:focus{outline:none;border-color:var(--blue)}
 .srb{width:100%;display:flex;flex-direction:column;align-items:center;background:linear-gradient(135deg,#ffd43b,#ff922b)!important;color:#3b2a00!important;font-size:21px}
 .srb small{font-size:15px;font-weight:500}
 .srnone{text-align:center;color:#5c940d;font-size:17px;background:#f4fce3;border-radius:14px;padding:8px}
-</style></head><body>
+.hschip.luu{background:#fff3bf;border-color:#ffd43b}</style></head><body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
 <div class="confetti" id="conf"></div>
@@ -437,7 +437,7 @@ function sendResult(bai,kq){const h=hs()||{};
  if(!TRACK.url)return;
  const fd=new URLSearchParams();fd.append(TRACK.e.ten,h.ten||"(chưa nhập tên)");fd.append(TRACK.e.lop,h.lop||"");fd.append(TRACK.e.bai,bai);fd.append(TRACK.e.kq,kq);
  try{fetch(TRACK.url,{method:"POST",mode:"no-cors",body:fd}).catch(()=>{})}catch(e){}}
-function hsChip(){const h=hs();return h&&h.ten?`<button class="hschip" onclick="askHs(true)">👤 ${esc(h.ten)} · ${esc(h.lop)} 🔄</button> <button class="hschip" onclick="showHist()">📒 Kết quả của con</button>`:""}
+function hsChip(){const h=hs();return h&&h.ten?`<button class="hschip" onclick="askHs(true)">👤 ${esc(h.ten)} · ${esc(h.lop)} 🔄</button> <button class="hschip" onclick="showHist()">📒 Kết quả của con</button> <button class="hschip luu" onclick="LUU.open()">💾 Lưu thành tích</button>`:""}
 function showHist(){const h=hs()||{},H=histAll().filter(x=>x.ten===h.ten&&x.lop===h.lop);
  const d=t=>{const x=new Date(t);return x.getDate()+"/"+(x.getMonth()+1)+" "+String(x.getHours()).padStart(2,"0")+":"+String(x.getMinutes()).padStart(2,"0")};
  app.innerHTML=topBar("📒 Kết quả của con","home()")+`<div class="box"><div class="fun" style="font-size:22px;text-align:center">👤 ${esc(h.ten)} · ${esc(h.lop)}</div>
@@ -592,5 +592,54 @@ const SR=(()=>{const DAY=864e5,GAP=[1,3,7];
 (function(){const _sr=sendResult;sendResult=function(){try{SR.mark()}catch(e){}return _sr.apply(this,arguments)}})();
 (function(){const _h=home;home=function(){_h.apply(this,arguments);try{const h=document.querySelector("#app .hero");if(h)h.insertAdjacentHTML("afterend",SR.card())}catch(e){}}})();
 function onHsChange(){loadS();home()}
-loadS();home();askHs();
+/* ==== 💾 Lưu thành tích: gói toàn bộ dữ liệu của học sinh vào một link (#luu=...) để khôi phục trên máy khác ==== */
+const LUU=(()=>{
+ const b64=u=>{let s="";u.forEach(c=>s+=String.fromCharCode(c));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")};
+ const unb64=s=>{s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";const r=atob(s);return Uint8Array.from(r,c=>c.charCodeAt(0))};
+ async function pipe(u,T){const st=new Blob([u]).stream().pipeThrough(T);return new Uint8Array(await new Response(st).arrayBuffer())}
+ async function enc(o){const u=new TextEncoder().encode(JSON.stringify(o));
+  try{if(window.CompressionStream)return "z"+b64(await pipe(u,new CompressionStream("deflate-raw")))}catch(e){}return "j"+b64(u)}
+ async function dec(s){const u=unb64(s.slice(1));const r=s[0]==="z"?await pipe(u,new DecompressionStream("deflate-raw")):u;return JSON.parse(new TextDecoder().decode(r))}
+ function bundle(){const h=hs();if(!h||!h.ten)return null;const suf="|"+h.ten+"|"+(h.lop||""),k={};
+  try{for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n&&n.endsWith(suf))k[n.slice(0,-suf.length)]=localStorage.getItem(n)}}catch(e){}
+  const hist=histAll().filter(x=>x.ten===h.ten&&x.lop===h.lop).slice(0,60).map(x=>[x.t,x.bai,x.kq]);
+  return{v:1,t:Date.now(),h,k,hist}}
+ async function link(){const b=bundle();if(!b)return null;return location.origin+location.pathname.replace(/[^/]*$/,"")+"#luu="+await enc(b)}
+ async function open_(){const h=hs();if(!h||!h.ten){askHs(true);return}
+  let m=document.getElementById("hsBox");if(!m){m=document.createElement("div");m.id="hsBox";document.body.appendChild(m)}
+  m.innerHTML=`<div class="hsc"><div style="font-size:56px">💾</div><h3 class="fun" style="margin:0 0 6px;font-size:24px">Lưu thành tích của ${esc(h.ten)}</h3>
+  <p style="font-size:16px;margin:0 0 10px;color:#495057;text-align:left">Thành tích luôn tự lưu trên máy này. Để <b>không bao giờ bị mất</b> (đổi điện thoại, Zalo xóa dữ liệu), bố mẹ bấm nút dưới rồi <b>gửi link vào Zalo</b> (ví dụ mục "Cloud của tôi"). Lần sau chỉ cần <b>mở link đó</b> là thành tích quay về.</p>
+  <div id="luuSt" style="font-size:15px;color:#868e96;min-height:20px">Đang tạo link lưu…</div>
+  <button class="btn" id="luuShare" style="width:100%;margin-top:8px" disabled>📤 Gửi link lưu qua Zalo</button>
+  <button class="btn p" id="luuCopy" style="width:100%;margin-top:8px" disabled>📋 Sao chép link lưu</button>
+  <button class="mini" style="display:inline-grid;width:auto;margin-top:8px;padding:0 14px;font-size:15px" onclick="document.getElementById('hsBox').className=''">Đóng</button></div>`;m.className="show";
+  const u=await link(),st=document.getElementById("luuSt"),bs=document.getElementById("luuShare"),bc=document.getElementById("luuCopy");
+  if(!u){st.textContent="Chưa tạo được link.";return}
+  const txt="💾 Link lưu thành tích ôn tập của bé "+h.ten+" ("+(h.lop||"")+"), lưu ngày "+new Date().toLocaleDateString("vi-VN")+":\n"+u;
+  st.innerHTML="✅ Đã tạo link lưu mới nhất (ngày "+new Date().toLocaleDateString("vi-VN")+")";
+  bs.disabled=bc.disabled=false;
+  if(!navigator.share)bs.style.display="none";
+  bs.onclick=()=>{navigator.share({title:"Thành tích ôn tập của "+h.ten,text:txt}).catch(()=>{})};
+  bc.onclick=()=>{const ok=()=>{bc.textContent="✔ Đã chép – dán vào Zalo nhé";try{FX.star()}catch(e){}};
+   const fb=()=>{const t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){}t.remove()};
+   if(navigator.clipboard)navigator.clipboard.writeText(txt).then(ok,fb);else fb()};
+  try{localStorage.setItem(sKey("luuLast"),String(Date.now()))}catch(e){}}
+ function apply(b){const h=b.h;saveHs(h);const suf="|"+h.ten+"|"+(h.lop||"");
+  for(const [k,v] of Object.entries(b.k||{})){if(k==="luuLast")continue;try{
+    if(/^(onTapHK1|onToanHK1)$/.test(k)){const cur=JSON.parse(localStorage.getItem(k+suf)||"null"),nw=JSON.parse(v);
+     if(cur){nw.stars=Math.max(nw.stars||0,cur.stars||0);for(const f of["done","best","bestV","bestG"])if(cur[f]||nw[f])nw[f]=Object.assign({},cur[f]||{},nw[f]||{})}
+     localStorage.setItem(k+suf,JSON.stringify(nw))}
+    else if(k==="stickers"||k==="srDays"){const cur=JSON.parse(localStorage.getItem(k+suf)||"[]"),nw=JSON.parse(v);
+     localStorage.setItem(k+suf,JSON.stringify(k==="srDays"?[...new Set([...cur,...nw])].sort().slice(-60):(nw.length>=cur.length?nw:cur)))}
+    else localStorage.setItem(k+suf,v)}catch(e){}}
+  try{const H=histAll(),seen=new Set(H.map(x=>x.t+x.bai));(b.hist||[]).forEach(([t,bai,kq])=>{if(!seen.has(t+bai))H.push({t,ten:h.ten,lop:h.lop,bai,kq})});
+   H.sort((a,c)=>c.t-a.t);localStorage.setItem("hsHist",JSON.stringify(H.slice(0,300)))}catch(e){}}
+ async function boot(){const m=location.hash.match(/^#luu=([A-Za-z0-9_-]+)/);if(!m)return;
+  history.replaceState(null,"",location.pathname+location.search);
+  let b=null;try{b=await dec(m[1])}catch(e){toast("Link lưu bị lỗi hoặc thiếu chữ. Bố mẹ thử sao chép lại nhé.",true);return}
+  if(!b||!b.h||!b.h.ten)return;apply(b);const x=document.getElementById("hsBox");if(x)x.className="";
+  loadS();home();try{FX.win()}catch(e){}
+  toast("✅ Đã lấy lại thành tích của "+b.h.ten+" (lưu ngày "+new Date(b.t).toLocaleDateString("vi-VN")+")")}
+ return{open:open_,boot,link,_dec:dec}})();
+loadS();home();askHs();LUU.boot();
 </script></body></html>
