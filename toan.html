@@ -146,6 +146,26 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .ach .stk{font-size:28px;margin-top:8px;white-space:nowrap;overflow-x:auto;padding:4px 0;border-top:1px dashed rgba(128,128,128,.3)}
 .srcard{margin:0!important;padding:12px 14px!important;background:var(--card)!important}.fire{font-size:36px!important}.srh{font-size:18px!important}.srh b{font-size:26px!important}
 .srdots{margin:10px 0 8px!important}.srd i{width:30px!important;height:30px!important}
+.lvbox{background:linear-gradient(180deg,#e7f5ff,#fff9db)}
+.lvhead{display:flex;justify-content:space-around;font-size:18px;background:var(--card);border-radius:16px;padding:10px;margin-bottom:8px}
+.lvhead b{font-size:22px;color:#f59f00}
+.lvstage{margin:18px auto 6px;text-align:center;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:18px;background:#fff;border-radius:99px;padding:4px 16px;width:max-content;box-shadow:0 2px 6px rgba(0,0,0,.08);color:#495057}
+.lvpath{position:relative;padding-bottom:10px}
+.lvpath:before{content:"";position:absolute;left:50%;top:30px;bottom:30px;border-left:6px dotted #ffd43b;transform:translateX(-50%);z-index:0}
+.lvrow{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin:14px 0;width:calc(50% + 42px)}
+.lvrow.l{margin-left:calc(50% - 42px);flex-direction:row}.lvrow.r{margin-right:calc(50% - 42px);margin-left:auto;flex-direction:row-reverse;text-align:right}
+.lvnode{position:relative;flex:none;width:84px;height:84px;border-radius:50%;border:5px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.12),0 8px 18px rgba(0,0,0,.12);display:grid;place-items:center;padding:0}
+.lvnode .em{font-size:38px}.lvnode .no{position:absolute;bottom:-6px;right:-6px;background:#4dabf7;color:#fff;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:800;font-size:16px;border:3px solid #fff}
+.lvnode.done{border-color:#ffd43b}.lvnode.done .no{background:#40c057}
+.lvnode.lock{background:#dee2e6;filter:grayscale(1);opacity:.75}
+.lvnode.cur{animation:lvp 1.2s ease-in-out infinite;border-color:#ff922b}
+@keyframes lvp{50%{transform:scale(1.1)}}
+.lvtx{min-width:0;flex:1;background:rgba(255,255,255,.85);border-radius:14px;padding:6px 8px}.lvtx b{display:block;font-family:"Baloo 2",sans-serif;font-size:17px;line-height:1.15}.lvtx small{display:block;color:var(--muted);font-size:13.5px}
+.lvst{display:block;font-size:16px;letter-spacing:1px}
+.lvgo{margin-top:4px;border:0;border-radius:12px;background:#ff922b;color:#fff;font-weight:800;font-size:15px;padding:6px 12px;box-shadow:0 3px 0 #d9480f}
+.lvres{display:flex;flex-direction:column;gap:2px;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:17px;text-align:center}
+.lvres b{font-size:18px}.lvres.ok{background:#ebfbee;border:3px solid #8ce99a}.lvres.no{background:#fff4e6;border:3px solid #ffc078}
+.lvcard{border:3px solid #ffd43b!important}
 </style></head><body>
 <div class="wrap" id="app"></div><div class="toast" id="toast"></div><div class="confetti" id="conf"></div>
 <script>
@@ -205,7 +225,7 @@ function topBar(t,back){return `<div class="top">${back?`<button class="back" on
 
 /* ---------- home ---------- */
 function home(){
- app.innerHTML=topBar("Ôn tập cuối kì I","")+homeTop("toan")+todaySec()+`
+ app.innerHTML=topBar("Ôn tập cuối kì I","")+homeTop("toan")+LV.card()+todaySec()+`
  <div class="sec">📚 Ôn theo đề</div><div class="lst">${DE.map((d,i)=>`<button class="row" onclick="start(${i})"><span class="ic" style="background:${d.bg}">${d.emo}</span><span class="tx"><b>${d.ten}</b><small>${S.best[i]!=null?"🏅 Đề gốc: "+S.best[i]+"/10":(S.bestV&&S.bestV[i]!=null?"📘 Đề gốc: chưa làm":"10 trạm thử thách · chưa chơi")}${S.bestV&&S.bestV[i]!=null?" · 🎲 "+S.bestV[i]+"/10":""}</small></span><span class="go">›</span></button>`).join("")}</div>
  <div class="sec">🎮 Luyện thêm</div><div class="lst">
  <button class="row" onclick="MG.hub()"><span class="ic" style="background:#ffd8a8">🎮</span><span class="tx"><b>Trò chơi Toán</b><small>Đếm nhanh · bắn bóng · cân · ếch nhảy · tách số · săn hình</small></span><span class="go">›</span></button>
@@ -310,7 +330,7 @@ function newQ(){let a,b,op;if(Math.random()<.5){a=Math.random()*11|0;b=Math.rand
 function race(){R={n:0,ok:0,q:newQ(),inp:"",max:10};drawRace()}
 function raceOn(){const q=SR.queue(10).map(x=>{const [a,op,b]=x.i.split("|");return{a:+a,b:+b,op,ans:op==="+"?+a+ +b:+a-+b}});if(!q.length)return race();R={n:0,ok:0,qs:q,q:q[0],inp:"",max:q.length,on:1};drawRace()}
 function drawRace(){
- if(R.n>=(R.max||10)){const st=R.ok>=9?3:R.ok>=7?2:R.ok>=5?1:0;confetti();if(R.on){const left=SR.due().length;try{sendResult("Toán – Ôn phép tính hay sai",R.ok+"/"+R.max+" đúng")}catch(e){}app.innerHTML=topBar("⭐ Ôn phép tính hay sai","home()")+`<div class="box cert"><div class="tro">${R.ok===R.max?"🏆":"💪"}</div><div class="fun" style="font-size:24px">Con làm đúng</div><div class="sc">${R.ok}/${R.max}</div><p style="font-size:17px;color:var(--muted)">Phép tính đúng sẽ hẹn ôn lại sau vài ngày. Phép tính còn sai sẽ ôn lại vào ngày mai.</p><div class="btns">${left?`<button class="btn" onclick="raceOn()">⭐ Ôn tiếp (${left})</button>`:""}<button class="btn p" onclick="home()">🏠 Về trang chính</button></div></div>`;return}
+ if(R.n>=(R.max||10)){const st=R.ok>=9?3:R.ok>=7?2:R.ok>=5?1:0;confetti();if(!R.on)LV.q(R.ok);if(R.on){const left=SR.due().length;try{sendResult("Toán – Ôn phép tính hay sai",R.ok+"/"+R.max+" đúng")}catch(e){}app.innerHTML=topBar("⭐ Ôn phép tính hay sai","home()")+`<div class="box cert"><div class="tro">${R.ok===R.max?"🏆":"💪"}</div><div class="fun" style="font-size:24px">Con làm đúng</div><div class="sc">${R.ok}/${R.max}</div><p style="font-size:17px;color:var(--muted)">Phép tính đúng sẽ hẹn ôn lại sau vài ngày. Phép tính còn sai sẽ ôn lại vào ngày mai.</p><div class="btns">${left?`<button class="btn" onclick="raceOn()">⭐ Ôn tiếp (${left})</button>`:""}<button class="btn p" onclick="home()">🏠 Về trang chính</button></div></div>`;return}
   app.innerHTML=topBar("🏎️ Đua xe tính nhẩm","home()")+`<div class="box cert"><div class="tro">🏁</div><div class="fun" style="font-size:24px">Về đích! Con làm đúng</div><div class="sc">${R.ok}/10</div><div class="stars3">${"⭐".repeat(st)}${"☆".repeat(3-st)}</div><div class="btns"><button class="btn" onclick="race()">🔁 Đua lại</button><button class="btn p" onclick="home()">🏠 Về trang chính</button></div></div>`;return}
  const q=R.q;
  app.innerHTML=topBar(R.on?"⭐ Ôn phép tính hay sai":"🏎️ Đua xe tính nhẩm","home()")+`<div class="box"><div class="race"><span class="car" style="left:${8+R.ok*8}%">🏎️</span><span class="flag">🏁</span></div>
@@ -483,7 +503,7 @@ const MG=(()=>{
   if(v===r.order[pos]){el.disabled=true;el.style.opacity=.3;out.insertAdjacentHTML("beforeend",`<span>${v}</span>`);if(pos===3)good()}else bad(el)}
  function shape(el,t){const r=g.r;if(el.dataset.done)return;if(t===r.tgt){el.dataset.done=1;el.classList.add("good");r.need--;$("#hl").textContent=r.need;try{FX.star()}catch(e){}if(r.need===0)good()}else bad(el)}
  function next(){g.n++;if(g.n>=10)return end();g.first=true;g.r=mk(g.k);draw()}
- function end(){const x=GAMES.find(z=>z.k===g.k);S.bestG=S.bestG||{};S.bestG[g.k]=Math.max(S.bestG[g.k]??0,g.ok);save();
+ function end(){LV.q(g.ok);const x=GAMES.find(z=>z.k===g.k);S.bestG=S.bestG||{};S.bestG[g.k]=Math.max(S.bestG[g.k]??0,g.ok);save();
   try{sendResult("Trò chơi Toán – "+x.t,g.ok+"/10 đúng ngay lần đầu")}catch(e){}
   const st=g.ok>=9?3:g.ok>=7?2:g.ok>=5?1:0;
   app.innerHTML=topBar(`${x.ic} ${x.t}`,"MG.hub()")+`<div class="box cert"><div class="tro">${st===3?"🏆":st===2?"🥈":st===1?"🥉":"🌱"}</div><div class="fun" style="font-size:24px">Con làm đúng ngay</div><div class="sc">${g.ok}/10</div><div class="stars3">${"⭐".repeat(st)}${"☆".repeat(3-st)}</div>
@@ -607,7 +627,52 @@ function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("sticke
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong một phần để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612142102";
+const APPV="202612151839";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
+const LV_APP="Toán";
+const LEVELS=[
+ {stage:"🔢 Chặng 1: Số đến 10",ic:"🍎",bg:"#ffe3e3",t:"Đếm nhanh",s:"Đếm đồ vật, chọn số",go:()=>MG.start("dem")},
+ {ic:"🔢",bg:"#ffdeeb",t:"Số còn thiếu",s:"Điền số vào dãy",go:()=>MG.start("day")},
+ {ic:"📶",bg:"#c3fae8",t:"Xếp số",s:"Từ bé đến lớn",go:()=>MG.start("xep")},
+ {ic:"⚖️",bg:"#fff3bf",t:"Cân so sánh",s:"Chọn >, <, =",go:()=>MG.start("can")},
+ {stage:"🧩 Chặng 2: Cấu tạo số",ic:"🧩",bg:"#e5dbff",t:"Tách – gộp số",s:"7 gồm 3 và mấy?",go:()=>MG.start("tach")},
+ {ic:"🐸",bg:"#d3f9d8",t:"Ếch nhảy tia số",s:"Nhảy tới số nào?",go:()=>MG.start("ech")},
+ {stage:"➕ Chặng 3: Cộng – trừ",ic:"🎈",bg:"#d0ebff",t:"Bắn bóng số",s:"Bóng có kết quả đúng",go:()=>MG.start("bong")},
+ {stage:"🔺 Chặng 4: Hình",ic:"🔺",bg:"#ffe8cc",t:"Săn hình",s:"Chạm đúng hình",go:()=>MG.start("hinh")},
+ {stage:"👑 Chặng cuối",ic:"🏎️",bg:"#ffe066",t:"Đua xe về đích",s:"Tính nhẩm · cần 8/10",need:8,go:()=>race()}];
+/* ==== 🗺️ Hành trình luyện tập: level mở khoá dần từ dễ đến khó ==== */
+const LV=(()=>{let cur=null;
+ const st=ok=>ok>=9?3:ok>=7?2:ok>=5?1:0;
+ const data=()=>{S.lv=S.lv||{};return S.lv};
+ const need=i=>LEVELS[i].need||7;
+ const passed=i=>(data()[i]||{}).ok>=need(i);
+ const open=i=>i===0||passed(i-1);
+ function next(){for(let i=0;i<LEVELS.length;i++)if(!passed(i))return i;return -1}
+ function stars(){return Object.values(data()).reduce((s,x)=>s+(x.st||0),0)}
+ function go(i){if(!open(i)){toast("🔒 Con hãy vượt qua level trước nhé!",true);return}cur=i;try{FX.tap()}catch(e){}LEVELS[i].go()}
+ function q(ok){if(cur==null)return;const i=cur;cur=null;setTimeout(()=>report(i,ok),30)}
+ function report(i,ok){const d=data(),old=d[i]||{ok:0,st:0},wasPass=passed(i);
+  d[i]={ok:Math.max(old.ok||0,ok),st:Math.max(old.st||0,st(ok))};save();
+  const pass=ok>=need(i),L=LEVELS[i],last=i===LEVELS.length-1,unlocked=pass&&!wasPass&&!last;
+  try{sendResult(LV_APP+" – Level "+(i+1)+": "+L.t,ok+"/10"+(pass?" (qua level)":""))}catch(e){}
+  const box=document.querySelector("#app .box");if(!box)return;
+  box.insertAdjacentHTML("afterbegin",`<div class="lvres ${pass?"ok":"no"}"><b>Level ${i+1} · ${L.t}</b><span>${pass?(unlocked?"🎉 Con đã mở khoá <b>Level "+(i+2)+"</b>!":last?"👑 Con đã chinh phục cả hành trình!":"✅ Con đã qua level này!"):"Cần đúng <b>"+need(i)+"/10</b> để qua level. Cố lên con nhé! 💪"}</span></div>`);
+  const b=document.querySelector("#app .btns");
+  if(b)b.innerHTML=(pass&&!last?`<button class="btn g" onclick="LV.go(${i+1})">➡️ Level ${i+2}</button>`:"")+`<button class="btn${pass?" p":" g"}" onclick="LV.go(${i})">🔁 ${pass?"Chơi lại":"Thử lại"}</button><button class="btn p" onclick="LV.map()">🗺️ Bản đồ</button>`;
+  if(unlocked)setTimeout(()=>{try{FX.sparkle();voice("Giỏi quá! Con đã mở khoá level mới!")}catch(e){}},1200)}
+ function map(){cur=null;const n=next();let html="",stage="";
+  LEVELS.forEach((L,i)=>{if(L.stage&&L.stage!==stage){stage=L.stage;html+=`<div class="lvstage">${stage}</div>`}
+   const d=data()[i]||{},o=open(i),p=passed(i),isCur=i===n;
+   html+=`<div class="lvrow ${i%2?"r":"l"}"><button class="lvnode${p?" done":""}${o?"":" lock"}${isCur?" cur":""}" onclick="LV.go(${i})" style="${o?`background:${L.bg}`:""}"><span class="em">${o?L.ic:"🔒"}</span><span class="no">${i+1}</span></button>
+    <div class="lvtx"><b>${L.t}</b><small>${L.s||""}</small><span class="lvst">${"⭐".repeat(d.st||0)}${"☆".repeat(3-(d.st||0))}</span>${isCur?`<button class="lvgo" onclick="LV.go(${i})">▶ Chơi ngay</button>`:""}</div></div>`});
+  app.innerHTML=topBar("🗺️ Hành trình luyện tập","home()")+`<div class="box lvbox"><div class="lvhead"><div>⭐ <b>${stars()}</b>/${LEVELS.length*3} sao</div><div>🏁 Đã qua <b>${LEVELS.filter((_,i)=>passed(i)).length}</b>/${LEVELS.length} level</div></div>
+   <p class="tip" style="text-align:center">Đi từ dễ đến khó. Đúng từ <b>7/10</b> là mở khoá level tiếp theo!</p>${n<0?`<div class="lvres ok"><b>👑 Con đã hoàn thành cả hành trình!</b><span>Chơi lại để lấy đủ 3 sao mỗi level nhé.</span></div>`:""}<div class="lvpath">${html}</div></div>`;
+  scrollTo(0,0);setTimeout(()=>{const c=document.querySelector(".lvnode.cur");if(c)c.scrollIntoView({block:"center",behavior:"smooth"})},150)}
+ function card(){const n=next(),p=LEVELS.filter((_,i)=>passed(i)).length,pct=Math.round(p/LEVELS.length*100);
+  return `<div class="sec">🗺️ Hành trình luyện tập</div><button class="row lvcard" onclick="${n<0?"LV.map()":"LV.go("+n+")"}"><span class="ic" style="background:${n<0?"#fff3bf":LEVELS[n].bg}">${n<0?"👑":LEVELS[n].ic}</span><span class="tx"><b>${n<0?"Đã chinh phục cả hành trình!":"Level "+(n+1)+": "+LEVELS[n].t}</b><small>Đã qua ${p}/${LEVELS.length} level · ⭐ ${stars()} sao</small><span class="pg"><i style="width:${pct}%;background:#fab005"></i></span></span><span class="go">▶</span></button>
+  <button class="mini" style="display:block;width:100%;margin-top:6px;font-size:15px;background:none;border:0;color:var(--muted)" onclick="LV.map()">Xem bản đồ level ›</button>`}
+ return{go,q,map,card,reset:()=>{cur=null},next}})();
+const ltScore=m=>m<=9?10:m<=12?9:m<=15?8:m<=18?7:m<=24?6:5;
+(function(){const h=MG.hub;MG.hub=function(){LV.reset();return h.apply(this,arguments)};const _hm=home;home=function(){LV.reset();return _hm.apply(this,arguments)}})();
 loadS();home();askHs();LUU.boot();INAPP.boot();
 </script></body></html>
