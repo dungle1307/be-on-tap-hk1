@@ -190,7 +190,7 @@ textarea:focus{outline:none;border-color:var(--blue)}
 .lvres{display:flex;flex-direction:column;gap:2px;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:17px;text-align:center}
 .lvres b{font-size:18px}.lvres.ok{background:#ebfbee;border:3px solid #8ce99a}.lvres.no{background:#fff4e6;border:3px solid #ffc078}
 .lvcard{border:3px solid #ffd43b!important}
-</style></head><body>
+.lvstage.ext{background:linear-gradient(135deg,#fff3bf,#ffd8a8);color:#7a4a00}.loihay{margin:14px auto 0;background:#fff0f6;border:2px dashed #faa2c1;border-radius:16px;padding:10px 14px;font-size:18px;text-align:center;color:#a61e4d;max-width:420px}</style></head><body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
 <div class="confetti" id="conf"></div>
@@ -491,10 +491,11 @@ const _fiT=finish;finish=function(i,k){const a=ACTS.find(x=>x.k===k);sendResult(
 const G3=(()=>{
  const B=()=>BAI.slice(0,3);
  const uniq=a=>[...new Set(a)];
- const VAN=()=>uniq(B().flatMap(b=>[...b.van,...b.viet.van]));
- const TU=()=>uniq(B().flatMap(b=>[...b.tu,...b.dh.pics.map(p=>p[1]),...b.viet.tu]));
- const PICS=()=>B().flatMap(b=>b.dh.pics);
- const CAU=()=>uniq(B().flatMap(b=>[...b.doan.s,...b.dh.s,b.viet.cau]).map(s=>s.trim()));
+ const VAN=()=>EXT_ON?EXT.van:uniq(B().flatMap(b=>[...b.van,...b.viet.van]));
+ const TU=()=>EXT_ON?uniq([...EXT.tu,...EXT.pics.map(p=>p[1])]):uniq(B().flatMap(b=>[...b.tu,...b.dh.pics.map(p=>p[1]),...b.viet.tu]));
+ const PICS=()=>EXT_ON?EXT.pics.map(p=>({emo:p[0],w:p[1]})):B().flatMap(b=>b.dh.pics);
+ const PALL=()=>[...B().flatMap(b=>b.dh.pics),...EXT.pics.map(p=>({emo:p[0],w:p[1]}))];
+ const CAU=()=>EXT_ON?EXT.cau:uniq(B().flatMap(b=>[...b.doan.s,...b.dh.s,b.viet.cau]).map(s=>s.trim()));
  const SHORT=()=>CAU().filter(s=>{const n=s.split(" ").length;return n>=4&&n<=7});
  /* tách vần của một tiếng */
  const TON=/[̣̀́̃̉]/g;
@@ -511,7 +512,9 @@ const G3=(()=>{
   {k:"ht",ic:"🖼️",bg:"#ffe3e3",t:"Nhìn hình – chọn từ",s:"Xem hình, chọn từ đúng tên"},
   {k:"tv",ic:"🔎",bg:"#e5dbff",t:"Tìm tiếng có vần",s:"Từ nào có vần đã cho?"},
   {k:"gc",ic:"🧩",bg:"#ffdeeb",t:"Ghép chữ thành câu",s:"Chạm các tiếng theo đúng thứ tự"},
-  {k:"lt",ic:"🃏",bg:"#c3fae8",t:"Lật thẻ tìm cặp",s:"Tìm vần và tiếng đi với nhau"}];
+  {k:"lt",ic:"🃏",bg:"#c3fae8",t:"Lật thẻ tìm cặp",s:"Tìm vần và tiếng đi với nhau"},
+  {k:"ds",ic:"✅",bg:"#d3f9d8",t:"Đúng hay sai",s:"Hình và chữ có khớp không?"},
+  {k:"ct",ic:"✍️",bg:"#fff3bf",t:"Chính tả c/k, g/gh, ng/ngh",s:"Nghe, chọn từ viết đúng"}];
  function hub(){
   app.innerHTML=topBar("🎮 Trò chơi luyện đọc","home()")+`<div class="box" style="text-align:center;background:linear-gradient(135deg,#a5d8ff,#d0bfff);color:#22284d"><div style="font-size:54px">🎮</div><div class="fun" style="font-size:24px">Chơi mà học – đọc thật giỏi!</div><div style="font-size:17px">Mỗi trò 10 lượt, nội dung trong 3 đề ôn tập</div></div>
   ${SR.all().length?`<button class="btn srb" style="margin-bottom:12px" onclick="G3.review()">⭐ Ôn chỗ con hay sai<small>${SR.all().length} chữ đang chờ ôn</small></button>`:""}<div class="grid g2">${GAMES.map(x=>`<button class="act${S.done["g_"+x.k]?" done":""}" onclick="G3.start('${x.k}')"><span class="ic" style="background:${x.bg}">${x.ic}</span><span><b>${x.t}</b><small>${x.s}</small></span><span class="ck">${S.done["g_"+x.k]?"✅":"▶️"}</span></button>`).join("")}</div>`;scrollTo(0,0)}
@@ -519,7 +522,9 @@ const G3=(()=>{
   if(k==="nv"){const a=pick(VAN(),4);return{say:vsay(a[0]),ans:a[0],opts:SH(a),big:true}}
   if(k==="nt"){const a=pick(TU(),3);return{say:a[0],ans:a[0],opts:SH(a)}}
   if(k==="nc"){const a=pick(CAU().filter(s=>s.split(" ").length<=10),3);return{say:a[0],ans:a[0],opts:SH(a),long:true}}
-  if(k==="ht"){const p=pick(PICS(),1)[0],o=pick(TU().filter(w=>w!==p[1]),2);return{img:p[0],ans:p[1],opts:SH([p[1],...o]),say:p[1]}}
+  if(k==="ht"){const p0=pick(PICS(),1)[0],p=p0.emo?[null,p0.w]:p0,o=pick(TU().filter(w=>w!==p[1]),2);return{img:p[0],emo:p0.emo,ans:p[1],opts:SH([p[1],...o]),say:p[1]}}
+  if(k==="ds"){const P=PALL(),p0=pick(P,1)[0],w=p0.emo?p0.w:p0[1],ok=Math.random()<.5,shown=ok?w:pick([...TU(),...EXT.tu].filter(x=>x!==w),1)[0];return{img:p0.emo?null:p0[0],emo:p0.emo,word:shown,ans:ok?"✅ Đúng":"❌ Sai",opts:["✅ Đúng","❌ Sai"],say:shown,key:w}}
+  if(k==="ct"){const L=[...new Set([...TU(),...EXT.tu,"kì cọ","cái kéo","con kiến","ghế gỗ","nghỉ hè","ngõ nhỏ","bé nghe","gà gô","củ gừng","gồ ghề","cá kho","kẻ vở","ghi nhớ","nghé ọ","ngã ba"])].filter(w=>ctWrong(w));const w=pick(L,1)[0];return{say:w,ans:w,opts:SH([w,ctWrong(w)])}}
   if(k==="tv"){for(let n=0;n<50;n++){const v=pick(VAN(),1)[0],ws=wordsWith(v);if(!ws.length)continue;const w=pick(ws,1)[0];
     const others=pick(TU().filter(x=>!x.split(" ").some(t=>van(t)===v)),2);if(others.length<2)continue;return{vq:v,ans:w,opts:SH([w,...others]),say:"Tìm tiếng có vần "+v}}}
   if(k==="gc"){const s=pick(SHORT(),1)[0];return{sent:s,ans:s,say:s}}
@@ -527,10 +532,11 @@ const G3=(()=>{
  function start(k){if(k==="lt")return memory();g={k,n:0,ok:0,first:true,max:10,r:mkRound(k)};draw()}
  function draw(){const x=g.mode?ONX:g.mix?MIXX:GAMES.find(z=>z.k===g.k),r=g.r;
   let body="";
-  const listen=["nv","nt","nc"].includes(g.k);
+  const listen=["nv","nt","nc","ct"].includes(g.k);
   if(listen)body+=`<div style="text-align:center;margin:6px 0 14px"><button class="btn b" style="font-size:24px;min-height:72px;padding:10px 30px" onclick="G3.say()">🔊 Nghe đọc</button>
    <div><button class="mini" style="display:inline-grid;width:auto;margin-top:10px;font-size:15px;padding:0 12px" onclick="this.nextElementSibling.classList.toggle('hide')">👀 Bố mẹ xem chữ cần đọc</button><div class="hide" style="margin-top:6px;font-size:18px;color:var(--muted)">Bố mẹ đọc to: <b>${g.k==="nv"?r.ans:r.say}</b></div></div></div>`;
-  if(g.k==="ht")body+=`<img class="pic" src="${IMG[r.img]}" alt="" style="max-width:200px">`;
+  if(g.k==="ht"||g.k==="ds")body+=(r.emo?`<div style="font-size:120px;text-align:center;line-height:1.2">${r.emo}</div>`:`<img class="pic" src="${IMG[r.img]}" alt="" style="max-width:200px">`)+(g.k==="ds"?`<p style="text-align:center;font-size:20px;margin:6px 0">Hình này là</p><div style="text-align:center;font-size:44px;font-weight:800;color:var(--purple);margin-bottom:8px">${r.word}</div><p class="tip" style="text-align:center">Đúng hay sai?</p>`:"");
+  if(g.k==="ct")body+=`<p class="tip" style="text-align:center">Nghe đọc rồi chọn từ <b>viết đúng chính tả</b>:</p>`;
   if(g.k==="tv")body+=`<div style="text-align:center;font-size:22px">Từ nào có tiếng chứa vần</div><div style="text-align:center;font-size:64px;font-weight:700;color:var(--purple);margin:4px 0 10px">${r.vq}</div>`;
   if(g.k==="gc"){const toks=r.sent.split(" ");body+=`<p class="tip">Chạm vào các tiếng theo đúng thứ tự để ghép thành câu:</p><div id="gcOut" style="min-height:70px;border:3px dashed var(--line);border-radius:18px;padding:10px;font-size:28px;font-weight:700;margin-bottom:12px"></div>
    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center">${SH(toks.map((t,i)=>[t,i])).map(([t,i])=>`<button class="opt" style="width:auto;margin:0;font-size:26px" data-i="${i}" onclick="G3.chip(this)">${t}</button>`).join("")}</div>
@@ -541,12 +547,12 @@ const G3=(()=>{
   if(listen||g.k==="gc")setTimeout(()=>{if(listen)G3.say()},350)}
  function sayNow(){speak(g.r.say,.8)}
  function pickO(el){const r=g.r;if(el.dataset.done)return;
-  if(el.dataset.o===r.ans){el.classList.add(r.big?"ok":"good");el.dataset.done=1;if(g.first){g.ok++;SR.right(g.k,ik(r))}cheer();speak(g.k==="nv"?vsay(r.ans):r.ans);setTimeout(next,1100)}
-  else{el.classList.add(r.big?"shake":"wrong");setTimeout(()=>el.classList.remove("shake","wrong"),600);g.first=false;SR.wrong(g.k,ik(r));oops();if(["nv","nt","nc"].includes(g.k))setTimeout(sayNow,700)}}
+  if(el.dataset.o===r.ans){el.classList.add(r.big?"ok":"good");el.dataset.done=1;if(g.first){g.ok++;(srOK()&&SR.right(g.k,ik(r)))}cheer();speak(g.k==="nv"?vsay(r.ans):r.ans);setTimeout(next,1100)}
+  else{el.classList.add(r.big?"shake":"wrong");setTimeout(()=>el.classList.remove("shake","wrong"),600);g.first=false;(srOK()&&SR.wrong(g.k,ik(r)));oops();if(["nv","nt","nc"].includes(g.k))setTimeout(sayNow,700)}}
  function chip(el){if(el.disabled)return;const out=$("#gcOut"),toks=g.r.sent.split(" "),pos=out.children.length;
   if(+el.dataset.i===pos||toks[+el.dataset.i]===toks[pos]){el.disabled=true;el.style.opacity=.35;out.insertAdjacentHTML("beforeend",`<span style="margin-right:8px">${el.textContent}</span>`);
-   if(pos+1===toks.length){if(g.first){g.ok++;SR.right("gc",g.r.sent)}cheer();speak(g.r.sent);setTimeout(next,1400)}}
-  else{el.classList.add("wrong");setTimeout(()=>el.classList.remove("wrong"),500);g.first=false;SR.wrong("gc",g.r.sent);oops()}}
+   if(pos+1===toks.length){if(g.first){g.ok++;(srOK()&&SR.right("gc",g.r.sent))}cheer();speak(g.r.sent);setTimeout(next,1400)}}
+  else{el.classList.add("wrong");setTimeout(()=>el.classList.remove("wrong"),500);g.first=false;(srOK()&&SR.wrong("gc",g.r.sent));oops()}}
  function redo(){g.first=false;draw()}
  function next(){g.n++;if(g.n>=(g.max||10))return end();g.first=true;if(g.mode){const it=g.q[g.n];g.k=it.t;g.r=mkFrom(it.t,it.i)}else{if(g.mix)g.k=g.mix[g.n%g.mix.length];g.r=mkRound(g.k)}draw()}
  function end(){if(g.mode)return endOn();LV.q(g.k==="lt"?ltScore(g.moves):g.ok);const x=g.mix?MIXX:GAMES.find(z=>z.k===g.k),first=!S.done["g_"+g.k];S.done["g_"+g.k]=1;addStar(3);save();
@@ -570,6 +576,7 @@ const G3=(()=>{
    else{M.lock=true;setTimeout(()=>{M.open.forEach(x=>{const e=$("#mc"+x);e.textContent="❓";e.style.fontSize="30px";e.style.background="linear-gradient(135deg,#74c0fc,#9775fa)";e.style.color="#fff"});M.open=[];M.lock=false},1000)}}}
  const ONX={ic:"⭐",t:"Ôn chỗ con hay sai"};
  const ik=r=>r.vq||r.ans;
+ const srOK=()=>!EXT_ON&&["nv","nt","nc","ht","tv","gc"].includes(g.k);
  function mkFrom(t,i){const oth=(L,n)=>pick(L.filter(x=>x!==i),n);
   if(t==="nv")return{say:vsay(i),ans:i,opts:SH([i,...oth(VAN(),3)]),big:true};
   if(t==="nt")return{say:i,ans:i,opts:SH([i,...oth(TU(),2)])};
@@ -719,50 +726,75 @@ function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("sticke
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong một phần để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612151839";
+const APPV="202612151906";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 const LV_APP="Tiếng Việt";
+const LV_OLD=["nv","lt","tv","nt","ht","nc","gc","mix"];
 const LEVELS=[
- {stage:"🔤 Chặng 1: Âm – vần",ic:"🎧",bg:"#d0ebff",t:"Nghe – chọn vần",s:"Nghe vần, chạm vần đúng",go:()=>G3.start("nv")},
- {ic:"🃏",bg:"#c3fae8",t:"Lật thẻ vần – tiếng",s:"Ghép vần với tiếng",go:()=>G3.start("lt")},
- {ic:"🔎",bg:"#e5dbff",t:"Tìm tiếng có vần",s:"Từ nào có vần đã cho?",go:()=>G3.start("tv")},
- {stage:"📝 Chặng 2: Từ ngữ",ic:"👂",bg:"#d3f9d8",t:"Nghe – chọn từ",s:"Nghe từ, chạm từ đúng",go:()=>G3.start("nt")},
- {ic:"🖼️",bg:"#ffe3e3",t:"Nhìn hình – chọn từ",s:"Xem hình, chọn đúng tên",go:()=>G3.start("ht")},
- {stage:"💬 Chặng 3: Câu",ic:"🗣️",bg:"#fff3bf",t:"Nghe – chọn câu",s:"Nghe câu, chọn câu đúng",go:()=>G3.start("nc")},
- {ic:"🧩",bg:"#ffdeeb",t:"Ghép chữ thành câu",s:"Xếp tiếng đúng thứ tự",go:()=>G3.start("gc")},
- {stage:"👑 Chặng cuối",ic:"👑",bg:"#ffe066",t:"Thử thách cuối",s:"Trộn tất cả · cần 8/10",need:8,go:()=>G3.startMix(["nv","tv","nt","ht","nc","gc"])}];
+ {id:"nv",stage:"🔤 Chặng 1: Âm – vần",ic:"🎧",bg:"#d0ebff",t:"Nghe – chọn vần",s:"Nghe vần, chạm vần đúng",go:()=>G3.start("nv")},
+ {id:"lt",ic:"🃏",bg:"#c3fae8",t:"Lật thẻ vần – tiếng",s:"Ghép vần với tiếng",go:()=>G3.start("lt")},
+ {id:"tv",ic:"🔎",bg:"#e5dbff",t:"Tìm tiếng có vần",s:"Từ nào có vần đã cho?",go:()=>G3.start("tv")},
+ {id:"nt",stage:"📝 Chặng 2: Từ ngữ",ic:"👂",bg:"#d3f9d8",t:"Nghe – chọn từ",s:"Nghe từ, chạm từ đúng",go:()=>G3.start("nt")},
+ {id:"ht",ic:"🖼️",bg:"#ffe3e3",t:"Nhìn hình – chọn từ",s:"Xem hình, chọn đúng tên",go:()=>G3.start("ht")},
+ {id:"ds",ic:"✅",bg:"#d3f9d8",t:"Đúng hay sai",s:"Hình và chữ có khớp không?",go:()=>G3.start("ds")},
+ {id:"ct",ic:"✍️",bg:"#fff3bf",t:"Chính tả c/k, g/gh, ng/ngh",s:"Nghe, chọn từ viết đúng",go:()=>G3.start("ct")},
+ {id:"nc",stage:"💬 Chặng 3: Câu",ic:"🗣️",bg:"#fff3bf",t:"Nghe – chọn câu",s:"Nghe câu, chọn câu đúng",go:()=>G3.start("nc")},
+ {id:"gc",ic:"🧩",bg:"#ffdeeb",t:"Ghép chữ thành câu",s:"Xếp tiếng đúng thứ tự",go:()=>G3.start("gc")},
+ {id:"mix",stage:"👑 Thử thách ôn đề",ic:"👑",bg:"#ffe066",t:"Thử thách cuối",s:"Trộn tất cả · cần 8/10",need:8,go:()=>G3.startMix(["nv","tv","nt","ht","ds","ct","nc","gc"])},
+ {id:"xnv",stage:"🌟 Chặng mở rộng",ext:1,ic:"🎵",bg:"#e7f5ff",t:"Vần mới",s:"Nghe – chọn vần mở rộng",go:()=>G3.start("nv")},
+ {id:"xht",ext:1,ic:"🐰",bg:"#fff0f6",t:"Nhìn hình đoán chữ",s:"Con vật, đồ vật quanh em",go:()=>G3.start("ht")},
+ {id:"xnt",ext:1,ic:"🏡",bg:"#ebfbee",t:"Từ ngữ quanh em",s:"Gia đình, trường lớp",go:()=>G3.start("nt")},
+ {id:"xnc",ext:1,ic:"💝",bg:"#fff4e6",t:"Câu hay – việc tốt",s:"Nghe câu về việc làm tốt",go:()=>G3.start("nc")},
+ {id:"xgc",ext:1,ic:"🌈",bg:"#f3f0ff",t:"Ghép câu việc tốt",s:"Xếp câu nói về bé ngoan",go:()=>G3.start("gc")}];
 /* ==== 🗺️ Hành trình luyện tập: level mở khoá dần từ dễ đến khó ==== */
+/* ==== Nội dung MỞ RỘNG (ngoài 3 đề) – chủ đề gia đình, trường lớp, thiên nhiên, lời hay việc tốt ==== */
+let EXT_ON=false;
+const EXT={
+ van:["ang","anh","inh","ong","ông","ung","ưng","eo","ao","au","âu","iu","êu","oi","ôi","ơi","ui","ưi","ac","oc","ôc","uc","at","ot","ôt","ut","ưt","am","ăm","âm","om","ôm","em","êm","im","an","ăn","ân","on","ôn","en","ên","in","un","iên","uôn","ương","iêng","uông","ach","ich","ap","op","ep","ip","up","iêu","ươi","uôi"],
+ tu:["cái bàn","quả cam","con thỏ","bông hoa","cây bàng","cá vàng","mặt trời","chim sẻ","con ốc","quả dứa","cái kéo","con kiến","ghế gỗ","nghỉ hè","củ gừng","cánh đồng","dòng sông","ngôi nhà","bầu trời","cầu vồng","con đường","lá cờ","bàn tay","đôi mắt","quyển vở","cây bút","mũ len","áo ấm","bánh mì","nồi cơm","cảm ơn","xin lỗi","yêu thương","giúp đỡ","chăm chỉ","lễ phép","chia sẻ","sạch sẽ","ngoan ngoãn","vui vẻ","ông bà","cha mẹ","cô giáo","bạn bè","sân trường","lớp học","vườn rau","đàn gà"],
+ pics:[["🐟","con cá"],["🐰","con thỏ"],["🌸","bông hoa"],["🍊","quả cam"],["🐔","con gà"],["🐄","con bò"],["☀️","mặt trời"],["🌙","mặt trăng"],["⭐","ngôi sao"],["🐱","con mèo"],["🐶","con chó"],["🐸","con ếch"],["🦆","con vịt"],["🍌","quả chuối"],["🐘","con voi"],["🚲","xe đạp"],["🌈","cầu vồng"],["🏠","ngôi nhà"],["✏️","cây bút"],["📖","quyển vở"],["🍉","quả dưa"],["🐝","con ong"],["🦋","con bướm"],["🌳","cây xanh"],["🎈","quả bóng"],["🐢","con rùa"]],
+ cau:["Bé chào ông bà khi đi học.","Em giúp mẹ quét nhà.","Bạn ngã, em đỡ bạn dậy.","Em nói lời cảm ơn cô giáo.","Bé bỏ rác vào thùng rác.","Em chia bánh cho em bé.","Cả nhà ăn cơm vui vẻ.","Bé tưới cây mỗi sáng.","Em đi học đúng giờ.","Bố mẹ rất yêu thương bé.","Em rửa tay trước khi ăn.","Bé xếp sách vở gọn gàng.","Lớp em có nhiều bạn tốt.","Em biết nói lời xin lỗi.","Ông kể chuyện cho cả nhà nghe."]};
+const LOIHAY=["💝 Con ngoan biết chào hỏi người lớn.","💝 Giúp đỡ bạn bè là việc làm tốt.","💝 Mỗi ngày đọc một chút, con sẽ đọc thật giỏi.","💝 Biết nói cảm ơn và xin lỗi là bé ngoan.","💝 Giữ gìn sách vở sạch đẹp nhé con.","💝 Yêu thương ông bà, cha mẹ con nhé.","💝 Sai thì sửa, con sẽ tiến bộ mỗi ngày.","💝 Giữ trường lớp sạch đẹp, con nhé.","💝 Chia sẻ với bạn, niềm vui nhân đôi."];
+/* chính tả c/k, g/gh, ng/ngh */
+function ctWrong(w){const t=w.split(" ");for(let i=0;i<t.length;i++){const s=t[i];let m;
+  if(m=s.match(/^ngh(.*)/))t[i]="ng"+m[1];else if(m=s.match(/^ng(.*)/))t[i]="ngh"+m[1];
+  else if(m=s.match(/^gh(.*)/))t[i]="g"+m[1];else if(m=s.match(/^g(?!i)(.*)/))t[i]="gh"+m[1];
+  else if(m=s.match(/^k(?!h)(.*)/))t[i]="c"+m[1];else if(m=s.match(/^c(?!h)(.*)/))t[i]="k"+m[1];else continue;
+  return t.join(" ")}return null}
 const LV=(()=>{let cur=null;
  const st=ok=>ok>=9?3:ok>=7?2:ok>=5?1:0;
- const data=()=>{S.lv=S.lv||{};return S.lv};
+ const setExt=v=>{try{EXT_ON=v}catch(e){}};
+ function data(){S.lv=S.lv||{};const d=S.lv;for(const k of Object.keys(d))if(/^\d+$/.test(k)){const id=(typeof LV_OLD!=="undefined"?LV_OLD:[])[+k];if(id&&!d[id])d[id]=d[k];delete d[k]}return d}
+ const D=i=>data()[LEVELS[i].id]||{};
  const need=i=>LEVELS[i].need||7;
- const passed=i=>(data()[i]||{}).ok>=need(i);
+ const passed=i=>(D(i).ok||0)>=need(i);
  const open=i=>i===0||passed(i-1);
  function next(){for(let i=0;i<LEVELS.length;i++)if(!passed(i))return i;return -1}
- function stars(){return Object.values(data()).reduce((s,x)=>s+(x.st||0),0)}
- function go(i){if(!open(i)){toast("🔒 Con hãy vượt qua level trước nhé!",true);return}cur=i;try{FX.tap()}catch(e){}LEVELS[i].go()}
+ function stars(){return LEVELS.reduce((s,_,i)=>s+(D(i).st||0),0)}
+ function go(i){if(!open(i)){toast("🔒 Con hãy vượt qua level trước nhé!",true);return}cur=i;setExt(!!LEVELS[i].ext);try{FX.tap()}catch(e){}LEVELS[i].go()}
  function q(ok){if(cur==null)return;const i=cur;cur=null;setTimeout(()=>report(i,ok),30)}
- function report(i,ok){const d=data(),old=d[i]||{ok:0,st:0},wasPass=passed(i);
-  d[i]={ok:Math.max(old.ok||0,ok),st:Math.max(old.st||0,st(ok))};save();
-  const pass=ok>=need(i),L=LEVELS[i],last=i===LEVELS.length-1,unlocked=pass&&!wasPass&&!last;
+ function report(i,ok){const L=LEVELS[i],d=data(),old=d[L.id]||{ok:0,st:0},wasPass=passed(i);
+  d[L.id]={ok:Math.max(old.ok||0,ok),st:Math.max(old.st||0,st(ok))};save();
+  const pass=ok>=need(i),last=i===LEVELS.length-1,unlocked=pass&&!wasPass&&!last;
   try{sendResult(LV_APP+" – Level "+(i+1)+": "+L.t,ok+"/10"+(pass?" (qua level)":""))}catch(e){}
   const box=document.querySelector("#app .box");if(!box)return;
   box.insertAdjacentHTML("afterbegin",`<div class="lvres ${pass?"ok":"no"}"><b>Level ${i+1} · ${L.t}</b><span>${pass?(unlocked?"🎉 Con đã mở khoá <b>Level "+(i+2)+"</b>!":last?"👑 Con đã chinh phục cả hành trình!":"✅ Con đã qua level này!"):"Cần đúng <b>"+need(i)+"/10</b> để qua level. Cố lên con nhé! 💪"}</span></div>`);
+  box.insertAdjacentHTML("beforeend",`<div class="loihay">${LOIHAY[Math.random()*LOIHAY.length|0]}</div>`);
   const b=document.querySelector("#app .btns");
   if(b)b.innerHTML=(pass&&!last?`<button class="btn g" onclick="LV.go(${i+1})">➡️ Level ${i+2}</button>`:"")+`<button class="btn${pass?" p":" g"}" onclick="LV.go(${i})">🔁 ${pass?"Chơi lại":"Thử lại"}</button><button class="btn p" onclick="LV.map()">🗺️ Bản đồ</button>`;
   if(unlocked)setTimeout(()=>{try{FX.sparkle();voice("Giỏi quá! Con đã mở khoá level mới!")}catch(e){}},1200)}
- function map(){cur=null;const n=next();let html="",stage="";
-  LEVELS.forEach((L,i)=>{if(L.stage&&L.stage!==stage){stage=L.stage;html+=`<div class="lvstage">${stage}</div>`}
-   const d=data()[i]||{},o=open(i),p=passed(i),isCur=i===n;
+ function map(){cur=null;setExt(false);const n=next();let html="",stage="";
+  LEVELS.forEach((L,i)=>{if(L.stage&&L.stage!==stage){stage=L.stage;html+=`<div class="lvstage${L.ext?" ext":""}">${stage}</div>`}
+   const d=D(i),o=open(i),p=passed(i),isCur=i===n;
    html+=`<div class="lvrow ${i%2?"r":"l"}"><button class="lvnode${p?" done":""}${o?"":" lock"}${isCur?" cur":""}" onclick="LV.go(${i})" style="${o?`background:${L.bg}`:""}"><span class="em">${o?L.ic:"🔒"}</span><span class="no">${i+1}</span></button>
     <div class="lvtx"><b>${L.t}</b><small>${L.s||""}</small><span class="lvst">${"⭐".repeat(d.st||0)}${"☆".repeat(3-(d.st||0))}</span>${isCur?`<button class="lvgo" onclick="LV.go(${i})">▶ Chơi ngay</button>`:""}</div></div>`});
   app.innerHTML=topBar("🗺️ Hành trình luyện tập","home()")+`<div class="box lvbox"><div class="lvhead"><div>⭐ <b>${stars()}</b>/${LEVELS.length*3} sao</div><div>🏁 Đã qua <b>${LEVELS.filter((_,i)=>passed(i)).length}</b>/${LEVELS.length} level</div></div>
-   <p class="tip" style="text-align:center">Đi từ dễ đến khó. Đúng từ <b>7/10</b> là mở khoá level tiếp theo!</p>${n<0?`<div class="lvres ok"><b>👑 Con đã hoàn thành cả hành trình!</b><span>Chơi lại để lấy đủ 3 sao mỗi level nhé.</span></div>`:""}<div class="lvpath">${html}</div></div>`;
+   <p class="tip" style="text-align:center">Đi từ dễ đến khó. Đúng từ <b>7/10</b> là mở khoá level tiếp theo. Các chặng đầu ôn đúng nội dung kiểm tra, <b>🌟 chặng mở rộng</b> giúp con học thêm.</p>${n<0?`<div class="lvres ok"><b>👑 Con đã hoàn thành cả hành trình!</b><span>Chơi lại để lấy đủ 3 sao mỗi level nhé.</span></div>`:""}<div class="lvpath">${html}</div></div>`;
   scrollTo(0,0);setTimeout(()=>{const c=document.querySelector(".lvnode.cur");if(c)c.scrollIntoView({block:"center",behavior:"smooth"})},150)}
  function card(){const n=next(),p=LEVELS.filter((_,i)=>passed(i)).length,pct=Math.round(p/LEVELS.length*100);
   return `<div class="sec">🗺️ Hành trình luyện tập</div><button class="row lvcard" onclick="${n<0?"LV.map()":"LV.go("+n+")"}"><span class="ic" style="background:${n<0?"#fff3bf":LEVELS[n].bg}">${n<0?"👑":LEVELS[n].ic}</span><span class="tx"><b>${n<0?"Đã chinh phục cả hành trình!":"Level "+(n+1)+": "+LEVELS[n].t}</b><small>Đã qua ${p}/${LEVELS.length} level · ⭐ ${stars()} sao</small><span class="pg"><i style="width:${pct}%;background:#fab005"></i></span></span><span class="go">▶</span></button>
   <button class="mini" style="display:block;width:100%;margin-top:6px;font-size:15px;background:none;border:0;color:var(--muted)" onclick="LV.map()">Xem bản đồ level ›</button>`}
- return{go,q,map,card,reset:()=>{cur=null},next}})();
+ return{go,q,map,card,reset:()=>{cur=null;setExt(false)},next}})();
 const ltScore=m=>m<=9?10:m<=12?9:m<=15?8:m<=18?7:m<=24?6:5;
 (function(){const h=G3.hub;G3.hub=function(){LV.reset();return h.apply(this,arguments)};const _hm=home;home=function(){LV.reset();return _hm.apply(this,arguments)}})();
 loadS();home();askHs();LUU.boot();INAPP.boot();
