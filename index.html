@@ -190,7 +190,15 @@ textarea:focus{outline:none;border-color:var(--blue)}
 .lvres{display:flex;flex-direction:column;gap:2px;border-radius:16px;padding:10px 14px;margin-bottom:12px;font-size:17px;text-align:center}
 .lvres b{font-size:18px}.lvres.ok{background:#ebfbee;border:3px solid #8ce99a}.lvres.no{background:#fff4e6;border:3px solid #ffc078}
 .lvcard{border:3px solid #ffd43b!important}
-.lvstage.ext{background:linear-gradient(135deg,#fff3bf,#ffd8a8);color:#7a4a00}.loihay{margin:14px auto 0;background:#fff0f6;border:2px dashed #faa2c1;border-radius:16px;padding:10px 14px;font-size:18px;text-align:center;color:#a61e4d;max-width:420px}</style></head><body>
+.lvstage.ext{background:linear-gradient(135deg,#fff3bf,#ffd8a8);color:#7a4a00}.loihay{margin:14px auto 0;background:#fff0f6;border:2px dashed #faa2c1;border-radius:16px;padding:10px 14px;font-size:18px;text-align:center;color:#a61e4d;max-width:420px}.fgrp{margin:14px 0 6px}.fhead{font-size:22px;color:var(--orange);font-weight:800;margin-bottom:4px}.fhead b{display:inline-block;background:#fff4e6;border:2px solid #ffc078;border-radius:10px;padding:0 10px;margin:0 2px}
+.frule{font-size:16px;background:#e7f5ff;border-radius:12px;padding:6px 10px;margin-bottom:8px;color:#1c4f82}
+.fcard{background:#fffdf5;border:2px solid #ffe8cc;border-radius:18px;padding:8px 12px 2px;margin:10px 0}
+.fcard .fill{margin:4px 0;gap:10px}.fl{font-size:18px;color:var(--muted);font-weight:700}
+.fw{font-size:34px;font-weight:700;white-space:pre;letter-spacing:.5px;color:var(--ink)}
+.fw .blank{min-width:52px;height:50px;margin:0 1px;vertical-align:middle;font-size:30px;border-width:3px}
+.fspk{margin-left:auto;width:46px;height:46px;border-radius:50%;background:#e7f5ff;font-size:22px;border:0}
+.fcard .choice{margin:6px 0 10px}.fcard .choice button{min-width:84px}
+</style></head><body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
 <div class="confetti" id="conf"></div>
@@ -372,9 +380,9 @@ function baiTap(i,k){
  const v=BAI[i].viet;
  app.innerHTML=topBar(`✏️ Bài tập – ${i===3?"Đề trộn":"Bài "+(i+1)}`,`menu(${i})`)+`
  <div class="box"><p class="q"><span class="qn">Câu 1</span>Chọn chữ đúng điền vào chỗ trống.</p>
- ${v.bt1.map((g,gi)=>`<p class="tip" style="margin:14px 0 4px"><b style="color:var(--orange);font-size:22px">${g.p}</b></p>${g.items.map((it,ii)=>`
-   <div class="fill" id="f${gi}${ii}"><span>${it[0]}</span><span class="blank">?</span><span>${it[1]}</span></div>
-   <div class="choice">${SH(g.opts).map(o=>`<button onclick="fillB(this,'${gi}${ii}','${o}','${it[2]}','${it[0]}${it[2]}${it[1]}')">${o}</button>`).join("")}</div>`).join("")}`).join("")}</div>
+ ${v.bt1.map((g,gi)=>`<div class="fgrp"><div class="fhead">Điền <b>${g.opts.join("</b> hay <b>")}</b>?</div><div class="frule">💡 ${ctRule(g.opts)}</div>${g.items.map((it,ii)=>`
+   <div class="fcard"><div class="fill" id="f${gi}${ii}"><span class="fl">${String.fromCharCode(97+ii)})</span><span class="fw">${it[0]}<span class="blank">?</span>${it[1]}</span><button class="fspk" onclick="speak('${(it[0]+it[2]+it[1]).replace(/'/g,"")}')" aria-label="Nghe đọc">🔊</button></div>
+   <div class="choice">${SH(g.opts).map(o=>`<button onclick="fillB(this,'${gi}${ii}','${o}','${it[2]}','${it[0]}${it[2]}${it[1]}')">${o}</button>`).join("")}</div></div>`).join("")}</div>`).join("")}</div>
  <div class="box"><p class="q"><span class="qn">Câu 2</span>Nối ô ở cột A với ô ở cột B cho phù hợp.</p><p class="tip">Chạm vào ô cột A, rồi chạm vào ô cột B.</p>
   <div class="match"><div class="mcol"><b class="fun" style="text-align:center">A</b>${SH(v.noi.a.map((a,j)=>[a,j])).map(([a,j])=>`<button class="wcard" data-a="${j}" onclick="selA(this)">${a}</button>`).join("")}</div>
   <div class="mcol"><b class="fun" style="text-align:center">B</b>${SH(v.noi.b.map((b,j)=>[b,j])).map(([b,j])=>`<button class="wcard" data-b="${j}" onclick="selB(this,${i})">${b}</button>`).join("")}</div></div><div id="noiOut"></div></div>
@@ -382,6 +390,7 @@ function baiTap(i,k){
   <div class="btns"><button class="btn p" onclick="this.closest('.box').querySelector('.hint').classList.add('show')">💡 Xem gợi ý</button></div><div class="hint">${v.tiep.g}</div></div>`+finishBtn(i,k);
  window._A=null;window._n=0;
 }
+function ctRule(o){const k=o.join("|");if(/ngh/.test(k))return "Viết <b>ngh</b> trước <b>e, ê, i</b>; viết <b>ng</b> trước các chữ khác.";if(/gh/.test(k))return "Viết <b>gh</b> trước <b>e, ê, i</b>; viết <b>g</b> trước các chữ khác.";if(/\bk\b|^k|\|k/.test(k))return "Viết <b>k</b> trước <b>e, ê, i</b>; viết <b>c</b> trước các chữ khác.";return "Con đọc thầm cả từ rồi chọn chữ đúng nhé."}
 function fillB(btn,id,o,ans,word){const f=$("#f"+id),bl=f.querySelector(".blank");if(bl.classList.contains("ok"))return;
  if(o===ans){bl.textContent=ans;bl.classList.add("ok");btn.parentNode.querySelectorAll("button").forEach(b=>b.disabled=b!==btn);addStar();toast(PRAISE[Math.random()*5|0]);speak(word)}
  else{bl.classList.add("shake");setTimeout(()=>bl.classList.remove("shake"),400);oops()}}
@@ -726,7 +735,7 @@ function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("sticke
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong một phần để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612151906";
+const APPV="202612151914";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 const LV_APP="Tiếng Việt";
 const LV_OLD=["nv","lt","tv","nt","ht","nc","gc","mix"];
