@@ -229,6 +229,14 @@ textarea:focus{outline:none;border-color:var(--blue)}
 .achbar{margin-top:16px;width:100%;display:flex;justify-content:space-around;background:var(--card);border:0;border-radius:18px;padding:12px 6px;box-shadow:var(--shadow);font-size:15px;color:inherit}
 .achbar b{font-size:20px;font-family:"Baloo 2",sans-serif}
 .stk2{text-align:center;font-size:26px;margin-top:6px;white-space:nowrap;overflow:hidden}
+.scbox{border:3px dashed #74c0fc;background:#f8fbff}.sch{font-family:"Baloo 2",sans-serif;font-size:21px;font-weight:800;color:#1864ab}.sch small{font-size:14px;color:#868e96;font-weight:600}
+.scq{margin:10px 0}.scq b{display:block;font-size:16px;margin-bottom:6px}
+.sco{display:flex;flex-wrap:wrap;gap:6px}.sco button{border:2px solid #d0ebff;background:#fff;border-radius:12px;padding:8px 10px;font-size:15px;text-align:left;color:inherit;min-height:44px}
+.sco button i{font-style:normal;font-weight:800;color:#1c7ed6;margin-left:6px}.sco button.on{background:#1c7ed6;border-color:#1c7ed6;color:#fff}.sco button.on i{color:#ffe066}
+.scauto{background:#ebfbee;border-radius:12px;padding:8px 10px;font-size:15px;color:#2b8a3e;margin:6px 0}
+.sboard .sbr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed rgba(128,128,128,.3);font-size:16px}
+.sboard .sbr b{font-size:20px;color:#1c7ed6;white-space:nowrap}.sboard .sbr.tot b{font-size:26px;color:#e8590c}
+.act .scp{display:block;font-weight:800;color:#1c7ed6;font-size:15px}
 </style></head><body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
@@ -321,7 +329,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(
 function topBar(title,back){return `<div class="top">${back?`<button class="back" onclick="${back}" aria-label="Quay lại">⬅️</button>`:""}<h2>${title}</h2>${fxBtns()}<div class="stars">⭐ <span>${S.stars}</span></div></div>`}
 function home(){const pct=i=>Math.round(ACTS.filter(a=>S.done[i+"_"+a.k]).length/6*100);
  app.innerHTML=topBar("Ôn tập cuối kì I","")+homeTop("tv")+heroCard()+`
- <div class="sec2">📚 Ôn theo bài</div><div class="tiles2">${BAI.slice(0,3).map((b,i)=>tile({go:`menu(${i})`,bg:b.color,e:b.emoji,t:"Bài "+(i+1),s:b.ten,p:pct(i)})).join("")}
+ <div class="sec2">📚 Ôn theo bài</div><div class="tiles2">${BAI.slice(0,3).map((b,i)=>tile({go:`menu(${i})`,bg:b.color,e:b.emoji,t:"Bài "+(i+1),s:scState(i).tv!=null?"⭐ Điểm TV: "+scState(i).tv:b.ten,p:pct(i)})).join("")}
  ${tile({go:"mix()",bg:"linear-gradient(135deg,#ffb703,#fb5607)",e:"🎲",t:"Đề trộn",s:"Mỗi lần một đề mới"})}</div>
  <div class="sec2">🎮 Chơi mà học</div><div class="tiles2">
  ${tile({go:"LV.map()",bg:"linear-gradient(135deg,#4dabf7,#3b5bdb)",e:"🗺️",t:"Bản đồ level",s:"Từ dễ đến khó"})}
@@ -336,12 +344,49 @@ function menu(i){
  const b=BAI[i];
  app.innerHTML=topBar(`${i===3?"🎲 Đề trộn":"Bài "+(i+1)+": "+b.ten}`,"home()")+`
  <div class="box" style="background:${b.color};color:#fff;text-align:center"><div style="font-size:54px">${b.emoji}</div><div class="fun" style="font-size:24px">${S.name?("Cố lên "+S.name+"!"):"Cố lên con nhé!"}</div><div>Làm lần lượt từng phần để nhận thật nhiều ⭐</div>${i===3?`<button class="btn o" style="margin-top:10px" onclick="mix()">🎲 Tạo đề khác</button>`:""}</div>
- <div class="grid g2">${ACTS.map(a=>`<button class="act${S.done[i+"_"+a.k]?" done":""}" onclick="go(${i},'${a.k}')"><span class="ic" style="background:${a.bg}">${a.ic}</span><span><b>${a.t}</b><small>${a.s}</small></span><span class="ck">${S.done[i+"_"+a.k]?"✅":"▶️"}</span></button>`).join("")}</div>`;
+ ${scBoard(i)}<div class="grid g2">${ACTS.map(a=>`<button class="act${S.done[i+"_"+a.k]?" done":""}" onclick="go(${i},'${a.k}')"><span class="ic" style="background:${a.bg}">${a.ic}</span><span><b>${a.t}</b><small>${a.s}</small>${((S.sc||{})[i]||{})[a.k]!=null?`<span class="scp">🧮 ${fmtD(S.sc[i][a.k])}/${fmtD(SMAX[a.k])} điểm</span>`:""}</span><span class="ck">${S.done[i+"_"+a.k]?"✅":"▶️"}</span></button>`).join("")}</div>`;
  scrollTo(0,0);
 }
-function go(i,k){({van:readTiles,tu:readTiles,doan:readDoan,dh:docHieu,bt:baiTap,nv:ngheViet})[k](i,k);scrollTo(0,0)}
-function finishBtn(i,k,label){return `<div class="btns" style="justify-content:center;margin-top:18px"><button class="btn g" onclick="finish(${i},'${k}')">${label||"🎉 Con làm xong rồi!"}</button></div>`}
-function finish(i,k){if(!S.done[i+"_"+k])addStar(3);markDone(i,k);cheer();setTimeout(()=>menu(i),900)}
+function go(i,k){SCX={w:{}};({van:readTiles,tu:readTiles,doan:readDoan,dh:docHieu,bt:baiTap,nv:ngheViet})[k](i,k);scrollTo(0,0)}
+/* ==== Chấm điểm theo thang điểm của đề (Đọc 10 – Viết 10 – điểm môn = TB cộng, làm tròn 1 lần) ==== */
+const SMAX={van:1,tu:2,doan:4,dh:3,bt:3,nv:7};
+const fmtD=n=>String(Math.round(n*100)/100).replace(".",",");
+const JUDGE={
+ van:[["j1","Con đọc sai hoặc phải đánh vần mấy vần?",[["Không sai vần nào",1],["Sai 1 – 2 vần",.5],["Sai từ 3 vần trở lên",0]]]],
+ tu:[["j1","Con đọc sai hoặc phải đánh vần mấy từ?",[["Không sai từ nào",2],["Sai 1 từ",1.5],["Sai 2 từ",1],["Sai 3 – 4 từ",.5],["Sai cả 5 từ",0]]]],
+ doan:[["j1","Đọc đúng tiếng, từ",[["Sai không quá 2 tiếng",2],["Sai 3 – 5 tiếng",1],["Sai trên 5 tiếng",0]]],["j2","Đọc to, rõ ràng, ngắt nghỉ ở dấu câu",[["Đạt",1],["Chưa đạt",0]]],["j3","Tốc độ đọc (hết đoạn trong khoảng 1 phút)",[["Đạt",1],["Đọc chậm, còn đánh vần nhiều",.5]]]],
+ dh:[["j3","Câu 3 – con viết câu trả lời",[["Đúng ý, viết thành câu",1],["Đúng ý nhưng chưa thành câu / sai chính tả nhiều",.5],["Chưa đúng ý",0]]]],
+ bt:[["j3","Câu 3 – con viết tiếp câu",[["Đúng ý, đúng chính tả, có dấu chấm",1],["Đúng ý nhưng sai chính tả hoặc thiếu dấu chấm",.5],["Chưa viết được",0]]]],
+ nv:[["j1","1. Nghe – viết vần: số vần viết đúng, đúng cỡ",[["Cả 4 vần",1],["3 vần",.75],["2 vần",.5],["1 vần",.25],["Chưa đúng vần nào",0]]],
+  ["j2","2. Nghe – viết từ ngữ",[["Cả 2 từ đúng, đúng cỡ",2],["1 từ đúng + 1 từ chưa đúng cỡ",1.5],["1 từ đúng (hoặc 2 từ chưa đúng cỡ)",1],["1 từ chưa đúng cỡ",.5],["Chưa viết được",0]]],
+  ["j3","3. Chép câu – chép đúng từ ngữ",[["Sai không quá 2 chữ",2],["Sai 3 – 4 chữ",1],["Sai trên 4 chữ",0]]],
+  ["j4","3. Chép câu – chữ thẳng dòng, đúng mẫu, đúng cỡ",[["Đạt",1],["Chưa đạt",0]]],
+  ["j5","3. Chép câu – viết hoa đầu câu, có dấu câu, sạch sẽ",[["Đạt",1],["Chưa đạt",0]]]]};
+let SCX={w:{}};
+function scoreBox(i,k){const J=JUDGE[k]||[];
+ return `<div class="box scbox" id="scbox"><div class="sch">🧮 Chấm điểm phần này <small>(tối đa ${fmtD(SMAX[k])} điểm)</small></div>
+ ${k==="dh"||k==="bt"?`<div class="scauto" id="scauto">Máy tự chấm Câu 1, Câu 2 khi con làm xong.</div>`:""}
+ ${J.length?`<p class="tip" style="margin:4px 0 8px">👪 Bố mẹ (hoặc thầy cô) nghe con ${k==="nv"?"viết":k==="van"||k==="tu"||k==="doan"?"đọc":"trả lời"} rồi chạm chọn:</p>`:""}
+ ${J.map(([id,t,o])=>`<div class="scq"><b>${t}</b><div class="sco">${o.map(([l,v])=>`<button data-j="${id}" data-v="${v}" onclick="scPick(this)">${l}<i>${fmtD(v)}đ</i></button>`).join("")}</div></div>`).join("")}</div>`}
+function scPick(b){b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("on"));b.classList.add("on");SCX[b.dataset.j]=+b.dataset.v;try{FX.tap()}catch(e){}}
+function autoPts(k){if(k==="dh"){const c1=[...document.querySelectorAll(".pcard.paired")].filter(p=>!SCX.w["p"+p.dataset.p]).length*.25;
+  const b2=[...document.querySelectorAll(".box")].find(b=>b.querySelector(".opt"));const c2=b2&&b2.dataset.ok&&!SCX.w.c2?1:0;return{c1,c2,t:c1+c2}}
+ if(k==="bt"){const c1=[...document.querySelectorAll(".fill .blank.ok")].filter(b=>!SCX.w["f"+b.closest(".fill").id]).length*.25;
+  const c2=[...document.querySelectorAll("[data-a].paired")].filter(a=>!SCX.w["a"+a.dataset.a]).length*.5;return{c1,c2,t:c1+c2}}return{t:0}}
+function scState(i){S.sc=S.sc||{};const s=S.sc[i]||{},has=k=>s[k]!=null;
+ const doc=["van","tu","doan","dh"],viet=["nv","bt"];
+ const d=doc.every(has)?doc.reduce((a,k)=>a+s[k],0):null,v=viet.every(has)?viet.reduce((a,k)=>a+s[k],0):null;
+ return{s,d,v,tv:d!=null&&v!=null?Math.round((d+v)/2+1e-9):null}}
+function scBoard(i){const{s,d,v,tv}=scState(i),row=(t,ks,x)=>`<div class="sbr"><span>${t}</span><b>${x!=null?fmtD(x)+"/10":`<small>${ks.filter(k=>s[k]!=null).length}/${ks.length} phần</small>`}</b></div>`;
+ return `<div class="box sboard"><div class="sch">📋 Bảng điểm</div>${row("📖 Bài Đọc (đọc thành tiếng 7 + đọc hiểu 3)",["van","tu","doan","dh"],d)}${row("✍️ Bài Viết (viết 7 + bài tập 3)",["nv","bt"],v)}
+ <div class="sbr tot"><span>⭐ Điểm Tiếng Việt</span><b>${tv!=null?tv+" điểm":"<small>làm đủ 6 phần</small>"}</b></div>${tv!=null?`<small style="display:block;color:var(--muted);margin-top:4px">(${fmtD(d)} + ${fmtD(v)}) : 2 = ${fmtD((d+v)/2)} → làm tròn ${tv}</small>`:""}</div>`}
+function finishBtn(i,k,label){return scoreBox(i,k)+`<div class="btns" style="justify-content:center;margin-top:18px"><button class="btn g" onclick="finish(${i},'${k}')">${label||"🎉 Con làm xong rồi!"}</button></div>`}
+function finish(i,k){const J=JUDGE[k]||[],miss=J.find(([id])=>SCX[id]==null);
+ if(miss){toast("👪 Bố mẹ chấm điểm ở khung 🧮 trước khi bấm xong nhé!",true);const b=document.querySelector('[data-j="'+miss[0]+'"]');if(b)b.closest(".scq").scrollIntoView({behavior:"smooth",block:"center"});return false}
+ const sc=Math.min(SMAX[k],J.reduce((a,[id])=>a+SCX[id],0)+autoPts(k).t);S.sc=S.sc||{};S.sc[i]=S.sc[i]||{};S.sc[i][k]=sc;window._lastSc=[sc,SMAX[k]];
+ if(!S.done[i+"_"+k])addStar(3);markDone(i,k);cheer();toast("🧮 Phần này con được "+fmtD(sc)+"/"+fmtD(SMAX[k])+" điểm");
+ const st=scState(i);if(st.tv!=null&&k!=null){try{sendResult("Tiếng Việt – "+nm(i)+" – Điểm chung","Đọc "+fmtD(st.d)+" · Viết "+fmtD(st.v)+" · Điểm TV "+st.tv)}catch(e){}}
+ setTimeout(()=>menu(i),1300);return true}
 
 
 /* ---------- đề trộn từ 3 đề ---------- */
@@ -364,7 +409,7 @@ function mix(){
   van:pickN(all(b=>b.van),5),tu:pickN(all(b=>b.tu),5),doan:BAI[oi].doan,dh,
   viet:{van:pickN(all(b=>b.viet.van),4),tu:pickN(all(b=>b.viet.tu),2),cau:BAI[Math.random()*3|0].viet.cau,bt1:types,
    noi:{a:pairs.map(p=>p[0]),b:pairs.map(p=>p[1]),k:[0,1]},tiep:tp.viet.tiep}};
- ACTS.forEach(a=>delete S.done["3_"+a.k]);save();menu(3);toast("Đã tạo đề mới! 🎲")}
+ ACTS.forEach(a=>delete S.done["3_"+a.k]);if(S.sc)delete S.sc[3];save();menu(3);toast("Đã tạo đề mới! 🎲")}
 /* 1-2 đọc vần / từ */
 function readTiles(i,k){
  const list=BAI[i][k],isV=k==="van";
@@ -406,8 +451,8 @@ function selW(el,i){
  if(!_P){el.classList.add("shake");setTimeout(()=>el.classList.remove("shake"),400);toast("Con chạm vào hình trước nhé! 🖼️",true);return}
  const ans=BAI[i].dh.pics[+_P.dataset.p][1];
  if(el.dataset.w===ans){_P.classList.remove("sel");_P.classList.add("paired");_P.insertAdjacentHTML("beforeend",`<span class="tag">${ans}</span>`);el.classList.add("paired");_P=null;addStar();_m++;if(_m===4){cheer();toast("Nối đúng cả 4 hình! 🎉")}else toast(PRAISE[_m%PRAISE.length]);speak(ans)}
- else{el.classList.add("shake");_P.classList.add("shake");const p=_P;setTimeout(()=>{el.classList.remove("shake");p.classList.remove("shake")},400);oops()}}
-function pick(el,j,a){const box=el.closest(".box");if(box.dataset.ok)return;if(j===a){el.classList.add("good");box.dataset.ok=1;addStar();cheer()}else{el.classList.add("wrong");setTimeout(()=>el.classList.remove("wrong"),700);oops()}}
+ else{SCX.w["p"+_P.dataset.p]=1;el.classList.add("shake");_P.classList.add("shake");const p=_P;setTimeout(()=>{el.classList.remove("shake");p.classList.remove("shake")},400);oops()}}
+function pick(el,j,a){const box=el.closest(".box");if(box.dataset.ok)return;if(j!==a)SCX.w.c2=1;if(j===a){el.classList.add("good");box.dataset.ok=1;addStar();cheer()}else{el.classList.add("wrong");setTimeout(()=>el.classList.remove("wrong"),700);oops()}}
 
 /* 5 bài tập */
 function baiTap(i,k){
@@ -427,13 +472,13 @@ function baiTap(i,k){
 function ctRule(o){const k=o.join("|");if(/ngh/.test(k))return "Viết <b>ngh</b> trước <b>e, ê, i</b>; viết <b>ng</b> trước các chữ khác.";if(/gh/.test(k))return "Viết <b>gh</b> trước <b>e, ê, i</b>; viết <b>g</b> trước các chữ khác.";if(/\bk\b|^k|\|k/.test(k))return "Viết <b>k</b> trước <b>e, ê, i</b>; viết <b>c</b> trước các chữ khác.";return "Con đọc thầm cả từ rồi chọn chữ đúng nhé."}
 function fillB(btn,id,o,ans,word){const f=$("#f"+id),bl=f.querySelector(".blank");if(bl.classList.contains("ok"))return;
  if(o===ans){bl.textContent=ans;bl.classList.add("ok");btn.parentNode.querySelectorAll("button").forEach(b=>b.disabled=b!==btn);addStar();speak(word);if(!G3.memoWord(word))toast(PRAISE[Math.random()*5|0])}
- else{bl.classList.add("shake");setTimeout(()=>bl.classList.remove("shake"),400);oops()}}
+ else{SCX.w["f"+f.id]=1;bl.classList.add("shake");setTimeout(()=>bl.classList.remove("shake"),400);oops()}}
 function selA(el){if(el.classList.contains("paired"))return;document.querySelectorAll("[data-a].sel").forEach(x=>x.classList.remove("sel"));el.classList.add("sel");_A=el}
 function selB(el,i){const v=BAI[i].viet.noi;if(el.classList.contains("paired"))return;
  if(!_A){toast("Con chạm vào ô cột A trước nhé!",true);return}
  const a=+_A.dataset.a;if(v.k[a]===+el.dataset.b){_A.classList.remove("sel");_A.classList.add("paired");el.classList.add("paired");addStar();_n++;
   $("#noiOut").insertAdjacentHTML("beforeend",`<div class="hint show">✅ ${v.a[a]} ${v.b[+el.dataset.b]}</div>`);speak(v.a[a]+" "+v.b[+el.dataset.b]);_A=null;if(_n===2)cheer();else toast(PRAISE[1])}
- else{el.classList.add("shake");setTimeout(()=>el.classList.remove("shake"),400);oops()}}
+ else{SCX.w["a"+a]=1;el.classList.add("shake");setTimeout(()=>el.classList.remove("shake"),400);oops()}}
 
 /* 6 nghe – viết */
 function ngheViet(i,k){
@@ -529,7 +574,7 @@ function showHist(){const h=hs()||{},H=histAll().filter(x=>x.ten===h.ten&&x.lop=
  <p style="text-align:center;color:var(--muted);margin:4px 0 12px">Con đã hoàn thành <b>${H.length}</b> lượt luyện tập trên máy này</p>
  ${H.length?`<table class="tbl" style="width:100%;border-collapse:collapse;font-size:17px">${H.map(x=>`<tr><td style="padding:6px 4px;border-bottom:1px solid var(--line);white-space:nowrap;color:var(--muted)">${d(x.t)}</td><td style="padding:6px 4px;border-bottom:1px solid var(--line)">${esc(x.bai)}</td><td style="padding:6px 4px;border-bottom:1px solid var(--line);text-align:right;font-weight:700;white-space:nowrap">${esc(x.kq)}</td></tr>`).join("")}</table>`:`<p style="text-align:center">Con chưa làm xong bài nào. Cố lên nhé! 💪</p>`}</div>`;scrollTo(0,0)}
 
-const _fiT=finish;finish=function(i,k){const a=ACTS.find(x=>x.k===k);sendResult("Tiếng Việt – "+nm(i)+" – "+(a?a.t:k),"Hoàn thành");_fiT(i,k)};
+const _fiT=finish;finish=function(i,k){window._lastSc=null;if(_fiT(i,k)===false)return;const a=ACTS.find(x=>x.k===k);sendResult("Tiếng Việt – "+nm(i)+" – "+(a?a.t:k),window._lastSc?fmtD(_lastSc[0])+"/"+fmtD(_lastSc[1])+" điểm":"Hoàn thành")};
 /* ===================== TRÒ CHƠI LUYỆN ĐỌC (nội dung trong 3 đề) ===================== */
 /* ==== Thẻ hình ghi nhớ: CHỈ hiện SAU KHI con đã chọn đúng (không gợi ý trước) ==== */
 const EMO={"cánh buồm":"⛵","quả chuối":"🍌","con voi":"🐘","ngôi sao":"⭐","sách vở":"📚","xe đạp":"🚲","cá mập":"🦈","cái chuông":"🔔","con cua":"🦀","cánh đồng":"🌾","khu vườn":"🌻","cái kéo":"✂️","bông hoa":"🌸","quả cam":"🍊","đôi dép":"🩴","cây bút":"🖊️","cái ô":"☂️","dưa hấu":"🍉","cái diều":"🪁","quả bưởi":"🍈","mặt trăng":"🌙","con tôm":"🦐","bàn ghế":"🪑","mưa rào":"🌧️","lá cờ":"🚩","con rùa":"🐢","đồng hồ":"⏰","quả táo":"🍎","bút chì":"✏️","cái giếng":"🪣","củ sắn":"🍠",
@@ -788,7 +833,7 @@ function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("sticke
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong một phần để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612151928";
+const APPV="202612222200";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 const LV_APP="Tiếng Việt";
 const LV_OLD=["nv","lt","tv","nt","ht","nc","gc","mix"];
