@@ -252,7 +252,7 @@ textarea:focus{outline:none;border-color:var(--blue)}
 .bvrow .nm{flex:1;min-width:0}.bvrow .nm b{display:block;font-family:"Baloo 2",sans-serif;font-size:18px;line-height:1.15}.bvrow .nm small{color:var(--muted);font-size:13px}
 .bvrow .pt{font-family:"Baloo 2",sans-serif;font-size:24px;font-weight:800;color:#e8590c;text-align:center;line-height:1}.bvrow .pt small{display:block;font-size:12px;color:var(--muted);font-weight:600}
 .bvnote{margin-top:12px;font-size:14.5px;background:#f8f9fa;border-radius:14px;padding:10px 12px;color:#495057;line-height:1.5}
-</style></head><body>
+.vhbar{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;background:#fff3bf;color:#7a4a00;font-weight:700;font-size:15px;padding:10px 12px;text-align:left}</style></head><body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
 <div class="confetti" id="conf"></div>
@@ -328,9 +328,23 @@ try{if(HAS_SS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}}catch(e){}
 (async()=>{try{if(window.claude&&claude.use){TTS=await claude.use("tts")}}catch(e){TTS=null}refreshSpk()})();
 function canSpeak(){return !!(TTS||HAS_SS)}
 function refreshSpk(){document.querySelectorAll(".spk").forEach(b=>b.classList.toggle("hide",!canSpeak()))}
+/* ==== Hướng dẫn bật giọng đọc tiếng Việt khi máy chưa có ==== */
+function viMissing(){try{if(typeof TTS!=="undefined"&&TTS)return false;const v=speechSynthesis.getVoices();return v.length>0&&!v.some(x=>/^vi/i.test(x.lang))}catch(e){return false}}
+function voiceHelp(){const ua=navigator.userAgent,an=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua),edge=/Edg\//.test(ua),win=/Windows/i.test(ua);
+ let m=document.getElementById("hsBox");if(!m){m=document.createElement("div");m.id="hsBox";document.body.appendChild(m)}
+ const st=(t,L)=>`<div style="text-align:left;margin:8px 0"><b style="font-size:17px">${t}</b><ol style="margin:4px 0 0;padding-left:22px;font-size:16px;line-height:1.5">${L.map(x=>`<li>${x}</li>`).join("")}</ol></div>`;
+ let body="";
+ if(an)body=st("📱 Điện thoại Android",["Mở <b>Cài đặt</b> → <b>Quản lý chung</b> (hoặc <b>Hệ thống</b>) → <b>Ngôn ngữ</b>.","Chọn <b>Chuyển văn bản thành giọng nói</b> (Đầu ra chuyển văn bản thành giọng nói).","Chọn <b>Dịch vụ lời nói của Google</b> → bấm ⚙️ → <b>Cài đặt dữ liệu giọng nói</b> → <b>Tiếng Việt</b> → tải về.","Mở lại link ôn tập."]);
+ else if(ios)body=st("📱 iPhone / iPad",["Mở <b>Cài đặt</b> → <b>Trợ năng</b> → <b>Nội dung được đọc</b> → <b>Giọng nói</b>.","Chọn <b>Tiếng Việt</b> → tải giọng <b>Linh</b>.","Mở lại link ôn tập."]);
+ else body=st("💻 Máy tính – cách nhanh nhất",["Mở link ôn tập bằng trình duyệt <b>Microsoft Edge</b> (có sẵn trên Windows). Edge có sẵn giọng đọc tiếng Việt."])+(win&&!edge?st("💻 Hoặc cài giọng tiếng Việt cho Windows (dùng được cả Chrome)",["Mở <b>Settings / Cài đặt</b> → <b>Time & language / Thời gian và ngôn ngữ</b> → <b>Speech / Giọng nói</b>.","Bấm <b>Add voices / Thêm giọng nói</b> → tìm <b>Vietnamese / Tiếng Việt</b> → <b>Add / Thêm</b>.","Tắt hẳn Chrome rồi mở lại link ôn tập."]):"");
+ m.innerHTML=`<div class="hsc" style="max-height:88vh;overflow:auto"><div style="font-size:50px">🔇</div><h3 class="fun" style="margin:0 0 6px;font-size:22px">Máy này chưa có giọng đọc tiếng Việt</h3>
+ <p style="font-size:15px;color:#868e96;margin:0 0 4px">Bật giọng đọc một lần là phần mềm đọc được vần, từ, câu cho con nghe.</p>${body}
+ <p style="font-size:15px;background:#fff9db;border-radius:12px;padding:8px;margin:8px 0">Trong lúc chưa bật được, bố mẹ đọc giúp con nhé (bấm 👀 <b>Bố mẹ xem chữ cần đọc</b>).</p>
+ <button class="btn" style="width:100%" onclick="document.getElementById('hsBox').className=''">Đã hiểu</button></div>`;m.className="show"}
+let _vhShown=false;function noVoice(){if(!_vhShown){_vhShown=true;voiceHelp()}else toast("🔇 Máy chưa có giọng đọc tiếng Việt – bố mẹ đọc giúp con nhé!",true)}
 function ssSpeak(text,rate){
  try{pickVoice();let vs=[];try{vs=speechSynthesis.getVoices()}catch(e){}
-  if(!viVoice&&vs.length){if(!warned){warned=true;toast("Máy chưa có giọng tiếng Việt – nhờ bố mẹ đọc giúp con nhé!",true)}return}
+  if(!viVoice&&vs.length){noVoice();return}
   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="vi-VN";if(viVoice)u.voice=viVoice;u.rate=rate||0.8;
   speechSynthesis.speak(u);
  }catch(e){}}
@@ -343,7 +357,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(
 /* ---------- screens ---------- */
 function topBar(title,back){return `<div class="top">${back?`<button class="back" onclick="${back}" aria-label="Quay lại">⬅️</button>`:""}<h2>${title}</h2>${fxBtns()}<div class="stars">⭐ <span>${S.stars}</span></div></div>`}
 function home(){const pct=i=>Math.round(ACTS.filter(a=>S.done[i+"_"+a.k]).length/6*100);
- app.innerHTML=topBar("Ôn tập cuối kì I","")+homeTop("tv")+heroCard()+BXH.card()+`
+ app.innerHTML=topBar("Ôn tập cuối kì I","")+homeTop("tv")+heroCard()+(viMissing()?`<button class="vhbar" onclick="voiceHelp()">🔇 Máy này chưa có giọng đọc tiếng Việt – bấm để xem cách bật ›</button>`:"")+BXH.card()+`
  <div class="sec2">📚 Ôn theo bài</div><div class="tiles2">${BAI.slice(0,3).map((b,i)=>tile({go:`menu(${i})`,bg:b.color,e:b.emoji,t:"Bài "+(i+1),s:scState(i).tv!=null?"⭐ Điểm TV: "+scState(i).tv:b.ten,p:pct(i)})).join("")}
  ${tile({go:"mix()",bg:"linear-gradient(135deg,#ffb703,#fb5607)",e:"🎲",t:"Đề trộn",s:"Mỗi lần một đề mới"})}</div>
  <div class="sec2">🎮 Chơi mà học</div><div class="tiles2">
@@ -848,7 +862,7 @@ function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("sticke
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong một phần để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612251116";
+const APPV="202612251124";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 const LV_APP="Tiếng Việt";
 const LV_OLD=["nv","lt","tv","nt","ht","nc","gc","mix"];
@@ -954,5 +968,6 @@ const BXH=(()=>{const URL_="https://docs.google.com/spreadsheets/d/e/2PACX-1vQzi
    <div class="bvnote">⭐ <b>Điểm thi đua</b> = số lượt học + 3 × số level đã qua + 2 × số ngày có học.<br>Học đều mỗi ngày là cách lên hạng nhanh nhất! Bảng cập nhật sau vài phút.</div></div>`;scrollTo(0,0)};
   draw();load(()=>{if(document.querySelector(".bvbox"))draw()})}
  return{card,page,sc:s=>{scope=s;page()},load}})();
+try{speechSynthesis.addEventListener("voiceschanged",()=>{if(document.querySelector("#app .hero2"))home()})}catch(e){}
 loadS();home();askHs();LUU.boot();INAPP.boot();
 </script></body></html>
