@@ -237,6 +237,21 @@ textarea:focus{outline:none;border-color:var(--blue)}
 .sboard .sbr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed rgba(128,128,128,.3);font-size:16px}
 .sboard .sbr b{font-size:20px;color:#1c7ed6;white-space:nowrap}.sboard .sbr.tot b{font-size:26px;color:#e8590c}
 .act .scp{display:block;font-weight:800;color:#1c7ed6;font-size:15px}
+.bvcard{width:100%;border:0;border-radius:24px;padding:14px 12px 10px;background:linear-gradient(160deg,#fff9db,#ffe8a3);box-shadow:0 6px 0 rgba(0,0,0,.08);color:#5c3c00;display:block}
+.bvpod{display:flex;align-items:flex-end;justify-content:center;gap:8px}
+.bvp{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0}.bvp .cup{font-size:40px;line-height:1}.bvp.p1 .cup{font-size:54px}
+.bvp b{font-family:"Baloo 2",sans-serif;font-size:16px;line-height:1.1;text-align:center;margin-top:2px}.bvp small{font-size:12.5px;opacity:.8}
+.bvp i{display:block;width:100%;border-radius:12px 12px 0 0;margin-top:4px;background:#ffd43b}.bvp.p1 i{height:54px;background:linear-gradient(#ffd43b,#fab005)}.bvp.p2 i{height:38px;background:linear-gradient(#e9ecef,#ced4da)}.bvp.p3 i{height:28px;background:linear-gradient(#ffc9a0,#f4a261)}
+.bvmore{display:block;margin-top:8px;font-weight:800;font-size:15px;color:#a05a00}.bvempty{padding:16px;font-size:16px}
+.bvtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(128,128,128,.14);border-radius:14px;padding:4px;margin-bottom:10px}
+.bvtabs button{border:0;border-radius:10px;padding:10px 0;font-weight:800;font-size:16px;background:none;color:inherit;opacity:.6}.bvtabs button.on{background:var(--card);opacity:1;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.bvrow{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;margin:6px 0;background:var(--card);box-shadow:0 2px 6px rgba(0,0,0,.06)}
+.bvrow.bk1{background:linear-gradient(90deg,#fff3bf,#fff)}.bvrow.bk2{background:linear-gradient(90deg,#f1f3f5,#fff)}.bvrow.bk3{background:linear-gradient(90deg,#ffe8cc,#fff)}
+.bvrow.me{outline:3px solid #4dabf7}
+.bvrow .rk{width:44px;text-align:center;font-size:32px;flex:none}.bvrow .rk b{font-size:20px;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#e7f5ff;color:#1c7ed6}
+.bvrow .nm{flex:1;min-width:0}.bvrow .nm b{display:block;font-family:"Baloo 2",sans-serif;font-size:18px;line-height:1.15}.bvrow .nm small{color:var(--muted);font-size:13px}
+.bvrow .pt{font-family:"Baloo 2",sans-serif;font-size:24px;font-weight:800;color:#e8590c;text-align:center;line-height:1}.bvrow .pt small{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.bvnote{margin-top:12px;font-size:14.5px;background:#f8f9fa;border-radius:14px;padding:10px 12px;color:#495057;line-height:1.5}
 </style></head><body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
@@ -328,7 +343,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(
 /* ---------- screens ---------- */
 function topBar(title,back){return `<div class="top">${back?`<button class="back" onclick="${back}" aria-label="Quay lại">⬅️</button>`:""}<h2>${title}</h2>${fxBtns()}<div class="stars">⭐ <span>${S.stars}</span></div></div>`}
 function home(){const pct=i=>Math.round(ACTS.filter(a=>S.done[i+"_"+a.k]).length/6*100);
- app.innerHTML=topBar("Ôn tập cuối kì I","")+homeTop("tv")+heroCard()+`
+ app.innerHTML=topBar("Ôn tập cuối kì I","")+homeTop("tv")+heroCard()+BXH.card()+`
  <div class="sec2">📚 Ôn theo bài</div><div class="tiles2">${BAI.slice(0,3).map((b,i)=>tile({go:`menu(${i})`,bg:b.color,e:b.emoji,t:"Bài "+(i+1),s:scState(i).tv!=null?"⭐ Điểm TV: "+scState(i).tv:b.ten,p:pct(i)})).join("")}
  ${tile({go:"mix()",bg:"linear-gradient(135deg,#ffb703,#fb5607)",e:"🎲",t:"Đề trộn",s:"Mỗi lần một đề mới"})}</div>
  <div class="sec2">🎮 Chơi mà học</div><div class="tiles2">
@@ -833,7 +848,7 @@ function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("sticke
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong một phần để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612222200";
+const APPV="202612251116";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 const LV_APP="Tiếng Việt";
 const LV_OLD=["nv","lt","tv","nt","ht","nc","gc","mix"];
@@ -915,5 +930,29 @@ function heroCard(){const h=hs()||{},nm=(h.ten||"").trim().split(/\s+/).pop()||"
 function tile(o){return `<button class="t2" onclick="${o.go}" style="background:${o.bg}"><span class="t2e">${o.e}</span><span><b>${o.t}</b><small>${o.s||""}</small>${o.p!=null?`<span class="t2bar"><i style="width:${o.p}%"></i></span>`:""}</span></button>`}
 function achBar(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("stickers"))||"[]")}catch(e){}const h=hs()||{},n=histAll().filter(x=>x.ten===h.ten&&x.lop===h.lop).length;
  return `<button class="achbar" onclick="showHist()"><span>⭐ <b>${S.stars}</b> sao</span><span>🎁 <b>${st.length}</b> sticker</span><span>📒 <b>${n}</b> lượt học</span></button>${st.length?`<div class="stk2">${st.slice(-12).reverse().join(" ")}</div>`:""}`}
+/* ==== 🏆 Bảng vàng: top 10 học sinh luyện tập tốt nhất (đọc từ trang BXH công bố của bảng tính) ==== */
+const BXH=(()=>{const URL_="https://docs.google.com/spreadsheets/d/e/2PACX-1vQzir6rfUkqs6fO1nXSrvIWmmFavVED0Ri1yxi5sTM9eknPTHpqWfK5SEhFtgjDyrJ11HOrtmKwuc2T/pub?gid=1419409605&single=true&output=csv";
+ let rows=null,loading=false,scope="all";
+ try{const c=JSON.parse(localStorage.getItem("bxhCache")||"null");if(c)rows=c}catch(e){}
+ const cap=s=>String(s||"").split(" ").map(w=>w?w[0].toLocaleUpperCase("vi")+w.slice(1):w).join(" ");
+ function parse(t){return t.trim().split(/\r?\n/).slice(1).map(l=>{const c=l.split(",");return{ten:c[0],lop:c[1],d:+c[2]||0,luot:+c[3]||0,lv:+c[4]||0,ngay:+c[5]||0}}).filter(r=>r.ten)}
+ function load(cb){if(loading)return;loading=true;fetch(URL_+"&t="+Date.now(),{cache:"no-store"}).then(r=>r.text()).then(t=>{rows=parse(t);try{localStorage.setItem("bxhCache",JSON.stringify(rows))}catch(e){}loading=false;cb&&cb()}).catch(()=>{loading=false})}
+ function me(){const h=hs()||{};const w=String(h.ten||"").toLowerCase().replace(/[.\s]+/g," ").trim().split(" ");return{k:w.slice(-2).join(" "),lop:String(h.lop||"").toUpperCase()}}
+ const isMe=r=>{const m=me();return r.ten===m.k&&r.lop===m.lop};
+ function list(sc){const m=me();let L=(rows||[]).filter(r=>sc==="lop"?r.lop===m.lop:true);return L.sort((a,b)=>b.d-a.d)}
+ const CUP=["🥇","🥈","🥉"];
+ function card(){const L=list("all").slice(0,3);
+  if(!rows)load(()=>{if(document.querySelector("#app .hero2"))home()});
+  return `<div class="sec2">🏆 Bảng vàng thành tích</div><button class="bvcard" onclick="BXH.page()">
+   ${L.length?`<div class="bvpod">${[1,0,2].map(i=>L[i]?`<div class="bvp p${i+1}"><span class="cup">${CUP[i]}</span><b>${cap(L[i].ten)}</b><small>${L[i].lop} · ${L[i].d} điểm</small><i></i></div>`:"").join("")}</div>`:`<div class="bvempty">Đang tải bảng vàng…</div>`}
+   <span class="bvmore">Xem Top 10 bạn luyện tập chăm nhất ›</span></button>`}
+ function page(){scope=scope||"all";const draw=()=>{const L=list(scope),top=L.slice(0,10),m=me(),myIdx=L.findIndex(isMe);
+  app.innerHTML=topBar("🏆 Bảng vàng thành tích","home()")+`<div class="box bvbox">
+   <div class="bvtabs"><button class="${scope==="all"?"on":""}" onclick="BXH.sc('all')">🏫 Cả khối 1</button><button class="${scope==="lop"?"on":""}" onclick="BXH.sc('lop')">👥 Lớp ${esc(m.lop||"của con")}</button></div>
+   ${top.length?top.map((r,i)=>`<div class="bvrow${isMe(r)?" me":""}${i<3?" bk"+(i+1):""}"><span class="rk">${i<3?CUP[i]:`<b>${i+1}</b>`}</span><span class="nm"><b>${cap(r.ten)}</b><small>${r.lop} · ${r.luot} lượt · ${r.lv} level · ${r.ngay} ngày</small></span><span class="pt">${r.d}<small>điểm</small></span></div>`).join(""):`<p style="text-align:center">${rows?"Chưa có bạn nào trong bảng.":"Đang tải…"}</p>`}
+   ${myIdx>=10?`<div class="bvrow me"><span class="rk"><b>${myIdx+1}</b></span><span class="nm"><b>${cap(L[myIdx].ten)} (con)</b><small>Cố lên để vào Top 10 nhé!</small></span><span class="pt">${L[myIdx].d}<small>điểm</small></span></div>`:""}
+   <div class="bvnote">⭐ <b>Điểm thi đua</b> = số lượt học + 3 × số level đã qua + 2 × số ngày có học.<br>Học đều mỗi ngày là cách lên hạng nhanh nhất! Bảng cập nhật sau vài phút.</div></div>`;scrollTo(0,0)};
+  draw();load(()=>{if(document.querySelector(".bvbox"))draw()})}
+ return{card,page,sc:s=>{scope=s;page()},load}})();
 loadS();home();askHs();LUU.boot();INAPP.boot();
 </script></body></html>
