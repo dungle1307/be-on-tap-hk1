@@ -897,7 +897,7 @@ function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("sticke
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong một phần để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612292010";
+const APPV="202612292050";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 const LV_APP="Tiếng Việt";
 const LV_OLD=["nv","lt","tv","nt","ht","nc","gc","mix"];
@@ -1021,28 +1021,41 @@ const NG=(()=>{
   {k:"chu",g:"linear-gradient(135deg,#ff6b6b,#f03e3e)",ic:"🔤",t:"Chữ cái",s:"Nghe – chọn chữ",bg:"#ffe3e3"},
   {k:"ghep",g:"linear-gradient(135deg,#fcc419,#f08c00)",ic:"🧩",t:"Âm ghép",s:"ch, tr, ng, ngh…",bg:"#fff3bf"},
   {k:"van",g:"linear-gradient(135deg,#51cf66,#2b8a3e)",ic:"🎵",t:"Vần",s:"Vần trong đề và vần mới",bg:"#d3f9d8"},
+  {k:"tieng",g:"linear-gradient(135deg,#20c997,#0ca678)",ic:"🔡",t:"Tiếng",s:"Nghe – chọn tiếng",bg:"#c3fae8"},
   {k:"tu",g:"linear-gradient(135deg,#4dabf7,#1c7ed6)",ic:"📖",t:"Từ ngữ",s:"Nghe – chọn từ",bg:"#d0ebff"},
+  {k:"cau",g:"linear-gradient(135deg,#f783ac,#d6336c)",ic:"💬",t:"Câu",s:"Nghe – chọn câu đúng",bg:"#ffdeeb"},
   {k:"toan",g:"linear-gradient(135deg,#9775fa,#6741d9)",ic:"🔢",t:"Toán",s:"Cộng, trừ trong phạm vi 10",bg:"#e5dbff"}];
  const vans=()=>[...new Set([...BAI.slice(0,3).flatMap(b=>[...b.van,...b.viet.van]),...NEWK.van])];
  const tus=()=>[...new Set([...BAI.slice(0,3).flatMap(b=>[...b.tu,...b.viet.tu]),...NEWK.tu])];
- function mkQ(m){let a,b,say,show="";
-  if(m==="chu"){const p=one(CHU_GAN);[a,b]=Math.random()<.5?p:[p[1],p[0]];say="Chữ "+CHU[a]}
-  if(m==="ghep"){const p=one(GHEP_GAN);[a,b]=Math.random()<.5?p:[p[1],p[0]];say="Âm "+(GHEP[a]||CHU[a]||a)}
-  if(m==="van"){const V=vans();a=one(V);do b=one(V);while(b===a);say="Vần "+vsay(a)+(EXV[a]?", như trong tiếng "+EXV[a]:"")}
-  if(m==="tu"){const T=tus();a=one(T);do b=one(T);while(b===a);say=a}
+ const PATH=["chu","ghep","van","tieng","tu","cau"];
+ const tiengs=()=>[...new Set([...tus().flatMap(w=>w.split(" ")),...Object.values(EXV)])].filter(x=>x.length>=2);
+ const caus=()=>[...new Set([...EXT.cau,...NEWK.cau,...BAI.slice(0,3).flatMap(b=>b.doan.s),...NEWK.doan.flatMap(d=>d.s)])].filter(x=>x.split(" ").length<=9);
+ const SWAP={mẹ:"bà",bà:"mẹ",bố:"ông",ông:"bố",em:"bé",bé:"em",sáng:"chiều",chiều:"sáng",nhà:"sân",cây:"hoa",hoa:"cây",bạn:"chị",cơm:"cháo",bánh:"kẹo",đỏ:"vàng",vàng:"đỏ",nhỏ:"to",vui:"buồn",gà:"vịt",mèo:"chó",chó:"mèo"};
+ /* câu 1–5 dễ (khác hẳn nhau), câu 6–10 khó (gần giống nhau) */
+ function pickB(P,a,hard,near){let c=P.filter(x=>x!==a&&(hard?near(x):!near(x)));if(!c.length)c=P.filter(x=>x!==a);return one(c)}
+ function mkQ(m,n){let a,b,say,show="";const hard=(n||0)>=5;
+  if(m==="chu"){if(hard){const p=one(CHU_GAN);[a,b]=Math.random()<.5?p:[p[1],p[0]]}else{const K=Object.keys(CHU);a=one(K);b=pickB(K,a,false,x=>CHU_GAN.some(p=>p.includes(a)&&p.includes(x)))}say="Chữ "+CHU[a]}
+  if(m==="ghep"){if(hard){const p=one(GHEP_GAN);[a,b]=Math.random()<.5?p:[p[1],p[0]]}else{const K=Object.keys(GHEP);a=one(K);b=pickB(K,a,false,x=>x[0]===a[0])}say="Âm "+(GHEP[a]||CHU[a]||a)}
+  if(m==="van"){const V=vans();a=one(V);b=pickB(V,a,hard,x=>[...x].some(c=>a.includes(c)));say="Vần "+vsay(a)+(EXV[a]?", như trong tiếng "+EXV[a]:"")}
+  if(m==="tieng"){const T=tiengs();a=one(T);b=pickB(T,a,hard,x=>x[0]===a[0]||x.slice(-2)===a.slice(-2));say="Tiếng "+a}
+  if(m==="tu"){const T=tus();a=one(T);b=pickB(T,a,hard,x=>x.split(" ").some(w=>a.split(" ").includes(w)));say=a}
+  if(m==="cau"){const C=caus();a=one(C);b=null;if(hard){const w=a.replace(/[.,!?]/g,"").split(" ");const ks=w.map((x,i)=>[x.toLowerCase(),i]).filter(([x])=>SWAP[x]);if(ks.length){const [x,i]=one(ks);const t=a.split(" ");const o=t[i],rep=SWAP[x];t[i]=(o[0]===o[0].toUpperCase()?rep[0].toUpperCase()+rep.slice(1):rep)+o.slice(x.length);b=t.join(" ")}}if(!b)b=pickB(C,a,false,()=>false);say=a}
   if(m==="toan"){let e,v;do{const plus=Math.random()<.5;if(plus){const x=R(0,9),y=R(0,10-x);e=`${x} + ${y}`;v=x+y}else{const x=R(1,10),y=R(0,x);e=`${x} – ${y}`;v=x-y}}while(XS.has(XH(e)));
    a=String(v);do b=String(Math.max(0,Math.min(10,v+one([-2,-1,1,2]))));while(b===a);show=e+" = ?";say=e.replace("–","trừ").replace("+","cộng")+" bằng mấy?"}
   const left=Math.random()<.5;return{ans:a,L:left?a:b,Rr:left?b:a,say,show}}
  let st=null;
- function hub(){stop();app.innerHTML=topBar("🙆 Nghiêng đầu chọn đáp án","home()")+`
+ const jcss=`<style>.ngst{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;background:#f8f9fa;padding:10px 12px;margin:6px 0;text-align:left;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 #dee2e6}
+ .ngst .no{width:34px;height:34px;border-radius:50%;background:#ffd43b;display:grid;place-items:center;font-weight:800}.ngst .ic{font-size:30px}.ngst .tx{display:flex;flex-direction:column}.ngst b{font-size:19px}.ngst small{color:#868e96}
+ .ngst.lock{opacity:.55;cursor:default}.ngst.lock .no{background:#dee2e6}</style>`;
+ function hub(){stop();app.innerHTML=topBar("🙆 Nghiêng đầu chọn đáp án","home()")+jcss+`
   <div class="box" style="text-align:center;background:linear-gradient(135deg,#ffe066,#ff922b)"><div style="font-size:64px">🙆</div>
   <div class="fun" style="font-size:22px;color:#fff">Nghe đọc rồi nghiêng đầu<br>sang TRÁI hoặc PHẢI để chọn!</div></div>
   <div class="box"><p class="tip">📷 Dùng camera của máy tính hoặc điện thoại. Con đứng cách màn hình khoảng 1 bước chân, mặt nhìn thẳng vào camera.<br>🔒 Hình camera chỉ dùng ngay trên máy để biết con nghiêng đầu, <b>không ghi lại, không gửi đi</b>.</p>
-</div><div class="tiles2">${MODES.map(x=>tile({go:`NG.start('${x.k}')`,bg:x.g,e:x.ic,t:x.t,s:x.s+(S.ng&&S.ng[x.k]!=null?" · 🏅 "+S.ng[x.k]+"/10":"")})).join("")}</div>`;scrollTo(0,0)}
+</div>${journey()}<div class="sec2">🎮 Chơi tự do</div><div class="tiles2">${MODES.map(x=>tile({go:`NG.start('${x.k}')`,bg:x.g,e:x.ic,t:x.t,s:x.s+(S.ng&&S.ng[x.k]!=null?" · 🏅 "+S.ng[x.k]+"/10":"")})).join("")}</div>`;scrollTo(0,0)}
  const css=`<style>.ngw{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:10px;align-items:stretch}
  .ngc{border-radius:22px;background:#fff;box-shadow:0 6px 0 #dee2e6;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:150px;padding:8px;transition:.2s;cursor:pointer;border:4px solid transparent}
  .ngc .w{font-size:clamp(30px,8vw,72px);font-weight:800;color:#343a40;text-align:center;line-height:1.1;word-break:break-word}
- .ngc .ar{font-size:15px;color:#868e96;font-weight:700}.ngc.hot{border-color:#ffd43b;transform:scale(1.04)}
+ .ngc.long .w{font-size:clamp(16px,2.8vw,30px);line-height:1.35}.ngc .ar{font-size:15px;color:#868e96;font-weight:700}.ngc.hot{border-color:#ffd43b;transform:scale(1.04)}
  .ngc.good{background:#d3f9d8;border-color:#2f9e44}.ngc.bad{background:#ffe3e3;border-color:#e03131;animation:shake .4s}
  .ngcam{position:relative;border-radius:22px;overflow:hidden;background:#212529;min-height:150px}
  .ngcam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
@@ -1065,8 +1078,8 @@ const NG=(()=>{
   window.addEventListener("keydown",onKey);
   next();cam();const s0=st;const iv=setInterval(()=>{if(st!==s0||!document.getElementById("ngv")){clearInterval(iv);if(st===s0)stop()}},1000)}
  function onKey(e){if(!st)return;if(e.key==="ArrowLeft")pick(-1);if(e.key==="ArrowRight")pick(1)}
- function next(){if(!st)return;if(st.n>=10)return end();st.q=mkQ(st.m);st.lock=false;st.first=true;
-  const q=st.q;$("#ngLw").textContent=q.L;$("#ngRw").textContent=q.Rr;["#ngL","#ngR"].forEach(s=>$(s).className="ngc");
+ function next(){if(!st)return;if(st.n>=10)return end();st.q=mkQ(st.m,st.n);st.lock=false;st.first=true;
+  const q=st.q;$("#ngLw").textContent=q.L;$("#ngRw").textContent=q.Rr;const lg=Math.max(q.L.length,q.Rr.length)>12;["#ngL","#ngR"].forEach(s=>$(s).className="ngc"+(lg?" long":""));
   $("#ngq").textContent=q.show?q.show:"🔊 Nghe rồi chọn nhé!";$("#ngpeek").classList.remove("show");$("#ngpeek").textContent="Máy đọc: "+q.say;
   $("#ngprog").textContent=`Câu ${st.n+1}/10 · ⭐ ${st.ok}`;setTimeout(()=>st&&speak(q.say,0.8),350)}
  function pick(d){if(!st||st.lock)return;const q=st.q,val=d<0?q.L:q.Rr,el=$(d<0?"#ngL":"#ngR");
@@ -1074,11 +1087,13 @@ const NG=(()=>{
   else{el.classList.add("bad");setTimeout(()=>el&&el.classList.remove("bad"),600);if(st.first){st.first=false;speak("Chưa đúng, con nghe lại nhé. "+q.say,0.8)}
    else{st.lock=true;const g=$(q.L===q.ans?"#ngL":"#ngR");g.classList.add("good");speak("Đáp án đúng là: "+q.ans);setTimeout(()=>{if(st){st.n++;next()}},2200)}}
   st.armed=false}
- function end(){const r=st.ok,m=st.m;S.ng=S.ng||{};S.ng[m]=Math.max(S.ng[m]??0,r);save();try{sendResult("Nghiêng đầu – "+MODES.find(x=>x.k===m).t,r+"/10")}catch(e){}
+ function journey(){const lv=S.ngLv||0;return `<div class="sec2">🗺️ Hành trình 6 chặng – từ dễ đến khó</div><div class="box">${PATH.map((k,i)=>{const x=MODES.find(z=>z.k===k),open=i<=lv,sc=S.ng&&S.ng[k];
+  return `<button class="ngst${open?"":" lock"}" ${open?`onclick="NG.start('${k}')"`:""}><span class="no">${i+1}</span><span class="ic">${open?x.ic:"🔒"}</span><span class="tx"><b>${x.t}</b><small>${open?(sc!=null?"🏅 "+sc+"/10"+(sc>=7?" · đã qua ✅":" · cần 7/10"):"Đã mở – chơi thôi!"):"Qua chặng "+i+" (đúng 7/10) để mở"}</small></span></button>`}).join("")}</div>`}
+ function end(){const r=st.ok,m=st.m;S.ng=S.ng||{};S.ng[m]=Math.max(S.ng[m]??0,r);const pi=PATH.indexOf(m);let up=false;if(pi>=0&&r>=7&&(S.ngLv||0)<pi+1&&pi+1<PATH.length){S.ngLv=pi+1;up=true}save();try{sendResult("Nghiêng đầu – "+MODES.find(x=>x.k===m).t,r+"/10")}catch(e){}
   stop();confetti();setTimeout(confetti,600);
   app.innerHTML=topBar("🙆 Kết quả","NG.hub()")+`<div class="box cert" style="text-align:center"><div style="font-size:70px">${r>=9?"🏆":r>=7?"🥈":r>=5?"🥉":"🌱"}</div>
-  <div class="fun" style="font-size:26px">Con đúng ${r}/10 câu ngay lần đầu!</div><p>${r>=8?"Con giỏi lắm!":"Chơi lại để giỏi hơn nhé!"}</p>
-  <div class="btns"><button class="btn" onclick="NG.start('${m}')">🔁 Chơi lại</button><button class="btn o" onclick="NG.hub()">🎮 Chọn trò khác</button><button class="btn p" onclick="home()">🏠 Trang chính</button></div></div>`}
+  <div class="fun" style="font-size:26px">Con đúng ${r}/10 câu ngay lần đầu!</div><p>${up?"🎉 Con đã mở chặng mới: <b>"+MODES.find(x=>x.k===PATH[pi+1]).t+"</b>!":pi>=0&&r<7?"Con cần đúng 7/10 câu để qua chặng này. Chơi lại nhé!":r>=8?"Con giỏi lắm!":"Chơi lại để giỏi hơn nhé!"}</p>
+  <div class="btns">${pi>=0&&pi+1<PATH.length&&(S.ngLv||0)>pi?`<button class="btn b" onclick="NG.start('${PATH[pi+1]}')">➡️ Chặng tiếp: ${MODES.find(x=>x.k===PATH[pi+1]).t}</button>`:""}<button class="btn" onclick="NG.start('${m}')">🔁 Chơi lại</button><button class="btn o" onclick="NG.hub()">🎮 Chọn trò khác</button><button class="btn p" onclick="home()">🏠 Trang chính</button></div></div>`}
  function msg(t){const e=$("#ngmsg");if(e)e.textContent=t}
  async function cam(){const s=st;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg("Máy không mở được camera – con bấm để chọn nhé");return}
