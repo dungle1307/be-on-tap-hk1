@@ -305,7 +305,7 @@ const nm=i=>i===3?"Đề trộn":"Bài "+(i+1);
 /* tiếng mẫu cho từng vần – máy đọc tiếng có nghĩa thay vì vần đứng riêng (giọng máy đọc vần đứng riêng hay sai) */
 /* cách viết để giọng máy phát âm ĐÚNG vần: vần tắc (c, ch, p, t) đọc như thanh sắc; iê không có âm đầu viết thành yê */
 const VSAY={ut:"út",ach:"ách",iêng:"yêng"};const vsay=v=>VSAY[v]||v;
-const EXV={ai:"dài",ôi:"ngôi",an:"bàn",ông:"lông",em:"em",ao:"sao",êu:"kêu",in:"chín",ung:"cũng",ach:"sách",oi:"voi",ưa:"mưa",ên:"trên",ang:"vang",ut:"bút",anh:"xanh",ôm:"tôm",uôn:"chuồn",ương:"hương",ay:"gáy",ơm:"sớm",uôi:"chuối",iêng:"giếng",eo:"mèo",âm:"đầm",uông:"chuông",ươn:"vườn"};
+const EXV={ai:"dài",ôi:"ngôi",an:"bàn",ông:"lông",em:"em",ao:"sao",êu:"kêu",in:"chín",ung:"cũng",ach:"sách",oi:"voi",ưa:"mưa",ên:"trên",ang:"vang",ut:"bút",anh:"xanh",ôm:"tôm",uôn:"chuồn",ương:"hương",ay:"gáy",ơm:"sớm",uôi:"chuối",iêng:"giếng",eo:"mèo",âm:"đầm",uông:"chuông",ươn:"vườn",ăng:"măng",âng:"tầng",ơn:"sơn",ưu:"cừu",ươu:"hươu",ăt:"mắt",ât:"mật",it:"mít",êt:"tết",ôp:"hộp",ơp:"lớp",êch:"ếch",iêm:"tiêm",uôm:"buồm",ươm:"bướm",ươc:"nước",iêt:"viết",uôt:"chuột",oc:"học",âu:"câu"};
 const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 /* ---------- state ---------- */
 let S={stars:0,done:{},name:""};
@@ -359,7 +359,7 @@ function topBar(title,back){return `<div class="top">${back?`<button class="back
 function home(){const pct=i=>Math.round(ACTS.filter(a=>S.done[i+"_"+a.k]).length/6*100);
  app.innerHTML=topBar("Ôn tập cuối kì I","")+homeTop("tv")+heroCard()+(viMissing()?`<button class="vhbar" onclick="voiceHelp()">🔇 Máy này chưa có giọng đọc tiếng Việt – bấm để xem cách bật ›</button>`:"")+BXH.card()+`
  <div class="sec2">📚 Ôn theo bài</div><div class="tiles2">${BAI.slice(0,3).map((b,i)=>tile({go:`menu(${i})`,bg:b.color,e:b.emoji,t:"Bài "+(i+1),s:scState(i).tv!=null?"⭐ Điểm TV: "+scState(i).tv:b.ten,p:pct(i)})).join("")}
- ${tile({go:"mix()",bg:"linear-gradient(135deg,#ffb703,#fb5607)",e:"🎲",t:"Đề trộn",s:"Mỗi lần một đề mới"})}</div>
+ ${tile({go:"mix()",bg:"linear-gradient(135deg,#ffb703,#fb5607)",e:"🎲",t:"Đề trộn",s:"Mỗi lần một đề mới · có kiến thức mới"})}</div>
  <div class="sec2">🎮 Chơi mà học</div><div class="tiles2">
  ${tile({go:"LV.map()",bg:"linear-gradient(135deg,#4dabf7,#3b5bdb)",e:"🗺️",t:"Bản đồ level",s:"Từ dễ đến khó"})}
  ${tile({go:"G3.hub()",bg:"linear-gradient(135deg,#20c997,#0ca678)",e:"🎮",t:"Trò chơi đọc",s:"9 trò chơi"})}
@@ -426,18 +426,52 @@ const POOL={
  q2:[[{q:"Biển như thế nào?",o:["Xanh và rộng lắm.","Nhỏ và đục.","Đầy rác."],a:0}],[{q:"Ai giúp ông nhổ cỏ?",o:["Bà.","Mẹ.","Lan."],a:2}],[{q:"Mùa hè, sen nở màu gì?",o:["Trắng.","Hồng.","Vàng."],a:1}]],
  extra:["cá heo","con ếch","con thỏ"]};
 const pickN=(a,n)=>SH(a).slice(0,n);
+/* ---------- kiến thức MỚI (ngoài 3 đề) – trộn khoảng 20% vào đề trộn ---------- */
+const NEWK={
+ van:["ăng","âng","ơn","ưu","ươu","ăt","ât","it","êt","ôp","ơp","êch","iêm","uôm","ươm","ươc","iêt","uôt","âu","oc"],
+ tu:["quả mít","cái lược","chim sáo","cây nấm","con hươu","chùm nho","tấm thiệp","quả ớt","bánh đa","dưa leo","cây cầu","bãi cát","đôi đũa","con sóc","lọ mực","rổ rau"],
+ vtu:["quả mít","cái lược","chim sáo","đôi đũa","chùm nho","tấm thiệp","cây cầu","con sóc"],
+ cau:["Buổi sáng, em cùng bạn đi bộ đến trường.","Chủ nhật, cả nhà em về thăm bà ngoại.","Em và bạn cùng nhau tưới cây trong sân trường.","Mùa xuân, cây cối trong vườn đâm chồi nảy lộc."],
+ doan:[{t:"Cún con nhà em",emo:"🐶",s:["Nhà em có một chú cún con.","Cún có bộ lông vàng mượt.","Mỗi khi em đi học về, cún chạy ra vẫy đuôi mừng rỡ.","Em rất quý cún."]},
+  {t:"Giờ ra chơi",emo:"🏫",s:["Giờ ra chơi, sân trường thật vui.","Các bạn nam chơi đá cầu.","Các bạn nữ nhảy dây.","Em và Lan ngồi đọc truyện dưới gốc cây bàng."]}],
+ dh:[{t:"Chú gà con",emo:"🐥",s:["Mẹ mua cho Hà một chú gà con.","Gà con có bộ lông vàng như tơ.","Mỗi sáng, Hà cho gà ăn thóc.","Gà kêu chiếp chiếp, chạy theo Hà quanh sân.","Chiều chiều, Hà bế gà con ra vườn chơi.","Gà con lớn nhanh lắm.","Hà rất yêu chú gà con."],
+   pics:[["🐝","con ong"],["🍇","chùm nho"],["🐌","con ốc"],["🌽","bắp ngô"]],extra:"quả mít",
+   c2:[{q:"Mỗi sáng, Hà cho gà ăn gì?",o:["Thóc.","Cơm.","Rau."],a:0},{q:"Bộ lông gà con màu gì?",o:["Màu đen.","Màu vàng.","Màu trắng."],a:1}],
+   c3:{q:"Em thích nuôi con vật nào nhất? Viết 1 câu.",g:"Ví dụ: Em thích nuôi một chú mèo con."}},
+  {t:"Bà em",emo:"👵",s:["Bà em đã già.","Tóc bà bạc trắng.","Ngày nào bà cũng dậy sớm nấu cơm.","Bà hay kể chuyện cổ tích cho em nghe.","Em đấm lưng cho bà.","Bà cười hiền và xoa đầu em.","Em rất thương bà."],
+   pics:[["🍓","quả dâu"],["🦉","con cú"],["🧸","gấu bông"],["🥥","quả dừa"]],extra:"cái cân",
+   c2:[{q:"Bà hay làm gì cho em nghe?",o:["Hát ru.","Đọc báo.","Kể chuyện cổ tích."],a:2},{q:"Tóc bà màu gì?",o:["Bạc trắng.","Đen nhánh.","Vàng hoe."],a:0}],
+   c3:{q:"Em đã làm gì để giúp ông bà? Viết 1 câu.",g:"Ví dụ: Em quét nhà giúp bà."}}],
+ ck:[["","ẹo dừa","k"],["","á rô","c"],["cây ","ầu","c"],["","ính lúp","k"]],
+ ggh:[["gồ ","ề","gh"],["","é thăm","gh"],["","ạo nếp","g"],["","à mái","g"]],
+ ngngh:[["","ệ sĩ","ngh"],["","ã ba","ng"],["củ ","ệ","ngh"],["","ày mai","ng"]],
+ noi:[["Con trâu","cày ruộng ngoài đồng."],["Chú ong","hút mật trên hoa."],["Bà nội","kể chuyện cho em nghe."],["Bầu trời","trong xanh và cao vút."]],
+ tiep:[{q:"Khi gặp thầy cô, em …",g:"Ví dụ: Khi gặp thầy cô, em lễ phép chào hỏi."},{q:"Buổi tối, em thường …",g:"Ví dụ: Buổi tối, em thường đọc sách cùng bố."}]};
+/* chọn n phần tử: khoảng 20% từ kho mới, còn lại từ 3 đề; không trùng; thứ tự lộn xộn */
+function mixPick(old,nw,n){let k=Math.floor(n*0.2+Math.random());if(n>1)k=Math.max(1,Math.min(k,Math.ceil(n/2)));
+ const a=pickN(nw,k);const b=pickN(old.filter(x=>!a.includes(x)),n-a.length);return SH([...a,...b])}
+const P20=()=>Math.random()<0.25;
+
 function mix(){
  const all=k=>BAI.slice(0,3).flatMap(b=>k(b));
- const di=Math.random()*3|0,oi=Math.random()*3|0,src=BAI[di],dh=JSON.parse(JSON.stringify(src.dh));
- dh.c2=SH([src.dh.c2,...POOL.q2[di]])[0];
- const pics=pickN(all(b=>b.dh.pics),4);dh.pics=pics;dh.words=SH([...pics.map(p=>p[1]),POOL.extra[Math.random()*3|0]]);
- const pairs=pickN(all(b=>b.viet.noi.a.map((a,j)=>[a,b.viet.noi.b[b.viet.noi.k[j]]])),2);
- const types=pickN([POOL.ck,POOL.ggh,POOL.ngngh],2).map(g=>({p:g.p,opts:g.opts,items:pickN(g.items,2)}));
- const tp=BAI[Math.random()*3|0];
+ const di=Math.random()*3|0,oi=Math.random()*3|0,src=BAI[di];
+ let dh;
+ if(P20()){const n=NEWK.dh[Math.random()*NEWK.dh.length|0];dh={t:n.t,emo:n.emo,s:n.s,c2:SH(n.c2)[0],c3:n.c3};
+  const pics=SH([...pickN(n.pics,3),...pickN(all(b=>b.dh.pics),1)]);dh.pics=pics;dh.words=SH([...pics.map(p=>p[1]),n.extra])}
+ else{dh=JSON.parse(JSON.stringify(src.dh));dh.c2=SH([src.dh.c2,...POOL.q2[di]])[0];
+  const pics=SH([...pickN(all(b=>b.dh.pics),3),...pickN(NEWK.dh.flatMap(x=>x.pics),1)]);dh.pics=pics;dh.words=SH([...pics.map(p=>p[1]),POOL.extra[Math.random()*3|0]])}
+ const oldPairs=all(b=>b.viet.noi.a.map((a,j)=>[a,b.viet.noi.b[b.viet.noi.k[j]]]));
+ const pairs=P20()?SH([...pickN(NEWK.noi,1),...pickN(oldPairs,1)]):pickN(oldPairs,2);
+ const NG={"c / k":NEWK.ck,"g / gh":NEWK.ggh,"ng / ngh":NEWK.ngngh};
+ const types=pickN([POOL.ck,POOL.ggh,POOL.ngngh],2).map(g=>{const nw=NG[g.p],ok=x=>JSON.stringify(x);
+  const its=mixPick(g.items.map(ok),nw.map(ok),2).map(x=>JSON.parse(x));return{p:g.p,opts:g.opts,items:its}});
+ const tp=P20()?NEWK.tiep[Math.random()*NEWK.tiep.length|0]:BAI[Math.random()*3|0].viet.tiep;
  BAI[3]={color:"linear-gradient(135deg,#ffb703,#fb5607)",emoji:"🎲",ten:"Đề trộn",
-  van:pickN(all(b=>b.van),5),tu:pickN(all(b=>b.tu),5),doan:BAI[oi].doan,dh,
-  viet:{van:pickN(all(b=>b.viet.van),4),tu:pickN(all(b=>b.viet.tu),2),cau:BAI[Math.random()*3|0].viet.cau,bt1:types,
-   noi:{a:pairs.map(p=>p[0]),b:pairs.map(p=>p[1]),k:[0,1]},tiep:tp.viet.tiep}};
+  van:mixPick(all(b=>b.van),NEWK.van,5),tu:mixPick(all(b=>b.tu),NEWK.tu,5),
+  doan:P20()?NEWK.doan[Math.random()*NEWK.doan.length|0]:BAI[oi].doan,dh,
+  viet:{van:mixPick(all(b=>b.viet.van),NEWK.van,4),tu:mixPick(all(b=>b.viet.tu),NEWK.vtu,2),
+   cau:P20()?NEWK.cau[Math.random()*NEWK.cau.length|0]:BAI[Math.random()*3|0].viet.cau,bt1:types,
+   noi:{a:pairs.map(p=>p[0]),b:pairs.map(p=>p[1]),k:[0,1]},tiep:tp}};
  ACTS.forEach(a=>delete S.done["3_"+a.k]);if(S.sc)delete S.sc[3];save();menu(3);toast("Đã tạo đề mới! 🎲")}
 /* 1-2 đọc vần / từ */
 function readTiles(i,k){
@@ -449,7 +483,7 @@ function readTiles(i,k){
 function okTile(j){const t=$("#t"+j);if(!t.classList.contains("ok")){t.classList.add("ok");t.querySelector(".mini:last-child").classList.add("g");addStar();toast(PRAISE[j%PRAISE.length])}}
 
 /* 3 đọc đoạn */
-function passage(d){return `<p class="ptitle">${d.t}</p>${IMG[d.img]?`<img class="pic" src="${IMG[d.img]}" alt="">`:""}<div class="passage">${d.s.map((s,j)=>`<span class="s" data-j="${j}" onclick="hl(this)">${s}</span> `).join("")}</div>`}
+function passage(d){return `<p class="ptitle">${d.t}</p>${IMG[d.img]?`<img class="pic" src="${IMG[d.img]}" alt="">`:d.emo?`<div style="font-size:72px;text-align:center;line-height:1.2">${d.emo}</div>`:""}<div class="passage">${d.s.map((s,j)=>`<span class="s" data-j="${j}" onclick="hl(this)">${s}</span> `).join("")}</div>`}
 function hl(el){document.querySelectorAll(".passage .s.on").forEach(x=>x.classList.remove("on"));el.classList.add("on");speak(el.textContent)}
 function readDoan(i,k){
  const d=BAI[i].doan;
@@ -467,7 +501,7 @@ function docHieu(i,k){
  <div class="box"><p class="tip">👉 Con đọc kĩ bài đọc, sau đó trả lời các câu hỏi bên dưới.</p>${passage(d)}
  ${canSpeak()?`<div class="btns"><button class="btn spk" data-say="${d.t}. ${d.s.join(" ")}" data-rate="0.8">🔊 Nghe cả bài</button></div>`:""}</div>
  <div class="box"><p class="q"><span class="qn">Câu 1</span>Nối hình với từ ngữ đúng.</p><p class="tip">Chạm vào một hình, rồi chạm vào từ đúng. (Có 1 từ thừa đấy!)</p>
-  <div class="match"><div class="mcol">${SH(d.pics.map((p,j)=>[p,j])).map(([p,j])=>`<button class="pcard" data-p="${j}" onclick="selP(this)"><img src="${IMG[p[0]]}" alt="hình ${j+1}"></button>`).join("")}</div>
+  <div class="match"><div class="mcol">${SH(d.pics.map((p,j)=>[p,j])).map(([p,j])=>`<button class="pcard" data-p="${j}" onclick="selP(this)">${IMG[p[0]]?`<img src="${IMG[p[0]]}" alt="hình ${j+1}">`:`<span style="font-size:64px;line-height:1.15;display:block">${p[0]}</span>`}</button>`).join("")}</div>
   <div class="mcol">${SH(d.words).map(w=>`<button class="wcard" data-w="${w}" onclick="selW(this,${i})">${w}</button>`).join("")}</div></div></div>
  <div class="box"><p class="q"><span class="qn">Câu 2</span>${d.c2.q}</p>${SH(d.c2.o.map((o,j)=>[o,j])).map(([o,j],pos)=>`<button class="opt" onclick="pick(this,${j},${d.c2.a})"><span class="l">${"ABC"[pos]}</span>${o}</button>`).join("")}</div>
  <div class="box"><p class="q"><span class="qn">Câu 3</span>${d.c3.q}</p><textarea placeholder="Con viết câu trả lời vào đây…"></textarea>
@@ -653,7 +687,7 @@ const G3=(()=>{
   if(k==="nc"){const a=pick(CAU().filter(s=>s.split(" ").length<=10),3);return{say:a[0],ans:a[0],opts:SH(a),long:true}}
   if(k==="ht"){const p0=pick(PICS(),1)[0],p=p0.emo?[null,p0.w]:p0,o=pick(TU().filter(w=>w!==p[1]),2);return{img:p[0],emo:p0.emo,ans:p[1],opts:SH([p[1],...o]),say:p[1]}}
   if(k==="ds"){const P=PALL(),p0=pick(P,1)[0],w=p0.emo?p0.w:p0[1],ok=Math.random()<.5,shown=ok?w:pick([...TU(),...EXT.tu].filter(x=>x!==w),1)[0];return{img:p0.emo?null:p0[0],emo:p0.emo,word:shown,ans:ok?"✅ Đúng":"❌ Sai",opts:["✅ Đúng","❌ Sai"],say:shown,key:w}}
-  if(k==="ct"){const L=[...new Set([...TU(),...EXT.tu,"kì cọ","cái kéo","con kiến","ghế gỗ","nghỉ hè","ngõ nhỏ","bé nghe","gà gô","củ gừng","gồ ghề","cá kho","kẻ vở","ghi nhớ","nghé ọ","ngã ba"])].filter(w=>ctWrong(w));const w=pick(L,1)[0];return{say:w,ans:w,opts:SH([w,ctWrong(w)])}}
+  if(k==="ct"){const L=[...new Set([...TU(),...EXT.tu,"kì cọ","cái kéo","con kiến","ghế gỗ","nghỉ hè","ngõ nhỏ","bé nghe","gà gô","củ gừng","gồ ghề","cá kho","kẻ vở","ghé chơi","nghé ọ","ngã ba"])].filter(w=>ctWrong(w));const w=pick(L,1)[0];return{say:w,ans:w,opts:SH([w,ctWrong(w)])}}
   if(k==="tv"){for(let n=0;n<50;n++){const v=pick(VAN(),1)[0],ws=wordsWith(v);if(!ws.length)continue;const w=pick(ws,1)[0];
     const others=pick(TU().filter(x=>!x.split(" ").some(t=>van(t)===v)),2);if(others.length<2)continue;return{vq:v,ans:w,opts:SH([w,...others]),say:"Tìm tiếng có vần "+v}}}
   if(k==="gc"){const s=pick(SHORT(),1)[0];return{sent:s,ans:s,say:s}}
@@ -862,7 +896,7 @@ function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("sticke
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong một phần để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612251124";
+const APPV="202612291930";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 const LV_APP="Tiếng Việt";
 const LV_OLD=["nv","lt","tv","nt","ht","nc","gc","mix"];
