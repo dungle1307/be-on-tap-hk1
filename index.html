@@ -253,7 +253,10 @@ textarea:focus{outline:none;border-color:var(--blue)}
 .bvrow .pt{font-family:"Baloo 2",sans-serif;font-size:24px;font-weight:800;color:#e8590c;text-align:center;line-height:1}.bvrow .pt small{display:block;font-size:12px;color:var(--muted);font-weight:600}
 .bvnote{margin-top:12px;font-size:14.5px;background:#f8f9fa;border-radius:14px;padding:10px 12px;color:#495057;line-height:1.5}
 .vhbar{display:block;width:100%;margin-top:10px;border:0;border-radius:14px;background:#fff3bf;color:#7a4a00;font-weight:700;font-size:15px;padding:10px 12px;text-align:left}
-.sec2.big{font-size:21px;font-weight:900;color:#5f3dc4;margin-top:18px}.tiles2.one{grid-template-columns:1fr}.tiles2.one .tile{min-height:96px}</style></head><body>
+.sec2.big{font-size:21px;font-weight:900;color:#5f3dc4;margin-top:18px}.tiles2.one{grid-template-columns:1fr}.tiles2.one .tile{min-height:96px}
+.mixnag{display:flex;align-items:center;gap:10px;margin:12px 0;padding:12px;border-radius:20px;background:linear-gradient(135deg,#fff3bf,#ffd8a8);border:3px solid #ff922b;box-shadow:0 5px 0 #ffc078;animation:mxp 2.2s ease-in-out infinite}
+.mixnag .mxe{font-size:40px}.mixnag .mxt{flex:1;display:flex;flex-direction:column}.mixnag b{font-size:18px;color:#d9480f}.mixnag small{font-size:14.5px;color:#7a4a00}
+.mixnag .btn{background:#fb5607;white-space:nowrap}@keyframes mxp{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}</style></head><body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
 <div class="confetti" id="conf"></div>
@@ -358,7 +361,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(
 /* ---------- screens ---------- */
 function topBar(title,back){return `<div class="top">${back?`<button class="back" onclick="${back}" aria-label="Quay lại">⬅️</button>`:""}<h2>${title}</h2>${fxBtns()}<div class="stars">⭐ <span>${S.stars}</span></div></div>`}
 function home(){const pct=i=>Math.round(ACTS.filter(a=>S.done[i+"_"+a.k]).length/6*100);
- app.innerHTML=topBar("Ôn tập cuối kì I","")+homeTop("tv")+(viMissing()?`<button class="vhbar" onclick="voiceHelp()">🔇 Máy này chưa có giọng đọc tiếng Việt – bấm để xem cách bật ›</button>`:"")+`
+ app.innerHTML=topBar("Ôn tập cuối kì I","")+homeTop("tv")+(viMissing()?`<button class="vhbar" onclick="voiceHelp()">🔇 Máy này chưa có giọng đọc tiếng Việt – bấm để xem cách bật ›</button>`:"")+mixNag("home")+`
  <div class="sec2 big">📚 1. Ôn tập cuối kì I</div><div class="tiles2">${BAI.slice(0,3).map((b,i)=>tile({go:`menu(${i})`,bg:b.color,e:b.emoji,t:"Bài "+(i+1),s:scState(i).tv!=null?"⭐ Điểm TV: "+scState(i).tv:b.ten,p:pct(i)})).join("")}
  ${tile({go:"location.href='toan.html'",bg:"linear-gradient(135deg,#ff922b,#f03e3e)",e:"🔢",t:"Ôn Toán",s:"3 đề Toán lớp 1"})}</div>
  <div class="sec2 big">🎲 2. Đề trộn</div><div class="tiles2 one">${tile({go:"mix()",bg:"linear-gradient(135deg,#ffb703,#fb5607)",e:"🎲",t:"Đề trộn",s:"Mỗi lần một đề mới · có kiến thức mới"})}</div>
@@ -376,7 +379,7 @@ function menu(i){
  const b=BAI[i];
  app.innerHTML=topBar(`${i===3?"🎲 Đề trộn":"Bài "+(i+1)+": "+b.ten}`,"home()")+`
  <div class="box" style="background:${b.color};color:#fff;text-align:center"><div style="font-size:54px">${b.emoji}</div><div class="fun" style="font-size:24px">${S.name?("Cố lên "+S.name+"!"):"Cố lên con nhé!"}</div><div>Làm lần lượt từng phần để nhận thật nhiều ⭐</div>${i===3?`<button class="btn o" style="margin-top:10px" onclick="mix()">🎲 Tạo đề khác</button>`:""}</div>
- ${scBoard(i)}<div class="grid g2">${ACTS.map(a=>`<button class="act${S.done[i+"_"+a.k]?" done":""}" onclick="go(${i},'${a.k}')"><span class="ic" style="background:${a.bg}">${a.ic}</span><span><b>${a.t}</b><small>${a.s}</small>${((S.sc||{})[i]||{})[a.k]!=null?`<span class="scp">🧮 ${fmtD(S.sc[i][a.k])}/${fmtD(SMAX[a.k])} điểm</span>`:""}</span><span class="ck">${S.done[i+"_"+a.k]?"✅":"▶️"}</span></button>`).join("")}</div>`;
+ ${scBoard(i)}<div class="grid g2">${ACTS.map(a=>`<button class="act${S.done[i+"_"+a.k]?" done":""}" onclick="go(${i},'${a.k}')"><span class="ic" style="background:${a.bg}">${a.ic}</span><span><b>${a.t}</b><small>${a.s}</small>${((S.sc||{})[i]||{})[a.k]!=null?`<span class="scp">🧮 ${fmtD(S.sc[i][a.k])}/${fmtD(SMAX[a.k])} điểm</span>`:""}</span><span class="ck">${S.done[i+"_"+a.k]?"✅":"▶️"}</span></button>`).join("")}</div>`+(i<3?mixNag("menu"):`<div class="btns" style="justify-content:center"><button class="btn" onclick="mix()">🎲 Làm đề trộn mới</button></div><p class="tip" style="text-align:center">Hôm nay con đã làm ${mixN()} đề trộn.</p>`)+``;
  scrollTo(0,0);
 }
 function go(i,k){SCX={w:{}};({van:readTiles,tu:readTiles,doan:readDoan,dh:docHieu,bt:baiTap,nv:ngheViet})[k](i,k);scrollTo(0,0)}
@@ -413,10 +416,17 @@ function scBoard(i){const{s,d,v,tv}=scState(i),row=(t,ks,x)=>`<div class="sbr"><
  return `<div class="box sboard"><div class="sch">📋 Bảng điểm</div>${row("📖 Bài Đọc (đọc thành tiếng 7 + đọc hiểu 3)",["van","tu","doan","dh"],d)}${row("✍️ Bài Viết (viết 7 + bài tập 3)",["nv","bt"],v)}
  <div class="sbr tot"><span>⭐ Điểm Tiếng Việt</span><b>${tv!=null?tv+" điểm":"<small>làm đủ 6 phần</small>"}</b></div>${tv!=null?`<small style="display:block;color:var(--muted);margin-top:4px">(${fmtD(d)} + ${fmtD(v)}) : 2 = ${fmtD((d+v)/2)} → làm tròn ${tv}</small>`:""}</div>`}
 function finishBtn(i,k,label){return scoreBox(i,k)+`<div class="btns" style="justify-content:center;margin-top:18px"><button class="btn g" onclick="finish(${i},'${k}')">${label||"🎉 Con làm xong rồi!"}</button></div>`}
+/* ==== Nhắc ưu tiên luyện ĐỀ TRỘN ==== */
+const dayKey=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+function mixN(){const m=S.mixLog||{};return m.d===dayKey()?m.n:0}
+function mixInc(){const m=S.mixLog||{};if(m.d!==dayKey()){m.d=dayKey();m.n=0}m.n++;m.t=(m.t||0)+1;S.mixLog=m;save()}
+function mixNag(where){const n=mixN(),t=(S.mixLog||{}).t||0;
+ const msg=n===0?"Hôm nay con chưa làm Đề trộn. Làm ngay 1 đề nhé!":n<3?`Hôm nay con đã làm ${n} đề trộn. Làm thêm 1 đề nữa cho giỏi nhé!`:`Tuyệt vời! Hôm nay con đã làm ${n} đề trộn! 🏆`;
+ return `<div class="mixnag"><div class="mxe">🎲</div><div class="mxt"><b>${where==="home"?"Nhớ luyện Đề trộn mỗi ngày!":"Ôn xong rồi, làm Đề trộn nhé!"}</b><small>${msg}${t?" · Tổng: "+t+" đề":""}</small></div><button class="btn" onclick="mix()">Làm ngay ➜</button></div>`}
 function finish(i,k){const J=JUDGE[k]||[],miss=J.find(([id])=>SCX[id]==null);
  if(miss){toast("👪 Bố mẹ chấm điểm ở khung 🧮 trước khi bấm xong nhé!",true);const b=document.querySelector('[data-j="'+miss[0]+'"]');if(b)b.closest(".scq").scrollIntoView({behavior:"smooth",block:"center"});return false}
  const sc=Math.min(SMAX[k],J.reduce((a,[id])=>a+SCX[id],0)+autoPts(k).t);S.sc=S.sc||{};S.sc[i]=S.sc[i]||{};S.sc[i][k]=sc;window._lastSc=[sc,SMAX[k]];
- if(!S.done[i+"_"+k])addStar(3);markDone(i,k);cheer();toast("🧮 Phần này con được "+fmtD(sc)+"/"+fmtD(SMAX[k])+" điểm");
+ if(i===3&&BAI[3]&&!BAI[3]._cnt){BAI[3]._cnt=1;mixInc()}if(!S.done[i+"_"+k])addStar(3);markDone(i,k);cheer();toast("🧮 Phần này con được "+fmtD(sc)+"/"+fmtD(SMAX[k])+" điểm");
  const st=scState(i);if(st.tv!=null&&k!=null){try{sendResult("Tiếng Việt – "+nm(i)+" – Điểm chung","Đọc "+fmtD(st.d)+" · Viết "+fmtD(st.v)+" · Điểm TV "+st.tv)}catch(e){}}
  setTimeout(()=>menu(i),1300);return true}
 
@@ -899,7 +909,7 @@ function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("sticke
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong một phần để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612292140";
+const APPV="202612292200";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 const LV_APP="Tiếng Việt";
 const LV_OLD=["nv","lt","tv","nt","ht","nc","gc","mix"];
@@ -1105,7 +1115,7 @@ const NG=(()=>{
   stop();confetti();setTimeout(confetti,600);
   app.innerHTML=topBar("🙆 Kết quả","NG.hub()")+`<div class="box cert" style="text-align:center"><div style="font-size:70px">${r>=9?"🏆":r>=7?"🥈":r>=5?"🥉":"🌱"}</div>
   <div class="fun" style="font-size:26px">Con đúng ${r}/10 câu ngay lần đầu!</div><p>${up?"🎉 Con đã mở chặng mới: <b>"+MODES.find(x=>x.k===PATH[pi+1]).t+"</b>!":pi>=0&&r<7?"Con cần đúng 7/10 câu để qua chặng này. Chơi lại nhé!":r>=8?"Con giỏi lắm!":"Chơi lại để giỏi hơn nhé!"}</p>
-  <div class="btns">${pi>=0&&pi+1<PATH.length&&(S.ngLv||0)>pi?`<button class="btn b" onclick="NG.start('${PATH[pi+1]}')">➡️ Chặng tiếp: ${MODES.find(x=>x.k===PATH[pi+1]).t}</button>`:""}<button class="btn" onclick="NG.start('${m}')">🔁 Chơi lại</button><button class="btn o" onclick="NG.hub()">🎮 Chọn trò khác</button><button class="btn p" onclick="home()">🏠 Trang chính</button></div></div>`}
+  <div class="btns">${pi>=0&&pi+1<PATH.length&&(S.ngLv||0)>pi?`<button class="btn b" onclick="NG.start('${PATH[pi+1]}')">➡️ Chặng tiếp: ${MODES.find(x=>x.k===PATH[pi+1]).t}</button>`:""}<button class="btn" onclick="NG.start('${m}')">🔁 Chơi lại</button><button class="btn" style="background:#fb5607" onclick="mix()">🎲 Làm Đề trộn</button><button class="btn o" onclick="NG.hub()">🎮 Chọn trò khác</button><button class="btn p" onclick="home()">🏠 Trang chính</button></div></div>`}
  function msg(t){const e=$("#ngmsg");if(e)e.textContent=t}
  async function cam(){const s=st;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg("Máy không mở được camera – con bấm để chọn nhé");return}
