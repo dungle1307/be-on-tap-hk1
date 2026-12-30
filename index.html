@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ff9f43"><meta name="apple-mobile-web-app-capable" content="yes">
+<html lang="vi"><head><meta charset="utf-8"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ff9f43"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Bé ôn tập cuối học kì I – Tiếng Việt 1</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;800&display=swap" rel="stylesheet">
@@ -256,7 +256,8 @@ textarea:focus{outline:none;border-color:var(--blue)}
 .sec2.big{font-size:21px;font-weight:900;color:#5f3dc4;margin-top:18px}.tiles2.one{grid-template-columns:1fr}.tiles2.one .tile{min-height:96px}
 .mixnag{display:flex;align-items:center;gap:10px;margin:12px 0;padding:12px;border-radius:20px;background:linear-gradient(135deg,#fff3bf,#ffd8a8);border:3px solid #ff922b;box-shadow:0 5px 0 #ffc078;animation:mxp 2.2s ease-in-out infinite}
 .mixnag .mxe{font-size:40px}.mixnag .mxt{flex:1;display:flex;flex-direction:column}.mixnag b{font-size:18px;color:#d9480f}.mixnag small{font-size:14.5px;color:#7a4a00}
-.mixnag .btn{background:#fb5607;white-space:nowrap}@keyframes mxp{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}</style></head><body>
+.mixnag .btn{background:#fb5607;white-space:nowrap}@keyframes mxp{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+@media(max-width:520px){.mixnag{flex-wrap:wrap;gap:6px 10px}.mixnag .mxe{font-size:34px}.mixnag .mxt{flex:1 1 60%;min-width:0}.mixnag b{font-size:17px}.mixnag small{font-size:14px}.mixnag .btn{flex:1 1 100%;width:100%}}</style></head><body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
 <div class="confetti" id="conf"></div>
@@ -330,10 +331,21 @@ let TTS=null,viVoice=null,warned=false;const HAS_SS=("speechSynthesis" in window
 function pickVoice(){try{const v=speechSynthesis.getVoices();viVoice=v.find(x=>/^vi/i.test(x.lang))||viVoice}catch(e){}}
 try{if(HAS_SS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}}catch(e){}
 (async()=>{try{if(window.claude&&claude.use){TTS=await claude.use("tts")}}catch(e){TTS=null}refreshSpk()})();
-function canSpeak(){return !!(TTS||HAS_SS)}
+function canSpeak(){return true}
 function refreshSpk(){document.querySelectorAll(".spk").forEach(b=>b.classList.toggle("hide",!canSpeak()))}
+/* ==== Giọng đọc qua mạng: dùng khi máy chưa có giọng tiếng Việt (không cần cài đặt) ==== */
+const NET=(()=>{let au=null,q=[],tok=0;
+ function chunks(t){const out=[];String(t).replace(/\s+/g," ").trim().split(/(?<=[.!?])\s+/).forEach(p=>{while(p.length>180){let k=p.lastIndexOf(" ",180);if(k<40)k=180;out.push(p.slice(0,k));p=p.slice(k).trim()}if(p)out.push(p)});return out}
+ function url(s,r){return "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&ttsspeed="+(r&&r<0.85?"0.6":"1")+"&q="+encodeURIComponent(s)}
+ function stop(){q=[];tok++;if(au){try{au.pause()}catch(e){}au=null}}
+ function speak(t,r){stop();q=chunks(t);const my=tok;next(r,my)}
+ function next(r,my){if(my!==tok)return;const s=q.shift();if(!s)return;const a=new Audio();a.referrerPolicy="no-referrer";a.preload="auto";au=a;a.src=url(s,r);
+  a.onended=()=>next(r,my);a.onerror=()=>{if(my===tok)fail()};
+  const p=a.play();if(p&&p.then)p.then(()=>{if(S.netOK!==1){S.netOK=1;save()}}).catch(e=>{if(e&&e.name==="NotAllowedError")return;if(my===tok)fail()})}
+ function fail(){stop();if(S.netOK!==0){S.netOK=0;save()}try{noVoice()}catch(e){}}
+ return{speak,stop}})();
 /* ==== Hướng dẫn bật giọng đọc tiếng Việt khi máy chưa có ==== */
-function viMissing(){try{if(typeof TTS!=="undefined"&&TTS)return false;const v=speechSynthesis.getVoices();return v.length>0&&!v.some(x=>/^vi/i.test(x.lang))}catch(e){return false}}
+function viMissing(){try{if(typeof TTS!=="undefined"&&TTS)return false;if(S.netOK!==0)return false;const v=HAS_SS?speechSynthesis.getVoices():[];return !v.some(x=>/^vi/i.test(x.lang))}catch(e){return false}}
 function voiceHelp(){const ua=navigator.userAgent,an=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua),edge=/Edg\//.test(ua),win=/Windows/i.test(ua);
  let m=document.getElementById("hsBox");if(!m){m=document.createElement("div");m.id="hsBox";document.body.appendChild(m)}
  const st=(t,L)=>`<div style="text-align:left;margin:8px 0"><b style="font-size:17px">${t}</b><ol style="margin:4px 0 0;padding-left:22px;font-size:16px;line-height:1.5">${L.map(x=>`<li>${x}</li>`).join("")}</ol></div>`;
@@ -348,13 +360,13 @@ function voiceHelp(){const ua=navigator.userAgent,an=/Android/i.test(ua),ios=/iP
 let _vhShown=false;function noVoice(){if(!_vhShown){_vhShown=true;voiceHelp()}else toast("🔇 Máy chưa có giọng đọc tiếng Việt – bố mẹ đọc giúp con nhé!",true)}
 function ssSpeak(text,rate){
  try{pickVoice();let vs=[];try{vs=speechSynthesis.getVoices()}catch(e){}
-  if(!viVoice&&vs.length){noVoice();return}
+  if(!viVoice){NET.speak(text,rate);return}NET.stop();
   speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="vi-VN";if(viVoice)u.voice=viVoice;u.rate=rate||0.8;
   speechSynthesis.speak(u);
  }catch(e){}}
 function speak(text,rate){
  if(TTS){TTS.speak(text,{language:"vi",rate:rate||0.85,voice:"rounded"}).catch(e=>{const c=e&&e.code;if(c==="not_granted"){TTS=null;refreshSpk()}if(c!=="viewer_stopped"&&c!=="busy"&&HAS_SS)ssSpeak(text,rate)});return}
- if(HAS_SS)ssSpeak(text,rate)}
+ if(HAS_SS)ssSpeak(text,rate);else NET.speak(text,rate)}
 const spk=(txt,label)=>`<button class="mini spk${canSpeak()?"":" hide"}" data-say="${txt.replace(/"/g,"&quot;")}" aria-label="Nghe đọc">🔊${label?" "+label:""}</button>`;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(b){speak(b.dataset.say,b.dataset.rate?+b.dataset.rate:undefined)}});
 
@@ -909,7 +921,7 @@ function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("sticke
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong một phần để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612292200";
+const APPV="202612301950";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 const LV_APP="Tiếng Việt";
 const LV_OLD=["nv","lt","tv","nt","ht","nc","gc","mix"];
