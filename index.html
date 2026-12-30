@@ -257,7 +257,18 @@ textarea:focus{outline:none;border-color:var(--blue)}
 .mixnag{display:flex;align-items:center;gap:10px;margin:12px 0;padding:12px;border-radius:20px;background:linear-gradient(135deg,#fff3bf,#ffd8a8);border:3px solid #ff922b;box-shadow:0 5px 0 #ffc078;animation:mxp 2.2s ease-in-out infinite}
 .mixnag .mxe{font-size:40px}.mixnag .mxt{flex:1;display:flex;flex-direction:column}.mixnag b{font-size:18px;color:#d9480f}.mixnag small{font-size:14.5px;color:#7a4a00}
 .mixnag .btn{background:#fb5607;white-space:nowrap}@keyframes mxp{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
-@media(max-width:520px){.mixnag{flex-wrap:wrap;gap:6px 10px}.mixnag .mxe{font-size:34px}.mixnag .mxt{flex:1 1 60%;min-width:0}.mixnag b{font-size:17px}.mixnag small{font-size:14px}.mixnag .btn{flex:1 1 100%;width:100%}}</style></head><body>
+@media(max-width:520px){.mixnag{flex-wrap:wrap;gap:6px 10px}.mixnag .mxe{font-size:34px}.mixnag .mxt{flex:1 1 60%;min-width:0}.mixnag b{font-size:17px}.mixnag small{font-size:14px}.mixnag .btn{flex:1 1 100%;width:100%}}
+.lich{padding:12px}.lich .lh{font-weight:900;font-size:19px;color:#5f3dc4;margin-bottom:6px}
+.lr{display:flex;align-items:center;gap:10px;padding:8px;border-radius:14px;margin:6px 0;background:#f8f9fa}.lr.hot{background:#fff3bf;border:2px solid #fab005}.lr.past{opacity:.55}
+.ld{min-width:58px;text-align:center;background:#7048e8;color:#fff;border-radius:12px;padding:4px 2px;display:flex;flex-direction:column}.ld b{font-size:18px}.ld small{font-size:12px}
+.lt{flex:1;display:flex;flex-direction:column;min-width:0}.lt b{font-size:16.5px}.lt small{color:#868e96;font-size:13px}
+.cd{font-size:13px;font-weight:800;color:#e8590c;white-space:nowrap;background:#fff4e6;border-radius:99px;padding:3px 8px}
+.day{border-left:8px solid #4dabf7}.day.d1{border-color:#ff6b6b}.day.d2{border-color:#40c057}.day.d3{border-color:#7048e8}
+.dayh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.dno{background:#343a40;color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:800}
+.dayt{font-size:19px;font-weight:900;margin:6px 0 2px}.dayt small{font-size:13.5px;font-weight:600;color:#868e96}
+.dsum{margin-top:8px;font-size:16px}.ptag{background:#fff3bf;border-radius:8px;padding:0 6px;font-size:12.5px;color:#e67700}
+.grid.g3{display:grid;grid-template-columns:1fr;gap:8px}
+.seqbar{margin:8px 0;padding:8px 12px;border-radius:14px;background:#fff3bf;border:2px solid #fab005;font-size:15px;text-align:center}</style></head><body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
 <div class="confetti" id="conf"></div>
@@ -304,9 +315,22 @@ const ACTS=[
  {k:"doan",ic:"🐣",bg:"#d3f9d8",t:"Đọc đoạn",s:"Đọc trơn đoạn văn ngắn"},
  {k:"dh",ic:"🧠",bg:"#d0ebff",t:"Đọc hiểu",s:"Đọc bài và trả lời câu hỏi"},
  {k:"bt",ic:"✏️",bg:"#e5dbff",t:"Bài tập Tiếng Việt",s:"Điền chữ, nối câu, viết tiếp"},
- {k:"nv",ic:"🎧",bg:"#ffdeeb",t:"Nghe – viết",s:"Nghe rồi viết vào vở"}];
+ {k:"nv",ic:"🎧",bg:"#ffdeeb",t:"Viết",s:"Nghe – viết vần, từ; nhìn – chép câu"}];
+/* ==== Lịch kiểm tra cuối kì I ==== */
+const LICH=[{d:"2027-01-05",th:"Thứ Ba",dd:"05/01/2027",t:"Đọc thành tiếng",ic:"🗣️",m:"đọc vần, đọc từ, đọc đoạn – 7 điểm"},
+ {d:"2027-01-07",th:"Thứ Năm",dd:"07/01/2027",t:"Đọc hiểu và Viết",ic:"✍️",m:"đọc hiểu 3 điểm · viết 7 điểm · bài tập 3 điểm"},
+ {d:"2027-01-08",th:"Thứ Sáu",dd:"08/01/2027",t:"Toán",ic:"🔢",m:"10 câu – 10 điểm"}];
+function conLai(d){const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(d+"T00:00:00")-t)/864e5)}
+function cdTxt(n){return n>1?"⏳ còn "+n+" ngày":n===1?"🔔 Ngày mai!":n===0?"🔔 HÔM NAY":"✅ Đã kiểm tra"}
+function lichCard(){return `<div class="box lich"><div class="lh">📅 Lịch kiểm tra cuối kì I</div>${LICH.map((L,n)=>{const c=conLai(L.d);return `<div class="lr${c<=1&&c>=0?" hot":c<0?" past":""}"><div class="ld"><b>${L.dd.slice(0,5)}</b><small>${L.th}</small></div><div class="lt"><b>${L.ic} ${L.t}</b><small>${L.m}</small></div><span class="cd">${cdTxt(c)}</span></div>`}).join("")}</div>`}
+/* ==== Đọc thành tiếng: 3 phần liền nhau như ngày kiểm tra ==== */
+let SEQ=null;const SEQS=["van","tu","doan"],SEQN={van:"Đọc vần",tu:"Đọc từ ngữ",doan:"Đọc đoạn"};
+function seqStart(i){SEQ={i};go(i,"van");toast("🗣️ Phần 1/3: Đọc vần (1 điểm)")}
+function seqNext(i,k){if(SEQ&&SEQ.i===i&&SEQS.includes(k)){const n=SEQS.indexOf(k)+1;if(n<SEQS.length){const nk=SEQS[n];go(i,nk);toast("🗣️ Phần "+(n+1)+"/3: "+SEQN[nk]+" ("+SMAX[nk]+" điểm)");SEQ={i};return}
+  const sc=(S.sc||{})[i]||{};SEQ=null;menu(i);if(SEQS.every(x=>sc[x]!=null))setTimeout(()=>toast("🎉 Đọc thành tiếng: "+fmtD(sc.van+sc.tu+sc.doan)+"/7 điểm"),300);return}
+ menu(i)}
 
-const nm=i=>i===3?"Đề trộn":"Bài "+(i+1);
+const nm=i=>i===3?"Đề trộn":"Đề ôn tập "+(i+1);
 /* tiếng mẫu cho từng vần – máy đọc tiếng có nghĩa thay vì vần đứng riêng (giọng máy đọc vần đứng riêng hay sai) */
 /* cách viết để giọng máy phát âm ĐÚNG vần: vần tắc (c, ch, p, t) đọc như thanh sắc; iê không có âm đầu viết thành yê */
 const VSAY={ut:"út",ach:"ách",iêng:"yêng"};const vsay=v=>VSAY[v]||v;
@@ -373,11 +397,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(
 /* ---------- screens ---------- */
 function topBar(title,back){return `<div class="top">${back?`<button class="back" onclick="${back}" aria-label="Quay lại">⬅️</button>`:""}<h2>${title}</h2>${fxBtns()}<div class="stars">⭐ <span>${S.stars}</span></div></div>`}
 function home(){const pct=i=>Math.round(ACTS.filter(a=>S.done[i+"_"+a.k]).length/6*100);
- app.innerHTML=topBar("Ôn tập cuối kì I","")+homeTop("tv")+(viMissing()?`<button class="vhbar" onclick="voiceHelp()">🔇 Máy này chưa có giọng đọc tiếng Việt – bấm để xem cách bật ›</button>`:"")+mixNag("home")+`
- <div class="sec2 big">📚 1. Ôn tập cuối kì I</div><div class="tiles2">${BAI.slice(0,3).map((b,i)=>tile({go:`menu(${i})`,bg:b.color,e:b.emoji,t:"Bài "+(i+1),s:scState(i).tv!=null?"⭐ Điểm TV: "+scState(i).tv:b.ten,p:pct(i)})).join("")}
- ${tile({go:"location.href='toan.html'",bg:"linear-gradient(135deg,#ff922b,#f03e3e)",e:"🔢",t:"Ôn Toán",s:"3 đề Toán lớp 1"})}</div>
- <div class="sec2 big">🎲 2. Đề trộn</div><div class="tiles2 one">${tile({go:"mix()",bg:"linear-gradient(135deg,#ffb703,#fb5607)",e:"🎲",t:"Đề trộn",s:"Mỗi lần một đề mới · có kiến thức mới"})}</div>
- <div class="sec2 big">🎮 3. Trò chơi</div>${heroCard()}<div class="tiles2">
+ app.innerHTML=topBar("Ôn tập cuối kì I","")+homeTop("tv")+(viMissing()?`<button class="vhbar" onclick="voiceHelp()">🔇 Máy này chưa có giọng đọc tiếng Việt – bấm để xem cách bật ›</button>`:"")+lichCard()+`
+ <div class="sec2 big">📚 1. Đề ôn tập cuối kì I</div><div class="tiles2">${BAI.slice(0,3).map((b,i)=>tile({go:`menu(${i})`,bg:b.color,e:b.emoji,t:"Đề ôn tập "+(i+1),s:scState(i).tv!=null?"⭐ Điểm TV: "+scState(i).tv:"Đọc · Viết · Toán",p:pct(i)})).join("")}
+ ${tile({go:"mix()",bg:"linear-gradient(135deg,#ffb703,#fb5607)",e:"🎲",t:"Đề trộn",s:"Mỗi lần một đề mới"})}</div>
+ ${mixNag("home")}
+ <div class="sec2 big">🎮 2. Luyện tập thêm và trò chơi</div>${heroCard()}<div class="tiles2">
  ${tile({go:"NG.hub()",bg:"linear-gradient(135deg,#ffd43b,#ff6b6b)",e:"🙆",t:"Nghiêng đầu",s:"Chơi qua camera · 6 chặng"})}
  ${tile({go:"G3.hub()",bg:"linear-gradient(135deg,#20c997,#0ca678)",e:"🎮",t:"Trò chơi đọc",s:"9 trò chơi"})}
  ${tile({go:"LV.map()",bg:"linear-gradient(135deg,#4dabf7,#3b5bdb)",e:"🗺️",t:"Bản đồ level",s:"Từ dễ đến khó"})}
@@ -388,13 +412,25 @@ function home(){const pct=i=>Math.round(ACTS.filter(a=>S.done[i+"_"+a.k]).length
 }
 function resetAll(){S.stars=0;S.done={};save();home()}
 function menu(i){
- const b=BAI[i];
- app.innerHTML=topBar(`${i===3?"🎲 Đề trộn":"Bài "+(i+1)+": "+b.ten}`,"home()")+`
- <div class="box" style="background:${b.color};color:#fff;text-align:center"><div style="font-size:54px">${b.emoji}</div><div class="fun" style="font-size:24px">${S.name?("Cố lên "+S.name+"!"):"Cố lên con nhé!"}</div><div>Làm lần lượt từng phần để nhận thật nhiều ⭐</div>${i===3?`<button class="btn o" style="margin-top:10px" onclick="mix()">🎲 Tạo đề khác</button>`:""}</div>
- ${scBoard(i)}<div class="grid g2">${ACTS.map(a=>`<button class="act${S.done[i+"_"+a.k]?" done":""}" onclick="go(${i},'${a.k}')"><span class="ic" style="background:${a.bg}">${a.ic}</span><span><b>${a.t}</b><small>${a.s}</small>${((S.sc||{})[i]||{})[a.k]!=null?`<span class="scp">🧮 ${fmtD(S.sc[i][a.k])}/${fmtD(SMAX[a.k])} điểm</span>`:""}</span><span class="ck">${S.done[i+"_"+a.k]?"✅":"▶️"}</span></button>`).join("")}</div>`+(i<3?mixNag("menu"):`<div class="btns" style="justify-content:center"><button class="btn" onclick="mix()">🎲 Làm đề trộn mới</button></div><p class="tip" style="text-align:center">Hôm nay con đã làm ${mixN()} đề trộn.</p>`)+``;
+ SEQ=null;const b=BAI[i],sc=(S.sc||{})[i]||{};
+ const act=k=>{const a=ACTS.find(x=>x.k===k);return `<button class="act${S.done[i+"_"+k]?" done":""}" onclick="go(${i},'${k}')"><span class="ic" style="background:${a.bg}">${a.ic}</span><span><b>${a.t} <span class="ptag">${fmtD(SMAX[k])}đ</span></b><small>${a.s}</small>${sc[k]!=null?`<span class="scp">🧮 ${fmtD(sc[k])}/${fmtD(SMAX[k])} điểm</span>`:""}</span><span class="ck">${S.done[i+"_"+k]?"✅":"▶️"}</span></button>`};
+ const dtt=["van","tu","doan"].every(k=>sc[k]!=null)?sc.van+sc.tu+sc.doan:null;
+ const dayHead=(n,L)=>{const c=conLai(L.d);return `<div class="dayh"><div><span class="dno">Ngày ${n}</span> <b>${L.th}, ${L.dd}</b></div><span class="cd${c<=1&&c>=0?" hot":""}">${cdTxt(c)}</span></div><div class="dayt">${L.ic} ${L.t} <small>· ${L.m}</small></div>`};
+ app.innerHTML=topBar(`${i===3?"🎲 Đề trộn":"📚 Đề ôn tập "+(i+1)}`,"home()")+`
+ <div class="box" style="background:${b.color};color:#fff;text-align:center"><div style="font-size:48px">${b.emoji}</div><div class="fun" style="font-size:23px">${S.name?("Cố lên "+S.name+"!"):"Cố lên con nhé!"}</div><div>Ôn đúng theo thứ tự các ngày kiểm tra nhé ⭐</div>${i===3?`<button class="btn o" style="margin-top:10px" onclick="mix()">🎲 Tạo đề khác</button>`:""}</div>
+ <div class="box day d1">${dayHead(1,LICH[0])}
+  <button class="btn big" style="width:100%;margin:8px 0" onclick="seqStart(${i})">▶️ Luyện đọc thành tiếng (3 phần liền)</button>
+  <div class="grid g3">${act("van")}${act("tu")}${act("doan")}</div>
+  <div class="dsum">🗣️ Điểm đọc thành tiếng: <b>${dtt!=null?fmtD(dtt)+"/7":"<small>đọc đủ 3 phần</small>"}</b></div></div>
+ <div class="box day d2">${dayHead(2,LICH[1])}
+  <div class="grid g3">${act("dh")}${act("nv")}${act("bt")}</div></div>
+ ${scBoard(i)}
+ <div class="box day d3">${dayHead(3,LICH[2])}
+  <button class="btn big" style="width:100%;margin-top:8px;background:#7048e8" onclick="location.href='toan.html#de=${i===3?"mix":i}'">🔢 Làm Đề Toán ${i===3?"trộn":"ôn tập "+(i+1)} ➜</button></div>`+(i<3?mixNag("menu"):`<div class="btns" style="justify-content:center"><button class="btn" onclick="mix()">🎲 Làm đề trộn mới</button></div><p class="tip" style="text-align:center">Hôm nay con đã làm ${mixN()} đề trộn.</p>`);
  scrollTo(0,0);
 }
-function go(i,k){SCX={w:{}};({van:readTiles,tu:readTiles,doan:readDoan,dh:docHieu,bt:baiTap,nv:ngheViet})[k](i,k);scrollTo(0,0)}
+function go(i,k){const sq=SEQ;SCX={w:{}};({van:readTiles,tu:readTiles,doan:readDoan,dh:docHieu,bt:baiTap,nv:ngheViet})[k](i,k);SEQ=sq;
+ const day=SEQS.includes(k)?0:1,L=LICH[day];const h=app.firstElementChild;if(h)h.insertAdjacentHTML("afterend",`<div class="seqbar">📅 ${L.th} ${L.dd} · ${L.t}${SEQ&&SEQ.i===i&&SEQS.includes(k)?" · Phần "+(SEQS.indexOf(k)+1)+"/3":""} · <b>${({van:"Đọc vần",tu:"Đọc từ ngữ",doan:"Đọc đoạn",dh:"Đọc hiểu",nv:"Viết",bt:"Bài tập"})[k]} (${fmtD(SMAX[k])} điểm)</b></div>`);scrollTo(0,0)}
 /* ==== Chấm điểm theo thang điểm của đề (Đọc 10 – Viết 10 – điểm môn = TB cộng, làm tròn 1 lần) ==== */
 const SMAX={van:1,tu:2,doan:4,dh:3,bt:3,nv:7};
 const fmtD=n=>String(Math.round(n*100)/100).replace(".",",");
@@ -440,7 +476,7 @@ function finish(i,k){const J=JUDGE[k]||[],miss=J.find(([id])=>SCX[id]==null);
  const sc=Math.min(SMAX[k],J.reduce((a,[id])=>a+SCX[id],0)+autoPts(k).t);S.sc=S.sc||{};S.sc[i]=S.sc[i]||{};S.sc[i][k]=sc;window._lastSc=[sc,SMAX[k]];
  if(i===3&&BAI[3]&&!BAI[3]._cnt){BAI[3]._cnt=1;mixInc()}if(!S.done[i+"_"+k])addStar(3);markDone(i,k);cheer();toast("🧮 Phần này con được "+fmtD(sc)+"/"+fmtD(SMAX[k])+" điểm");
  const st=scState(i);if(st.tv!=null&&k!=null){try{sendResult("Tiếng Việt – "+nm(i)+" – Điểm chung","Đọc "+fmtD(st.d)+" · Viết "+fmtD(st.v)+" · Điểm TV "+st.tv)}catch(e){}}
- setTimeout(()=>menu(i),1300);return true}
+ setTimeout(()=>seqNext(i,k),1300);return true}
 
 
 /* ---------- đề trộn từ 3 đề ---------- */
@@ -921,7 +957,7 @@ function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("sticke
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong một phần để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612301950";
+const APPV="202612302040";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 const LV_APP="Tiếng Việt";
 const LV_OLD=["nv","lt","tv","nt","ht","nc","gc","mix"];
