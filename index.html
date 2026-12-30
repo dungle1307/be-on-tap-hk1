@@ -323,6 +323,90 @@ const LICH=[{d:"2027-01-05",th:"Thứ Ba",dd:"05/01/2027",t:"Đọc thành tiế
 function conLai(d){const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(d+"T00:00:00")-t)/864e5)}
 function cdTxt(n){return n>1?"⏳ còn "+n+" ngày":n===1?"🔔 Ngày mai!":n===0?"🔔 HÔM NAY":"✅ Đã kiểm tra"}
 function lichCard(){return `<div class="box lich"><div class="lh">📅 Lịch kiểm tra cuối kì I</div>${LICH.map((L,n)=>{const c=conLai(L.d);return `<div class="lr${c<=1&&c>=0?" hot":c<0?" past":""}"><div class="ld"><b>${L.dd.slice(0,5)}</b><small>${L.th}</small></div><div class="lt"><b>${L.ic} ${L.t}</b><small>${L.m}</small></div><span class="cd">${cdTxt(c)}</span></div>`}).join("")}</div>`}
+/* ===================== PHIẾU THƯỞNG + TIẾN ĐỘ ÔN TẬP =====================
+   Dùng chung cho trang Tiếng Việt và Toán (cùng lưu trên máy, theo tên học sinh). */
+const PQ=(()=>{
+ const PE=s=>String(s??"").replace(/[<>"&]/g,c=>({"<":"&lt;",">":"&gt;",'"':"&quot;","&":"&amp;"})[c]);
+ const rd=b=>{try{return JSON.parse(localStorage.getItem(sKey(b))||"null")||{}}catch(e){return{}}};
+ const tvS=()=>(typeof S_BASE!=="undefined"&&S_BASE==="onTapHK1")?S:rd("onTapHK1");
+ const toS=()=>(typeof S_BASE!=="undefined"&&S_BASE==="onToanHK1")?S:rd("onToanHK1");
+ const D1=["van","tu","doan"],D2=["dh","nv","bt"];
+ function st(i){const T=tvS(),O=toS(),dn=k=>!!(T.done||{})[i+"_"+k];return{d1:D1.every(dn),d2:D2.every(dn),d3:(O.best||{})[i]!=null}}
+ const nDone=i=>{const s=st(i);return(s.d1?1:0)+(s.d2?1:0)+(s.d3?1:0)};
+ const mixT=()=>((tvS().mixLog||{}).t||0)+((toS().mixLog||{}).t||0);
+ const LVL={1:{n:"Phiếu Chăm chỉ",e:"🌱",c:"#2b8a3e",bg:"linear-gradient(135deg,#d3f9d8,#b2f2bb)",r:"Cả lớp tặng con 1 tràng pháo tay 👏 (hoặc hô khẩu hiệu cổ vũ tên con)"},
+  2:{n:"Phiếu Ngôi sao",e:"⭐",c:"#e67700",bg:"linear-gradient(135deg,#fff3bf,#ffe066)",r:"Con được chọn 1 đặc quyền nhỏ trong Hộp quà 🎁"},
+  3:{n:"Phiếu Siêu sao",e:"🏆",c:"#c92a2a",bg:"linear-gradient(135deg,#ffe3e3,#ffc9c9)",r:"Con được chọn 1 đặc quyền lớn + 1 đặc quyền nhỏ, tên con lên Bảng vàng của lớp 🌟"}};
+ const QUA={1:["Cả lớp tặng 1 tràng pháo tay thật to 👏","Cả lớp hô khẩu hiệu cổ vũ tên con 📣"],
+  2:["Cả lớp hát tặng con 1 bài ngắn 🎶","Ngồi cạnh bạn thân trong 1 buổi học 👫","Làm \"cô giáo nhỏ\" phát vở, phát phiếu 1 ngày 📚","Chọn bài hát khởi động đầu giờ 🎵","Chọn trò chơi trong giờ sinh hoạt lớp 🎲","Đứng đầu hàng khi xếp hàng 1 ngày 🚶","Ôm gấu bông của lớp trong 1 buổi học 🧸","Nhận 1 lời khen viết tay của cô dán vào vở 💌","Nhận 1 sticker hoặc nhãn vở xinh xắn ⭐"],
+  3:["Tên con lên góc \"Ngôi sao tuần này\" trên bảng lớp 🌟","Chụp ảnh cùng cô, đăng vào nhóm phụ huynh 📸","Nhận huy hiệu giấy \"Bé ôn bài giỏi\" 🏅"]};
+ function goals(){const g=[];for(let i=0;i<3;i++){const s=st(i),n=i+1;
+   g.push({id:`d${i}_1`,lv:1,t:`Đề ôn tập ${n} – Đọc thành tiếng`,ok:s.d1},{id:`d${i}_2`,lv:1,t:`Đề ôn tập ${n} – Đọc hiểu và Viết`,ok:s.d2},{id:`d${i}_3`,lv:1,t:`Đề ôn tập ${n} – Toán`,ok:s.d3},{id:`d${i}`,lv:2,t:`Hoàn thành trọn Đề ôn tập ${n} (Đọc, Viết, Toán)`,ok:s.d1&&s.d2&&s.d3})}
+  const m=mixT();
+  g.push({id:"mix3",lv:2,t:"Làm được 3 đề trộn",ok:m>=3},{id:"all3",lv:3,t:"Hoàn thành cả 3 Đề ôn tập",ok:[0,1,2].every(i=>nDone(i)===3)},{id:"mix10",lv:3,t:"Làm được 10 đề trộn",ok:m>=10});return g}
+ const list=()=>{try{return JSON.parse(localStorage.getItem(sKey("phieu"))||"[]")}catch(e){return[]}};
+ const put=L=>{try{localStorage.setItem(sKey("phieu"),JSON.stringify(L))}catch(e){}};
+ function code(id){const h=hs()||{};let x=7;for(const c of (h.ten||"")+"|"+(h.lop||"")+"|"+id)x=(x*31+c.charCodeAt(0))%1048573;const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let k=0;k<4;k++){x=(x*1103515245+12345)%2147483648;s+=A[Math.floor(x/65536)%32]}return (String(h.lop||"L").toUpperCase().replace(/\s/g,""))+"-"+s}
+ function check(quiet){if(!hs())return[];const L=list(),have=new Set(L.map(x=>x.id)),nw=[];
+  goals().forEach(g=>{if(g.ok&&!have.has(g.id)){const p={id:g.id,lv:g.lv,t:g.t,at:Date.now(),code:code(g.id)};L.push(p);nw.push(p)}});
+  if(nw.length){put(L);nw.forEach(p=>{try{sendResult("🎁 Phiếu thưởng",LVL[p.lv].n+" – "+p.t+" – mã "+p.code)}catch(e){}});if(!quiet)setTimeout(()=>show(nw.sort((a,b)=>b.lv-a.lv)[0],nw.length),600)}return nw}
+ const fmt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,"0");return z(d.getHours())+":"+z(d.getMinutes())+" · "+z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()};
+ function show(p,more){if(typeof p==="string")p=list().find(x=>x.id===p);if(!p)return;const L=LVL[p.lv],h=hs()||{};
+  let m=document.getElementById("pqBox");if(!m){m=document.createElement("div");m.id="pqBox";document.body.appendChild(m)}
+  m.innerHTML=`<div class="pqc" style="background:${L.bg};border-color:${L.c}"><div class="pqh" style="color:${L.c}">${L.e} ${L.n.toUpperCase()} ${L.e}</div>
+   <div class="pqs">Trường PTNT TH-THCS Tân Thành · Ôn tập cuối kì I</div>
+   <div class="pqn">Tặng bạn <b>${PE(h.ten||"")}</b><br>Lớp <b>${PE(h.lop||"")}</b></div>
+   <div class="pqa">✅ ${PE(p.t)}</div>
+   <div class="pqr"><b>🎁 Phần thưởng:</b> ${L.r}</div>
+   <div class="pqm"><span>🕒 ${fmt(p.at)}</span><span>Mã phiếu: <b>${p.code}</b></span></div>
+   <div class="pqcam">📸 Bố mẹ chụp màn hình phiếu này gửi cô giáo để con nhận thưởng nhé!</div>
+   <div class="btns" style="justify-content:center"><button class="btn" onclick="document.getElementById('pqBox').className='';PQ.page()">🎁 Xem Hộp quà</button><button class="btn o" onclick="document.getElementById('pqBox').className=''">Đóng</button></div>
+   ${more>1?`<small style="display:block;margin-top:6px">Con vừa nhận ${more} phiếu – xem tất cả trong 🎁 Phiếu thưởng</small>`:""}</div>`;
+  m.className="show";try{confetti();setTimeout(confetti,500)}catch(e){}}
+ /* việc nên làm tiếp: ưu tiên phần của ngày kiểm tra gần nhất */
+ function next(){const days=[0,1,2].map(d=>({d,c:conLai(LICH[d].d)})).sort((a,b)=>(a.c<0)-(b.c<0)||a.c-b.c);
+  for(const {d} of days)for(let i=0;i<3;i++){const s=st(i);if(!s["d"+(d+1)])return{i,d}}return null}
+ const PART=["🗣️ Đọc thành tiếng","✍️ Đọc hiểu và Viết","🔢 Toán"];
+ function chips(i){const s=st(i);return ["d1","d2","d3"].map((k,j)=>`<span class="pqchip${s[k]?" ok":""}">${s[k]?"✅":"⬜"} ${["🗣️","✍️","🔢"][j]}</span>`).join("")}
+ function goNext(){const n=next();if(!n){page();return}const isTV=S_BASE==="onTapHK1";
+  if(n.d===2){isTV?location.href="toan.html#de="+n.i:start(n.i)}else{isTV?(n.d===0?seqStart(n.i):menu(n.i)):location.href="./#de="+n.i}}
+ function todayBox(){if(!hs())return"";const n=next(),tot=[0,1,2].reduce((a,i)=>a+nDone(i),0),L=list().length;
+  if(!n)return `<div class="pqtoday done"><div class="pqt1">🏆 Con đã hoàn thành cả 3 Đề ôn tập! Giỏi quá!</div><div class="pqt2">Luyện thêm Đề trộn để thật chắc nhé · 🎁 ${L} phiếu thưởng</div><button class="btn" onclick="PQ.page()">🎁 Xem phiếu thưởng</button></div>`;
+  const s=st(n.i),left=3-nDone(n.i);
+  return `<div class="pqtoday"><div class="pqt1">👉 Việc hôm nay: <b>Đề ôn tập ${n.i+1} – ${PART[n.d]}</b></div>
+   <div class="pqt2">Con đã xong ${tot}/9 phần ôn tập. ${left===1?"Chỉ còn 1 phần nữa là nhận <b>⭐ Phiếu Ngôi sao</b> của Đề "+(n.i+1)+"!":"Làm xong phần này con nhận ngay <b>🌱 Phiếu Chăm chỉ</b>!"}</div>
+   <div class="btns" style="margin-top:6px"><button class="btn" onclick="PQ.goNext()">Làm ngay ➜</button><button class="btn o" onclick="PQ.page()">🎁 Phiếu thưởng (${L})</button></div></div>`}
+ function tree(){let rows=null;try{rows=BXH.rows&&BXH.rows()}catch(e){}const h=hs()||{},lop=String(h.lop||"").toUpperCase();if(!rows||!lop)return"";
+  const sum=rows.filter(r=>r.lop===lop).reduce((a,r)=>a+r.d,0),GOAL=50,f=Math.floor(sum/10),shown=Math.min(f,GOAL);
+  return `<div class="box"><div class="pqsec">🌳 Cây thành tích lớp ${PE(lop)}</div><div class="pqtree">${"🌸".repeat(shown)}${"🌱".repeat(GOAL-shown)}</div>
+   <p style="margin:6px 0 0">Lớp đã có <b>${f}</b>/${GOAL} bông hoa ${f>=GOAL?"🎉 <b>Cả lớp đạt mốc!</b> Cả lớp được thưởng 10 phút chơi trò chơi tập thể!":"– đủ "+GOAL+" bông cả lớp được 10 phút chơi trò chơi tập thể 🎉"}</p><small style="color:#868e96">Mỗi 10 điểm thi đua của các bạn trong lớp = 1 bông hoa.</small></div>`}
+ function page(){check(true);const L=list().slice().sort((a,b)=>b.at-a.at),h=hs()||{};
+  app.innerHTML=topBar("🎁 Phiếu thưởng của con","home()")+`
+  <div class="box" style="text-align:center;background:linear-gradient(135deg,#ffe066,#ff922b);color:#fff"><div style="font-size:54px">🎁</div><div class="fun" style="font-size:22px">${PE(h.ten||"Con")} có ${L.length} phiếu thưởng</div>
+   <div>🌱 ${L.filter(x=>x.lv===1).length} · ⭐ ${L.filter(x=>x.lv===2).length} · 🏆 ${L.filter(x=>x.lv===3).length}</div></div>
+  <div class="box"><div class="pqsec">📋 Tiến độ ôn tập</div>${[0,1,2].map(i=>`<div class="pqrow"><b>Đề ôn tập ${i+1}</b><span>${chips(i)}</span></div>`).join("")}
+   <div class="pqrow"><b>🎲 Đề trộn đã làm</b><span>${mixT()} đề ${mixT()<3?"(3 đề → ⭐)":mixT()<10?"(10 đề → 🏆)":"🏆"}</span></div>
+   ${todayBox()}</div>
+  <div class="box"><div class="pqsec">🧾 Phiếu đã nhận <small>(bấm để mở lại và chụp màn hình)</small></div>${L.length?L.map(p=>`<button class="pqitem" onclick="PQ.show('${p.id}')"><span>${LVL[p.lv].e}</span><span><b>${LVL[p.lv].n}</b><small>${PE(p.t)} · ${fmt(p.at)}</small></span><span>›</span></button>`).join(""):`<p>Con chưa có phiếu nào. Làm xong 1 ngày ôn tập là có ngay 🌱 Phiếu Chăm chỉ!</p>`}</div>
+  <div class="box"><div class="pqsec">🎁 Hộp quà đặc quyền</div>
+   ${[1,2,3].map(lv=>`<div class="pqbox" style="background:${LVL[lv].bg}"><b style="color:${LVL[lv].c}">${LVL[lv].e} ${LVL[lv].n}</b><small>${lv===1?"Xong 1 ngày ôn tập của 1 đề":lv===2?"Xong trọn 1 Đề ôn tập, hoặc 3 đề trộn":"Xong cả 3 Đề ôn tập, hoặc 10 đề trộn"}</small><ul>${QUA[lv].map(q=>`<li>${q}</li>`).join("")}</ul>${lv===3?"<small>+ được chọn thêm 1 quà của ⭐ Phiếu Ngôi sao</small>":""}</div>`).join("")}
+   <p class="tip">Phần thưởng do cô giáo trao trên lớp khi con đưa phiếu (ảnh chụp màn hình).</p></div>
+  ${tree()}`;scrollTo(0,0)}
+ const css=`<style>#pqBox{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:999;padding:14px}#pqBox.show{display:flex}
+ .pqc{max-width:420px;width:100%;border-radius:26px;border:6px dashed;padding:18px 16px;text-align:center;box-shadow:0 12px 40px #0006;font-family:inherit;max-height:94vh;overflow:auto}
+ .pqh{font-size:24px;font-weight:900;letter-spacing:.5px}.pqs{font-size:13px;color:#495057;margin:4px 0 10px}.pqn{font-size:19px;line-height:1.5}.pqa{background:#fff;border-radius:16px;padding:10px;margin:10px 0;font-size:17px;font-weight:800}
+ .pqr{font-size:15.5px;text-align:left;background:#ffffffb3;border-radius:14px;padding:8px 10px}.pqm{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin:10px 2px;flex-wrap:wrap}
+ .pqcam{font-size:14px;background:#fff;border-radius:12px;padding:6px;margin-bottom:10px;color:#e8590c;font-weight:700}
+ .pqtoday{background:linear-gradient(135deg,#e7f5ff,#d0ebff);border:3px solid #339af0;border-radius:18px;padding:10px 12px;margin:10px 0}.pqtoday.done{background:linear-gradient(135deg,#ebfbee,#d3f9d8);border-color:#40c057}
+ .pqt1{font-size:17px}.pqt2{font-size:14.5px;color:#495057;margin-top:3px}
+ .pqchip{display:inline-block;background:#f1f3f5;border-radius:99px;padding:2px 8px;margin:2px;font-size:13.5px}.pqchip.ok{background:#d3f9d8}
+ .pqrow{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:1px dashed #dee2e6;flex-wrap:wrap}
+ .pqsec{font-weight:900;font-size:18px;color:#5f3dc4;margin-bottom:6px}.pqsec small{font-weight:500;font-size:13px;color:#868e96}
+ .pqitem{display:flex;gap:10px;align-items:center;width:100%;border:0;background:#f8f9fa;border-radius:14px;padding:8px 10px;margin:5px 0;text-align:left;font-family:inherit;cursor:pointer}.pqitem span:first-child{font-size:28px}.pqitem span:nth-child(2){flex:1;display:flex;flex-direction:column}.pqitem small{color:#868e96}
+ .pqbox{border-radius:16px;padding:10px 12px;margin:8px 0}.pqbox b{font-size:17px}.pqbox small{display:block;color:#495057}.pqbox ul{margin:6px 0 2px;padding-left:20px;line-height:1.55}
+ .pqtree{font-size:22px;line-height:1.35;word-break:break-all}</style>`;
+ document.head.insertAdjacentHTML("beforeend",css);
+ return{check,show,page,todayBox,chips,goNext,next,st,list,nDone}})();
 /* ==== Đọc thành tiếng: 3 phần liền nhau như ngày kiểm tra ==== */
 let SEQ=null;const SEQS=["van","tu","doan"],SEQN={van:"Đọc vần",tu:"Đọc từ ngữ",doan:"Đọc đoạn"};
 function seqStart(i){SEQ={i};go(i,"van");toast("🗣️ Phần 1/3: Đọc vần (1 điểm)")}
@@ -397,8 +481,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-say]");if(
 /* ---------- screens ---------- */
 function topBar(title,back){return `<div class="top">${back?`<button class="back" onclick="${back}" aria-label="Quay lại">⬅️</button>`:""}<h2>${title}</h2>${fxBtns()}<div class="stars">⭐ <span>${S.stars}</span></div></div>`}
 function home(){const pct=i=>Math.round(ACTS.filter(a=>S.done[i+"_"+a.k]).length/6*100);
- app.innerHTML=topBar("Ôn tập cuối kì I","")+homeTop("tv")+(viMissing()?`<button class="vhbar" onclick="voiceHelp()">🔇 Máy này chưa có giọng đọc tiếng Việt – bấm để xem cách bật ›</button>`:"")+lichCard()+`
- <div class="sec2 big">📚 1. Đề ôn tập cuối kì I</div><div class="tiles2">${BAI.slice(0,3).map((b,i)=>tile({go:`menu(${i})`,bg:b.color,e:b.emoji,t:"Đề ôn tập "+(i+1),s:scState(i).tv!=null?"⭐ Điểm TV: "+scState(i).tv:"Đọc · Viết · Toán",p:pct(i)})).join("")}
+ app.innerHTML=topBar("Ôn tập cuối kì I","")+homeTop("tv")+(viMissing()?`<button class="vhbar" onclick="voiceHelp()">🔇 Máy này chưa có giọng đọc tiếng Việt – bấm để xem cách bật ›</button>`:"")+lichCard()+PQ.todayBox()+`
+ <div class="sec2 big">📚 1. Đề ôn tập cuối kì I</div><div class="tiles2">${BAI.slice(0,3).map((b,i)=>tile({go:`menu(${i})`,bg:b.color,e:b.emoji,t:"Đề ôn tập "+(i+1),s:"Đã xong "+PQ.nDone(i)+"/3 ngày"+(scState(i).tv!=null?" · TV "+scState(i).tv+"đ":""),p:Math.round(PQ.nDone(i)/3*100)})).join("")}
  ${tile({go:"mix()",bg:"linear-gradient(135deg,#ffb703,#fb5607)",e:"🎲",t:"Đề trộn",s:"Mỗi lần một đề mới"})}</div>
  ${mixNag("home")}
  <div class="sec2 big">🎮 2. Luyện tập thêm và trò chơi</div>${heroCard()}<div class="tiles2">
@@ -409,6 +493,7 @@ function home(){const pct=i=>Math.round(ACTS.filter(a=>S.done[i+"_"+a.k]).length
  <div style="height:14px"></div>${BXH.card()}
  ${achBar()}
  <div class="foot">Lớp 1 · Ôn tập cuối học kì I · Trường PTNT TH-THCS Tân Thành<br><button class="mini" style="display:inline-grid;margin-top:8px;font-size:14px;width:auto" onclick="if(confirm('Làm lại từ đầu?'))resetAll()">↺ Làm lại từ đầu</button></div>`;
+ setTimeout(()=>PQ.check(),300);
 }
 function resetAll(){S.stars=0;S.done={};save();home()}
 function menu(i){
@@ -417,7 +502,7 @@ function menu(i){
  const dtt=["van","tu","doan"].every(k=>sc[k]!=null)?sc.van+sc.tu+sc.doan:null;
  const dayHead=(n,L)=>{const c=conLai(L.d);return `<div class="dayh"><div><span class="dno">Ngày ${n}</span> <b>${L.th}, ${L.dd}</b></div><span class="cd${c<=1&&c>=0?" hot":""}">${cdTxt(c)}</span></div><div class="dayt">${L.ic} ${L.t} <small>· ${L.m}</small></div>`};
  app.innerHTML=topBar(`${i===3?"🎲 Đề trộn":"📚 Đề ôn tập "+(i+1)}`,"home()")+`
- <div class="box" style="background:${b.color};color:#fff;text-align:center"><div style="font-size:48px">${b.emoji}</div><div class="fun" style="font-size:23px">${S.name?("Cố lên "+S.name+"!"):"Cố lên con nhé!"}</div><div>Ôn đúng theo thứ tự các ngày kiểm tra nhé ⭐</div>${i===3?`<button class="btn o" style="margin-top:10px" onclick="mix()">🎲 Tạo đề khác</button>`:""}</div>
+ <div class="box" style="background:${b.color};color:#fff;text-align:center"><div style="font-size:48px">${b.emoji}</div><div class="fun" style="font-size:23px">${S.name?("Cố lên "+S.name+"!"):"Cố lên con nhé!"}</div><div>Ôn đúng theo thứ tự các ngày kiểm tra nhé ⭐</div>${i<3?`<div style="margin-top:6px">${PQ.chips(i)}</div>`:""}${i===3?`<button class="btn o" style="margin-top:10px" onclick="mix()">🎲 Tạo đề khác</button>`:""}</div>
  <div class="box day d1">${dayHead(1,LICH[0])}
   <button class="btn big" style="width:100%;margin:8px 0" onclick="seqStart(${i})">▶️ Luyện đọc thành tiếng (3 phần liền)</button>
   <div class="grid g3">${act("van")}${act("tu")}${act("doan")}</div>
@@ -427,6 +512,7 @@ function menu(i){
  ${scBoard(i)}
  <div class="box day d3">${dayHead(3,LICH[2])}
   <button class="btn big" style="width:100%;margin-top:8px;background:#7048e8" onclick="location.href='toan.html#de=${i===3?"mix":i}'">🔢 Làm Đề Toán ${i===3?"trộn":"ôn tập "+(i+1)} ➜</button></div>`+(i<3?mixNag("menu"):`<div class="btns" style="justify-content:center"><button class="btn" onclick="mix()">🎲 Làm đề trộn mới</button></div><p class="tip" style="text-align:center">Hôm nay con đã làm ${mixN()} đề trộn.</p>`);
+ setTimeout(()=>PQ.check(),300);
  scrollTo(0,0);
 }
 function go(i,k){const sq=SEQ;SCX={w:{}};({van:readTiles,tu:readTiles,doan:readDoan,dh:docHieu,bt:baiTap,nv:ngheViet})[k](i,k);SEQ=sq;
@@ -957,7 +1043,7 @@ function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("sticke
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong một phần để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612302040";
+const APPV="202612302130";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 const LV_APP="Tiếng Việt";
 const LV_OLD=["nv","lt","tv","nt","ht","nc","gc","mix"];
@@ -1062,7 +1148,7 @@ const BXH=(()=>{const URL_="https://docs.google.com/spreadsheets/d/e/2PACX-1vQzi
    ${myIdx>=10?`<div class="bvrow me"><span class="rk"><b>${myIdx+1}</b></span><span class="nm"><b>${cap(L[myIdx].ten)} (con)</b><small>Cố lên để vào Top 10 nhé!</small></span><span class="pt">${L[myIdx].d}<small>điểm</small></span></div>`:""}
    <div class="bvnote">⭐ <b>Điểm thi đua</b> = số lượt học + 3 × số level đã qua + 2 × số ngày có học.<br>Học đều mỗi ngày là cách lên hạng nhanh nhất! Bảng cập nhật sau vài phút.</div></div>`;scrollTo(0,0)};
   draw();load(()=>{if(document.querySelector(".bvbox"))draw()})}
- return{card,page,sc:s=>{scope=s;page()},load}})();
+ return{card,page,rows:()=>rows,sc:s=>{scope=s;page()},load}})();
 try{speechSynthesis.addEventListener("voiceschanged",()=>{if(document.querySelector("#app .hero2"))home()})}catch(e){}
 loadS();home();askHs();LUU.boot();INAPP.boot();
 /* ===================== TRÒ CHƠI NGHIÊNG ĐẦU (camera) =====================
@@ -1195,4 +1281,7 @@ const NG=(()=>{
 /* rời trang trò chơi thì tắt camera */
 {const _h=home;home=function(){NG.stop();return _h.apply(this,arguments)}}
 if(/[#&?]ng(=|$)|#nghieng/.test(location.href))setTimeout(()=>{const m=(location.href.match(/ng=(\w+)/)||[])[1];m?NG.start(m):NG.hub()},300);
+
+/* mở thẳng Đề ôn tập từ trang Toán: ./#de=0..2 */
+setTimeout(()=>{const m=location.hash.match(/de=(\d)/);if(!m)return;history.replaceState(null,"",location.pathname);menu(+m[1])},450);
 </script></body></html>
