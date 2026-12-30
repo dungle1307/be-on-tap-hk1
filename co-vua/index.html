@@ -568,10 +568,27 @@ const beast=k=>im('a'+k%10),crane=im('crane'),craneHead=im('head'),flower=im('bl
 let tts=null;try{window.claude?.use?.('tts').then(t=>{tts=t},()=>{})}catch{}
 let tEl;const toast=t=>{tEl?.remove();tEl=document.createElement('div');tEl.className='toast';tEl.role='status';tEl.textContent=t;document.body.append(tEl);const x=tEl;setTimeout(()=>x.remove(),4200)};
 const syn=window.speechSynthesis;try{syn?.getVoices()}catch{}
-const hush=()=>{try{syn?.cancel()}catch{}try{tts?.stop()}catch{}};
+const hush=()=>{stopAu();try{syn?.cancel()}catch{}try{tts?.stop()}catch{}};
+// Tiếng thu sẵn: am/<mã>.mp3, mã tính từ chính câu chữ. Sửa câu nào thì thu lại câu đó.
+const code=t=>{let h=0x811c9dc5;for(const c of t.normalize('NFC'))h=Math.imul(h^c.codePointAt(0),0x01000193)>>>0;return h.toString(36)};
+const ask=x=>{const q=x.s||x.q||x.g||x.m||x.c;return x.o&&!/^w[A-Z]$/.test(x.o[0])?q+' '+x.o.join(', hay ')+'?':q};
+const SAY=['Hoa sen nở rồi! Em giỏi quá!','Chào em! Em cầm quân Trắng.','Chào em! Em cầm quân Đen.','Đua Tốt nhé! Ai tới cuối bàn trước thì thắng.','Tới lượt quân Trắng.','Chiếu! Em cứu Vua đi!','Chiếu! Trắng cứu Vua nhé!','Chiếu! Đen cứu Vua nhé!','Em thắng rồi!','Hoà cờ!','Quân Trắng đã thắng!','Quân Đen đã thắng!',...['Gà Con','Thỏ Trắng','Rùa Xanh','Mèo Vàng','Cún Nâu','Khỉ Con','Cáo Đỏ','Trâu Già','Hổ Con','Sư Tử'].flatMap(n=>[n+' đã thắng ván này.','Mở được đối thủ mới: '+n+'!'])];
+const au=new Audio();au.preload='auto';let auEnd=null;
+// iPhone chỉ cho phát tiếng nếu đúng thẻ này đã được chạm mở một lần
+addEventListener('pointerdown',function f(){removeEventListener('pointerdown',f,true);if(!au.src){au.src='am/im-lang.mp3';au.play().catch(()=>{})}},true);
+// Bản đặt trên Claude gói mọi tiếng vào một tệp am.json; bản GitHub tải từng tệp nhỏ
+let pack=null;if(window.claude)fetch('am.json').then(r=>r.ok?r.json():null).then(j=>pack=j,()=>{});
+const srcOf=t=>pack?.[code(t)]?'data:audio/mpeg;base64,'+pack[code(t)]:'am/'+code(t)+'.mp3';
+const stopAu=()=>{au.pause();auEnd?.(true);auEnd=null};
+const warm=t=>{if(!window.claude)fetch('am/'+code(t)+'.mp3').catch(()=>{})};
+async function read(t,auto){ // xong thì trả về true nếu đã đọc thành tiếng; tiếng thu sẵn trước, giọng của máy là dự phòng
+  hush();
+  const r=await new Promise(ok=>{auEnd=ok;au.onended=()=>ok(true);au.onerror=()=>ok('loi');au.src=srcOf(t);au.play().catch(e=>ok(e.name==='AbortError'?true:e.name==='NotAllowedError'?false:'loi'))});
+  return r==='loi'?readSys(t,auto):r;
+}
 let utt,warned=0;
-function read(t,auto){ // xong thì trả về true nếu đã đọc thành tiếng, false nếu máy không đọc được
-  hush();t=t.replace(/\b([a-h])([1-8])\b/g,'$1 $2');
+function readSys(t,auto){
+  t=t.replace(/\b([a-h])([1-8])\b/g,'$1 $2');
   let vs=[];try{vs=syn?.getVoices()||[]}catch{}
   const v=vs.find(v=>/^vi/i.test(v.lang)),warn=()=>{if(!auto||!warned++)toast('Máy này chưa có giọng đọc tiếng Việt. Thầy cô đọc giúp em nhé.');return false};
   if(syn&&(v||(!vs.length&&!tts)))return new Promise(r=>{const u=utt=new SpeechSynthesisUtterance(t);u.lang='vi-VN';if(v)u.voice=v;u.rate=.88;u.onend=()=>r(true);u.onerror=()=>r(false);setTimeout(()=>r(false),2500+t.length*140);syn.speak(u)});
@@ -676,8 +693,8 @@ function home(){
 function frame(title,back,extra=''){
   app.innerHTML=`<div class="wrap play"><div class="top"><button class="ic" data-go="${back}" aria-label="Quay lại">${I.back}</button><h2>${title}</h2>${extra}</div><div class="dots" id="dots"></div><div id="bh"></div><div class="side"><div class="say">${craneHead}<p id="txt" aria-live="polite"></p><button class="ic" id="say" aria-label="Đọc to">${I.say}</button></div><div id="opts" class="opts"></div><p id="msg" class="msg" role="status"></p><div class="act" id="act"></div></div></div>`;
   const B=Board($('#bh'));
-  $('#say').onclick=()=>read($('#txt').textContent);
-  return{B,say(t){$('#txt').textContent=t;return S.set.doc?read(t,1):Promise.resolve(false)},msg(t,c=''){const m=$('#msg');m.textContent=t;m.className='msg '+c}};
+  let sp='';$('#say').onclick=()=>read(sp);
+  return{B,say(t,v=t){$('#txt').textContent=t;sp=v;return S.set.doc?read(v,1):Promise.resolve(false)},msg(t,c=''){const m=$('#msg');m.textContent=t;m.className='msg '+c}};
 }
 const YAY=['Đúng rồi!','Giỏi quá!','Hay lắm!','Tuyệt vời!','Chính xác!'],OOPS=['Chưa đúng. Em thử lại nhé!','Gần đúng rồi. Thử lại nào!','Em nhìn kỹ lại nhé!'];
 const pick=a=>a[Math.random()*a.length|0];
@@ -698,7 +715,7 @@ function lesson(l,at=0,bad=0){
     const A=ars(x.ar);if(A.some(([,t])=>'Kk'.includes(s.b[t]||'-')))return;let c=s;
     for(const[f,t]of A){const p=c.b[f];if(!p)continue;const m=legal({...c,t:isW(p)?'w':'b'}).find(m=>m.f===f&&m.t===t);if(!m)continue;c=make({...c,t:isW(p)?'w':'b'},m);B.s=c;B.last=m;B.draw(m);snd(m.c?'cap':'move');await nap(1100);if(!ok())return}};
   // em ngồi yên lâu thì Sếu đọc lại rồi chỉ chỗ
-  const nudge=async(tk,show)=>{let n=0;touched=Date.now();while(tk===token&&!done){await nap(1000);if(tk!==token||done||document.hidden)continue;if(Date.now()-touched>13000){touched=Date.now();n++;show(n);if(S.set.doc&&n<3)read($('#txt').textContent,1)}}};
+  const nudge=async(tk,show)=>{let n=0;touched=Date.now();while(tk===token&&!done){await nap(1000);if(tk!==token||done||document.hidden)continue;if(Date.now()-touched>13000){touched=Date.now();n++;show(n);if(S.set.doc&&n<3)read(ask(l.S[i]),1)}}};
   const step=()=>{
     clearTimeout(timer);const x=l.S[i],s=parse(x.f||E0),tk=++token;miss=0;done=false;run={n:l.n,i,bad};
     $('#dots').innerHTML=l.S.map((_,k)=>`<i class="${k<=i?'y':''}"></i>`).join('');
@@ -707,9 +724,9 @@ function lesson(l,at=0,bad=0){
     const act=done=>{$('#act').innerHTML=(i?`<button class="btn" id="pv">${I.back} Lùi</button>`:'')+(x.g?`<button class="btn" id="rs">${I.again} Làm lại</button>`:'')+(done?`<button class="btn go" id="nx">Tiếp ${I.next}</button>`:'');
       if($('#pv'))$('#pv').onclick=()=>{i--;step()};if($('#rs'))$('#rs').onclick=()=>{const b=bad;step();bad=b};if($('#nx'))$('#nx').onclick=next};
     const ok=()=>{B.mode='';done=true;snd('good');const y=x.r||pick(YAY);F.msg(y,'y');act(true);flow(tk,S.set.doc?read(y,1):0,nap(1500+(x.r?y.length*50:0)))};
-    const no=()=>{miss++;bad++;snd('bad');F.msg(pick(OOPS),'n')};
+    const no=()=>{miss++;bad++;snd('bad');const y=pick(OOPS);F.msg(y,'n');if(S.set.doc)read(y,1)};
     B.set({hi:sqs(x.hi),arrow:ars(x.ar),star:sqs(x.st),dots:x.mv?sq(x.mv):null},s);
-    const tx=x.s||x.q||x.g||x.m||x.c,sp=F.say(tx);act(!!x.s);
+    const tx=x.s||x.q||x.g||x.m||x.c,sp=F.say(tx,ask(x));if(l.S[i+1])warm(ask(l.S[i+1]));act(!!x.s);
     if(x.s)flow(tk,sp.then(v=>v||nap(1200+tx.length*45)),nap(2200+tx.length*40),demo(x,s,tk));
     const arrow=m=>{if(m&&B.mode==='move'){B.sel=-1;B.hi=[m.f];B.arrow=[[m.f,m.t]];B.draw()}};
     if(x.q){let T=x.ok==='light'||x.ok==='dark'?[...Array(64).keys()].filter(k=>((k>>3)+(k&7))%2===(x.ok==='light'?0:1)):sqs(x.ok),got=[],need=x.n||T.length;B.mode='tap';B.draw();
@@ -748,7 +765,7 @@ function puzzle(id){
     const good=m=>k===0||(k===3&&!stage)?mn(m)===sol:status(make(s,m))==='mate';
     const hint=()=>{if(B.mode!=='move')return;const g=legal(s).find(good);h++;B.sel=-1;B.hi=[g.f];B.arrow=h>1?[[g.f,g.t]]:[];B.draw();F.msg(h>1?'Đi theo mũi tên nhé.':'Quân này đi được đấy!')};$('#hint').onclick=hint;
     B.move=m=>{B.hi=[];B.arrow=[];B.last=m;B.mode='';B.s=make(s,m);
-      if(!good(m)){miss++;snd('bad');F.msg(pick(OOPS),'n');B.draw(m);timer=setTimeout(()=>{if(tk!==token)return;B.s=s;B.last=null;B.mode='move';B.draw();if(miss===2)hint()},850);return}
+      if(!good(m)){miss++;snd('bad');const y=pick(OOPS);F.msg(y,'n');if(S.set.doc)read(y,1);B.draw(m);timer=setTimeout(()=>{if(tk!==token)return;B.s=s;B.last=null;B.mode='move';B.draw();if(miss===2)hint()},850);return}
       if(k===3&&!stage){stage=1;h=0;s=B.s;snd('move');B.draw(m);F.msg('Đúng nước đầu! Chờ quân Đen nhé.','y');timer=setTimeout(()=>{if(tk!==token)return;const r=pick(legal(s));s=make(s,r);B.s=s;B.last=r;B.mode='move';B.draw(r);snd('move');F.msg('Bây giờ chiếu hết nào!')},900);return}
       snd('win');F.msg(k?'Chiếu hết! '+pick(YAY):pick(YAY),'y');B.draw(m);day?p.dd.k++:p.pz[k]++;mark();
       $('#act').innerHTML=`<button class="btn go" id="nx">Câu tiếp ${I.next}</button>`;$('#nx').onclick=next;if(S.set.auto){const y=$('#msg').textContent;Promise.all([S.set.doc?read(y,1):0,nap(2200)]).then(awake).then(()=>{if(tk===token)next()})}}};
@@ -766,7 +783,7 @@ const LV=[
  {n:'Khỉ Con',t:'Khỉ nhanh nhẹn, ít khi đi nhầm.',wild:.12,d:1},
  {n:'Cáo Đỏ',t:'Cáo biết nghĩ trước hai nước.',wild:.12,d:2},
  {n:'Trâu Già',t:'Trâu chắc chắn, không đi bừa.',wild:0,d:2},
- {n:'Hổ Vằn',t:'Hổ nghĩ trước ba nước.',wild:0,d:3,ms:900},
+ {n:'Hổ Con',t:'Hổ nghĩ trước ba nước.',wild:0,d:3,ms:900},
  {n:'Sư Tử',t:'Vua của ao sen. Mạnh nhất!',wild:0,d:6,ms:1500}];
 const lack=w=>w?'1nb1kbn1/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQ - 0 1':'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/1NB1KBN1 w kq - 0 1';
 function newGame(lv,w=true,war=false){const L=LV[lv-1];me().game={lv,w,war:lv?!!L.war:war,h:[lv?(L.war?WAR:L.cut?lack(w):START):war?WAR:START],m:[],over:0};save();go('tran')}
@@ -796,12 +813,12 @@ function game(){
     if(S.set.doc&&mine(s)&&(inCheck(s)||!g.m.length))read($('#talk').textContent,1)};
   const play=m=>{const s=make(cur(),m);g.h.push(toFen(s));g.m.push(m);snd(m.c?'cap':'move');show(true)};
   const end=(o,fresh)=>{let t,up='';
-    if(!L)t=o.w===null?'Hoà cờ!':`Quân ${o.w?'Trắng':'Đen'} thắng!`;
-    else{const won=o.w===g.w;t=o.w===null?'Hoà cờ!':won?'Em thắng rồi!':`${L.n} thắng ván này.`;
+    if(!L)t=o.w===null?'Hoà cờ!':`Quân ${o.w?'Trắng':'Đen'} đã thắng!`;
+    else{const won=o.w===g.w;t=o.w===null?'Hoà cờ!':won?'Em thắng rồi!':`${L.n} đã thắng ván này.`;
       if(fresh){mark();if(won){p.win[g.lv]=(p.win[g.lv]||0)+1;if(g.lv===p.lv&&p.lv<LV.length){p.lv++;up=`Mở được đối thủ mới: ${LV[p.lv-1].n}!`}save()}}
       talk(o.w===null?'Hoà rồi! Em chơi hay lắm.':won?'Em giỏi quá! Mình thua rồi.':'Cảm ơn em. Mình chơi lại nhé!')}
     if(fresh)snd(o.w!==null&&(!L||o.w===g.w)?'win':'bad');
-    if(fresh&&S.set.doc)read(`${t} ${up}`,1);$('#res').innerHTML=`<div class="end"><h2>${t}</h2><p>${o.t} ${up}</p>${L&&o.w===g.w&&g.lv<LV.length&&openLv(g.lv+1)?`<button class="btn go" id="nl">Gặp ${LV[g.lv].n} ${I.next}</button>`:'<p>Hai bạn bắt tay nhau nhé!</p>'}</div>`;
+    if(fresh&&S.set.doc)read(t,1).then(()=>{if(up&&tk===token)read(up,1)});$('#res').innerHTML=`<div class="end"><h2>${t}</h2><p>${o.t} ${up}</p>${L&&o.w===g.w&&g.lv<LV.length&&openLv(g.lv+1)?`<button class="btn go" id="nl">Gặp ${LV[g.lv].n} ${I.next}</button>`:'<p>Hai bạn bắt tay nhau nhé!</p>'}</div>`;
     if(!L)talk('Ván cờ kết thúc.');if($('#nl'))$('#nl').onclick=()=>newGame(g.lv+1);if(fresh)$('#res').scrollIntoView({block:'nearest'})};
   B.move=play;
   $('#un').onclick=()=>{clearTimeout(timer);const n=!L?1:mine(cur())?2:1;for(let k=0;k<n&&g.m.length;k++){g.m.pop();g.h.pop()}show()};
@@ -818,9 +835,9 @@ let draft='';
 function teacher(){
   const seg=(k,O)=>`<div class="seg">${O.map(([v,b,t])=>`<button data-set="${k}" data-v="${v}" aria-pressed="${String(S.set[k])===String(v)}"><b>${b}</b>${t}</button>`).join('')}</div>`;
   app.innerHTML=`<div class="wrap page"><div><h1>Góc thầy cô</h1><p>Chọn học sinh, cách mở bài và xem tiến bộ.</p></div><div class="two"><section class="box"><h2>Học sinh</h2>${S.ps.map((p,i)=>`<div class="kid ${i===S.cur?'me':''}">${beast(p.av)}<div class="t"><b>${esc(p.n)}</b>${Object.keys(p.done).length} trên ${LESSONS.length} bài, cờ cấp ${p.lv}, ${Object.keys(p.days).length} ngày học</div>${i===S.cur?'<b>Đang học</b>':`<button class="sm" data-cur="${i}">Chọn</button><button class="sm" data-del="${i}">Xoá</button>`}</div>`).join('')}<form class="row" id="add"><input id="ten-hoc-sinh" maxlength="24" placeholder="Tên học sinh" aria-label="Tên học sinh" autocomplete="off"><button class="btn go">Thêm</button></form><p class="mute">Tên và tiến bộ chỉ lưu trong trình duyệt của máy này, không gửi đi đâu. Đổi máy hoặc xoá dữ liệu trình duyệt thì phải học lại từ đầu.</p></section>
-<section class="box"><h2>Cách mở bài</h2>${seg('mo',[['bai','Xong bài này mở bài sau','Em nào nhanh thì đi trước.'],['ngay','Mỗi ngày một bài mới','Hôm sau mới mở bài tiếp theo.'],['het','Mở hết','Tiện khi thầy cô trình chiếu trên lớp.']])}<h3>Đọc và âm thanh</h3>${seg('auto',[['true','Bài tự chạy','Sếu tự đọc, tự đi quân mẫu, tự sang bước.'],['false','Em tự bấm Tiếp','Hợp khi thầy cô vừa chiếu vừa giảng.']])}${seg('doc',[['false','Bấm loa mới đọc',''],['true','Tự đọc to từng bước','Hợp với em chưa đọc thạo.']])}${seg('tieng',[['true','Bật tiếng cờ',''],['false','Tắt tiếng cờ','']])}</section></div>
+<section class="box"><h2>Cách mở bài</h2>${seg('mo',[['bai','Xong bài này mở bài sau','Em nào nhanh thì đi trước.'],['ngay','Mỗi ngày một bài mới','Hôm sau mới mở bài tiếp theo.'],['het','Mở hết','Tiện khi thầy cô trình chiếu trên lớp.']])}<h3>Đọc và âm thanh</h3>${seg('auto',[['true','Bài tự chạy','Sếu tự đọc, tự đi quân mẫu, tự sang bước.'],['false','Em tự bấm Tiếp','Hợp khi thầy cô vừa chiếu vừa giảng.']])}${seg('doc',[['false','Bấm loa mới đọc','Giọng đọc có sẵn trong app, không cần cài gì.'],['true','Tự đọc to từng bước','Hợp với em chưa đọc thạo.']])}${seg('tieng',[['true','Bật tiếng cờ',''],['false','Tắt tiếng cờ','']])}</section></div>
 <section class="box"><h2>Gợi ý một tiết 35 phút</h2><ol><li><b>5 phút:</b> khởi động, chơi Thử thách hôm nay cùng cả lớp.</li><li><b>10 phút:</b> chiếu một bài mới. Mời từng em lên chạm vào bàn cờ.</li><li><b>15 phút:</b> chơi theo cặp trên bàn cờ thật hoặc mục Hai bạn cùng chơi. Khi mới học, cho các em chơi Cuộc đua Tốt.</li><li><b>5 phút:</b> hai bạn bắt tay, kể một nước đi em thích.</li></ol></section>
-<div class="two"><section class="box"><h2>Nên chơi lúc nào?</h2><ul><li>Học xong bài 11 (Tốt tiến lên): chơi với Gà Con và Thỏ Trắng.</li><li>Học xong bài 16 (Nước đi đặc biệt): chơi với Rùa Xanh, Mèo Vàng.</li><li>Học xong bài 23: chơi từ Cún Nâu trở lên.</li></ul></section><section class="box"><h2>Khi em chơi với máy</h2><ul><li>Góc đỏ trên quân cờ nghĩa là quân đó sắp bị ăn.</li><li>Đi lại và Gợi ý dùng bao nhiêu lần cũng được.</li><li>Ván đang chơi được giữ lại để hôm sau chơi tiếp.</li></ul></section></div></div>`;
+<div class="two"><section class="box"><h2>Nên chơi lúc nào?</h2><ul><li>Học xong bài 11 (Tốt tiến lên): chơi với Gà Con và Thỏ Trắng.</li><li>Học xong bài 16 (Nước đi đặc biệt): chơi với Rùa Xanh, Mèo Vàng.</li><li>Học xong bài 23: chơi từ Cún Nâu trở lên.</li></ul></section><section class="box"><h2>Khi em chơi với máy</h2><ul><li>Góc đỏ trên quân cờ nghĩa là quân đó sắp bị ăn.</li><li>Đi lại và Gợi ý dùng bao nhiêu lần cũng được.</li><li>Ván đang chơi được giữ lại để hôm sau chơi tiếp.</li></ul></section></div><p class="mute">Giọng đọc được tạo sẵn bằng phần mềm Supertonic 3 của Supertone, không phải giọng người thật.</p></div>`;
   const inp=$('#ten-hoc-sinh');inp.value=draft;inp.oninput=()=>draft=inp.value;
   $('#add').onsubmit=e=>{e.preventDefault();const n=inp.value.trim();if(!n){inp.focus();return}const p=S.ps;if(p.length===1&&p[0].n==='Em'&&!Object.keys(p[0].days).length)p[0]=kid(n,p[0].av);else{p.push(kid(n,p.length%10));S.cur=p.length-1}draft='';save();teacher()};
   $('.page').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
