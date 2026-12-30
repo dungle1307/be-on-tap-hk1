@@ -268,7 +268,22 @@ textarea:focus{outline:none;border-color:var(--blue)}
 .dayt{font-size:19px;font-weight:900;margin:6px 0 2px}.dayt small{font-size:13.5px;font-weight:600;color:#868e96}
 .dsum{margin-top:8px;font-size:16px}.ptag{background:#fff3bf;border-radius:8px;padding:0 6px;font-size:12.5px;color:#e67700}
 .grid.g3{display:grid;grid-template-columns:1fr;gap:8px}
-.seqbar{margin:8px 0;padding:8px 12px;border-radius:14px;background:#fff3bf;border:2px solid #fab005;font-size:15px;text-align:center}</style></head><body>
+.seqbar{margin:8px 0;padding:8px 12px;border-radius:14px;background:#fff3bf;border:2px solid #fab005;font-size:15px;text-align:center}
+/* ===== trang trí giao diện ===== */
+.pqc{isolation:isolate}
+.sec2.big{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(90deg,#7048e8,#b197fc);color:#fff!important;border-radius:99px;padding:7px 16px;box-shadow:0 4px 0 #5f3dc4;font-size:18px!important;margin:18px 0 8px!important}
+.lich{background:linear-gradient(180deg,#fff,#f8f0ff);border:3px solid #e5dbff;position:relative;overflow:hidden}
+.lich:after{content:"📅";position:absolute;right:-6px;top:-10px;font-size:64px;opacity:.12;transform:rotate(12deg)}
+.lich .lh{display:flex;align-items:center;gap:6px}
+.lr{background:#fff;box-shadow:0 3px 0 #e9ecef;border:2px solid #f1f3f5}
+.lr:nth-of-type(2) .ld{background:linear-gradient(160deg,#ff8787,#e03131)}.lr:nth-of-type(3) .ld{background:linear-gradient(160deg,#69db7c,#2b8a3e)}.lr:nth-of-type(4) .ld{background:linear-gradient(160deg,#9775fa,#6741d9)}
+.pqtoday{position:relative;padding-right:64px!important;box-shadow:0 5px 0 #a5d8ff}
+.pqtoday:after{content:"🦉";position:absolute;right:10px;top:10px;font-size:44px;animation:pqbob 2.2s ease-in-out infinite}
+.pqtoday.done:after{content:"🏆"}
+@keyframes pqbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.day{box-shadow:0 5px 0 #e9ecef}.dayh .dno{background:linear-gradient(90deg,#343a40,#495057)}
+.pqbox{box-shadow:0 4px 0 #0000000f}.pqitem{box-shadow:0 3px 0 #e9ecef}
+</style></head><body>
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
 <div class="confetti" id="conf"></div>
@@ -346,16 +361,18 @@ const PQ=(()=>{
   g.push({id:"mix3",lv:2,t:"Làm được 3 đề trộn",ok:m>=3},{id:"all3",lv:3,t:"Hoàn thành cả 3 Đề ôn tập",ok:[0,1,2].every(i=>nDone(i)===3)},{id:"mix10",lv:3,t:"Làm được 10 đề trộn",ok:m>=10});return g}
  const list=()=>{try{return JSON.parse(localStorage.getItem(sKey("phieu"))||"[]")}catch(e){return[]}};
  const put=L=>{try{localStorage.setItem(sKey("phieu"),JSON.stringify(L))}catch(e){}};
- function code(id){const h=hs()||{};let x=7;for(const c of (h.ten||"")+"|"+(h.lop||"")+"|"+id)x=(x*31+c.charCodeAt(0))%1048573;const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let k=0;k<4;k++){x=(x*1103515245+12345)%2147483648;s+=A[Math.floor(x/65536)%32]}return (String(h.lop||"L").toUpperCase().replace(/\s/g,""))+"-"+s}
+ function code(id){const h=hs()||{};let x=7;for(const c of (h.ten||"")+"|"+(h.lop||"")+"|"+id)x=(x*31+c.charCodeAt(0))%1048573;const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let k=0;k<4;k++){x=(x*1103515245+12345)%2147483648;s+=A[Math.floor(x/65536)%32]}return "PT-"+s}
  function check(quiet){if(!hs())return[];const L=list(),have=new Set(L.map(x=>x.id)),nw=[];
   goals().forEach(g=>{if(g.ok&&!have.has(g.id)){const p={id:g.id,lv:g.lv,t:g.t,at:Date.now(),code:code(g.id)};L.push(p);nw.push(p)}});
   if(nw.length){put(L);nw.forEach(p=>{try{sendResult("🎁 Phiếu thưởng",LVL[p.lv].n+" – "+p.t+" – mã "+p.code)}catch(e){}});if(!quiet)setTimeout(()=>show(nw.sort((a,b)=>b.lv-a.lv)[0],nw.length),600)}return nw}
  const fmt=t=>{const d=new Date(t),z=n=>String(n).padStart(2,"0");return z(d.getHours())+":"+z(d.getMinutes())+" · "+z(d.getDate())+"/"+z(d.getMonth()+1)+"/"+d.getFullYear()};
  function show(p,more){if(typeof p==="string")p=list().find(x=>x.id===p);if(!p)return;const L=LVL[p.lv],h=hs()||{};
   let m=document.getElementById("pqBox");if(!m){m=document.createElement("div");m.id="pqBox";document.body.appendChild(m)}
-  m.innerHTML=`<div class="pqc" style="background:${L.bg};border-color:${L.c}"><div class="pqh" style="color:${L.c}">${L.e} ${L.n.toUpperCase()} ${L.e}</div>
+  m.innerHTML=`<div class="pqc" style="background:${L.bg};--pc:${L.c}"><span class="pqst s1">⭐</span><span class="pqst s2">✨</span><span class="pqst s3">🌟</span><span class="pqst s4">⭐</span>
+   <div class="pqmedal"><svg viewBox="0 0 120 120" width="96" height="96"><path d="M38 70 L24 116 L44 104 L54 118 L62 76Z" fill="#ff6b6b"/><path d="M82 70 L96 116 L76 104 L66 118 L58 76Z" fill="#4dabf7"/><circle cx="60" cy="50" r="40" fill="#ffd43b" stroke="#f08c00" stroke-width="6"/><circle cx="60" cy="50" r="29" fill="#fff3bf" stroke="#fab005" stroke-width="3" stroke-dasharray="4 4"/><text x="60" y="64" text-anchor="middle" font-size="38">${L.e}</text></svg></div>
+   <div class="pqribbon"><span>${L.n.toUpperCase()}</span></div>
    <div class="pqs">Trường PTNT TH-THCS Tân Thành · Ôn tập cuối kì I</div>
-   <div class="pqn">Tặng bạn <b>${PE(h.ten||"")}</b><br>Lớp <b>${PE(h.lop||"")}</b></div>
+   <div class="pqn">Tặng bạn<br><b class="pqname">${PE(h.ten||"")}</b></div>
    <div class="pqa">✅ ${PE(p.t)}</div>
    <div class="pqr"><b>🎁 Phần thưởng:</b> ${L.r}</div>
    <div class="pqm"><span>🕒 ${fmt(p.at)}</span><span>Mã phiếu: <b>${p.code}</b></span></div>
@@ -378,7 +395,7 @@ const PQ=(()=>{
    <div class="btns" style="margin-top:6px"><button class="btn" onclick="PQ.goNext()">Làm ngay ➜</button><button class="btn o" onclick="PQ.page()">🎁 Phiếu thưởng (${L})</button></div></div>`}
  function tree(){let rows=null;try{rows=BXH.rows&&BXH.rows()}catch(e){}const h=hs()||{},lop=String(h.lop||"").toUpperCase();if(!rows||!lop)return"";
   const sum=rows.filter(r=>r.lop===lop).reduce((a,r)=>a+r.d,0),GOAL=50,f=Math.floor(sum/10),shown=Math.min(f,GOAL);
-  return `<div class="box"><div class="pqsec">🌳 Cây thành tích lớp ${PE(lop)}</div><div class="pqtree">${"🌸".repeat(shown)}${"🌱".repeat(GOAL-shown)}</div>
+  return `<div class="box"><div class="pqsec">🌳 Cây thành tích của lớp</div><div class="pqtree">${"🌸".repeat(shown)}${"🌱".repeat(GOAL-shown)}</div>
    <p style="margin:6px 0 0">Lớp đã có <b>${f}</b>/${GOAL} bông hoa ${f>=GOAL?"🎉 <b>Cả lớp đạt mốc!</b> Cả lớp được thưởng 10 phút chơi trò chơi tập thể!":"– đủ "+GOAL+" bông cả lớp được 10 phút chơi trò chơi tập thể 🎉"}</p><small style="color:#868e96">Mỗi 10 điểm thi đua của các bạn trong lớp = 1 bông hoa.</small></div>`}
  function page(){check(true);const L=list().slice().sort((a,b)=>b.at-a.at),h=hs()||{};
   app.innerHTML=topBar("🎁 Phiếu thưởng của con","home()")+`
@@ -394,7 +411,13 @@ const PQ=(()=>{
   ${tree()}`;scrollTo(0,0)}
  const css=`<style>#pqBox{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:999;padding:14px}#pqBox.show{display:flex}
  .pqc{max-width:420px;width:100%;border-radius:26px;border:6px dashed;padding:18px 16px;text-align:center;box-shadow:0 12px 40px #0006;font-family:inherit;max-height:94vh;overflow:auto}
- .pqh{font-size:24px;font-weight:900;letter-spacing:.5px}.pqs{font-size:13px;color:#495057;margin:4px 0 10px}.pqn{font-size:19px;line-height:1.5}.pqa{background:#fff;border-radius:16px;padding:10px;margin:10px 0;font-size:17px;font-weight:800}
+ .pqc{position:relative;border:6px solid var(--pc);outline:4px dashed #fff;outline-offset:-14px}
+ .pqst{position:absolute;font-size:26px;animation:pqtw 1.6s ease-in-out infinite}.pqst.s1{left:12px;top:10px}.pqst.s2{right:14px;top:12px;animation-delay:.4s}.pqst.s3{left:14px;bottom:12px;animation-delay:.8s}.pqst.s4{right:12px;bottom:10px;animation-delay:1.2s}
+ @keyframes pqtw{0%,100%{transform:scale(1) rotate(0)}50%{transform:scale(1.35) rotate(15deg)}}
+ .pqmedal{margin-top:-4px;animation:pqbob 2s ease-in-out infinite}@keyframes pqbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+ .pqribbon{position:relative;display:inline-block;background:var(--pc);color:#fff;font-weight:900;font-size:20px;letter-spacing:1px;padding:7px 26px;margin:2px 0 6px;border-radius:6px;box-shadow:0 4px 0 #0002}
+ .pqribbon:before,.pqribbon:after{content:"";position:absolute;top:8px;border:16px solid var(--pc);filter:brightness(.8);z-index:-1}.pqribbon:before{left:-20px;border-left-color:transparent}.pqribbon:after{right:-20px;border-right-color:transparent}
+ .pqname{font-size:28px;color:#5f3dc4;font-family:inherit;display:inline-block;margin-top:2px;text-shadow:0 2px 0 #fff}.pqs{font-size:13px;color:#495057;margin:4px 0 10px}.pqn{font-size:19px;line-height:1.5}.pqa{background:#fff;border-radius:16px;padding:10px;margin:10px 0;font-size:17px;font-weight:800}
  .pqr{font-size:15.5px;text-align:left;background:#ffffffb3;border-radius:14px;padding:8px 10px}.pqm{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin:10px 2px;flex-wrap:wrap}
  .pqcam{font-size:14px;background:#fff;border-radius:12px;padding:6px;margin-bottom:10px;color:#e8590c;font-weight:700}
  .pqtoday{background:linear-gradient(135deg,#e7f5ff,#d0ebff);border:3px solid #339af0;border-radius:18px;padding:10px 12px;margin:10px 0}.pqtoday.done{background:linear-gradient(135deg,#ebfbee,#d3f9d8);border-color:#40c057}
@@ -1043,7 +1066,7 @@ function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("sticke
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong một phần để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612302130";
+const APPV="202612302200";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 const LV_APP="Tiếng Việt";
 const LV_OLD=["nv","lt","tv","nt","ht","nc","gc","mix"];
