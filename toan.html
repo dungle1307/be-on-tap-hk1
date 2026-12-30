@@ -467,15 +467,19 @@ const PQ=(()=>{
  const QUA={1:["Cả lớp tặng 1 tràng pháo tay thật to 👏","Cả lớp hô khẩu hiệu cổ vũ tên con 📣"],
   2:["Cả lớp hát tặng con 1 bài ngắn 🎶","Ngồi cạnh bạn thân trong 1 buổi học 👫","Làm \"cô giáo nhỏ\" phát vở, phát phiếu 1 ngày 📚","Chọn bài hát khởi động đầu giờ 🎵","Chọn trò chơi trong giờ sinh hoạt lớp 🎲","Đứng đầu hàng khi xếp hàng 1 ngày 🚶","Ôm gấu bông của lớp trong 1 buổi học 🧸","Nhận 1 lời khen viết tay của cô dán vào vở 💌","Nhận 1 sticker hoặc nhãn vở xinh xắn ⭐"],
   3:["Tên con lên góc \"Ngôi sao tuần này\" trên bảng lớp 🌟","Chụp ảnh cùng cô, đăng vào nhóm phụ huynh 📸","Nhận huy hiệu giấy \"Bé ôn bài giỏi\" 🏅"]};
- function goals(){const g=[];for(let i=0;i<3;i++){const s=st(i),n=i+1;
-   g.push({id:`d${i}_1`,lv:1,t:`Đề ôn tập ${n} – Đọc thành tiếng`,ok:s.d1},{id:`d${i}_2`,lv:1,t:`Đề ôn tập ${n} – Đọc hiểu và Viết`,ok:s.d2},{id:`d${i}_3`,lv:1,t:`Đề ôn tập ${n} – Toán`,ok:s.d3},{id:`d${i}`,lv:2,t:`Hoàn thành trọn Đề ôn tập ${n} (Đọc, Viết, Toán)`,ok:s.d1&&s.d2&&s.d3})}
-  const m=mixT();
-  g.push({id:"mix3",lv:2,t:"Làm được 3 đề trộn",ok:m>=3},{id:"all3",lv:3,t:"Hoàn thành cả 3 Đề ôn tập",ok:[0,1,2].every(i=>nDone(i)===3)},{id:"mix10",lv:3,t:"Làm được 10 đề trộn",ok:m>=10});return g}
+ /* Cả đợt ôn chỉ có 4 phiếu: 3 Phiếu Ngôi sao (mỗi ngày kiểm tra 1 phiếu: đủ 3 đề, đề nào cũng từ 8 điểm) + 1 Phiếu Siêu sao */
+ const DAT=8,F1=n=>String(Math.round(n*10)/10).replace(".",",");
+ function diem(i,d){if(d===2){const b=(toS().best||{})[i];return b==null?null:b}const s=(tvS().sc||{})[i]||{},ks=d?D2:D1;if(!ks.every(k=>s[k]!=null))return null;return ks.reduce((a,k)=>a+s[k],0)/(d?13:7)*10}
+ const datNgay=d=>[0,1,2].every(i=>{const x=diem(i,d);return x!=null&&x>=DAT-1e-9});
+ const mrXong=d=>d===2?((toS().best||{})[3]||0)>=DAT:((tvS().ext||{})[d]||0)>0;
+ const NEWID=["n1","n2","n3","sieu"];
+ function goals(){const g=[0,1,2].map(d=>({id:"n"+(d+1),lv:2,t:PART[d].replace(/^\S+ /,"")+": đủ 3 đề, đề nào cũng từ 8 điểm",ok:datNgay(d)}));
+  g.push({id:"sieu",lv:3,t:"Đạt cả 3 Phiếu Ngôi sao và làm xong phần Mở rộng của cả 3 ngày",ok:[0,1,2].every(d=>datNgay(d)&&mrXong(d))});return g}
  const list=()=>{try{return JSON.parse(localStorage.getItem(sKey("phieu"))||"[]")}catch(e){return[]}};
  const put=L=>{try{localStorage.setItem(sKey("phieu"),JSON.stringify(L))}catch(e){}};
  function code(id){const h=hs()||{};let x=7;for(const c of (h.ten||"")+"|"+(h.lop||"")+"|"+id)x=(x*31+c.charCodeAt(0))%1048573;const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";for(let k=0;k<4;k++){x=(x*1103515245+12345)%2147483648;s+=A[Math.floor(x/65536)%32]}return "PT-"+s}
  /* 🎁 Quà may mắn (hiện vật): thỉnh thoảng mới có – mỗi bạn tối đa 1 quà/tuần */
- const LUCKY=["🧽 một cục tẩy","✏️ một cây viết","📏 một cây thước"],LP={1:.04,2:.08,3:.15};
+ const LUCKY=["🧽 một cục tẩy","✏️ một cây viết","📏 một cây thước"],LP={1:0,2:.08,3:.15};
  const wk=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
  function lucky(L,p){const w=wk(Date.now());if(L.some(x=>x.qua&&wk(x.at)===w))return;if(Math.random()<(LP[p.lv]||0))p.qua=LUCKY[Math.random()*LUCKY.length|0]}
  function check(quiet){if(!hs())return[];const L=list(),have=new Set(L.map(x=>x.id)),nw=[];
@@ -491,9 +495,9 @@ const PQ=(()=>{
    <div class="pqn">Tặng bạn<br><b class="pqname">${PE(h.ten||"")}</b></div>
    <div class="pqa">✅ ${PE(p.t)}</div>
    <div class="pqr"><b>🎁 Phần thưởng:</b> ${L.r}</div>
-   ${p.qua?`<div class="pqluck"><div class="pqlg">🎁</div><b>🍀 MAY MẮN QUÁ! 🍀</b><div>Con trúng thêm <b>${p.qua}</b>!</div><small>Đưa phiếu này cho cô giáo để nhận quà nhé.</small></div>`:""}
+   ${p.qua?`<div class="pqluck"><div class="pqlg">🎁</div><b>🍀 MAY MẮN QUÁ! 🍀</b><div>Con trúng thêm <b>${p.qua}</b>!</div><small>Cô giáo sẽ trao quà cho con trên lớp.</small></div>`:""}
    <div class="pqm"><span>🕒 ${fmt(p.at)}</span><span>Mã phiếu: <b>${p.code}</b></span></div>
-   <div class="pqcam">📸 Bố mẹ chụp màn hình phiếu này gửi cô giáo để con nhận thưởng nhé!</div>
+   <div class="pqcam">✅ Phiếu được tự gửi đến bảng theo dõi của cô giáo khi máy có mạng. Bố mẹ không cần chụp màn hình.</div>
    <div class="btns" style="justify-content:center"><button class="btn" onclick="document.getElementById('pqBox').className='';PQ.page()">🎁 Xem Hộp quà</button><button class="btn o" onclick="document.getElementById('pqBox').className=''">Đóng</button></div>
    ${more>1?`<small style="display:block;margin-top:6px">Con vừa nhận ${more} phiếu – xem tất cả trong 🎁 Phiếu thưởng</small>`:""}</div>`;
   m.className="show";try{confetti();setTimeout(confetti,500)}catch(e){}}
@@ -526,17 +530,21 @@ const PQ=(()=>{
   return `<div class="box"><div class="pqsec">🌳 Cây thành tích của lớp</div><div class="pqtree">${"🌸".repeat(shown)}${"🌱".repeat(GOAL-shown)}</div>
    <p style="margin:6px 0 0">Lớp đã có <b>${f}</b>/${GOAL} bông hoa ${f>=GOAL?"🎉 <b>Cả lớp đạt mốc!</b> Cả lớp được thưởng 10 phút chơi trò chơi tập thể!":"– đủ "+GOAL+" bông cả lớp được 10 phút chơi trò chơi tập thể 🎉"}</p><small style="color:#868e96">Mỗi 10 điểm thi đua của các bạn trong lớp = 1 bông hoa.</small></div>`}
  function page(){check(true);const L=list().slice().sort((a,b)=>b.at-a.at),h=hs()||{};
+  const M=L.filter(x=>NEWID.includes(x.id)),C=L.filter(x=>!NEWID.includes(x.id)),has=id=>M.some(x=>x.id===id);
+  const item=p=>`<button class="pqitem" onclick="PQ.show('${p.id}')"><span>${p.qua?"🍀":LVL[p.lv].e}</span><span><b>${LVL[p.lv].n}${p.qua?" + 🎁 "+p.qua:""}</b><small>${PE(p.t)} · ${fmt(p.at)}</small></span><span>›</span></button>`;
+  const cell=(i,d)=>{const x=diem(i,d),ok=x!=null&&x>=DAT-1e-9;return `<span class="pqchip${ok?" ok":""}">Đề ${i+1}: ${x==null?"chưa có điểm":F1(x)+(ok?" ✅":" 🔁")}</span>`};
   app.innerHTML=topBar("🎁 Phiếu thưởng của con","home()")+`
-  <div class="box" style="text-align:center;background:linear-gradient(135deg,#ffe066,#ff922b);color:#fff"><div style="font-size:54px">🎁</div><div class="fun" style="font-size:22px">${PE(h.ten||"Con")} có ${L.length} phiếu thưởng</div>
-   <div>🌱 ${L.filter(x=>x.lv===1).length} · ⭐ ${L.filter(x=>x.lv===2).length} · 🏆 ${L.filter(x=>x.lv===3).length}</div></div>
-  <div class="box"><div class="pqsec">📋 Tiến độ ôn tập</div>${[0,1,2].map(i=>`<div class="pqrow"><b>Đề ôn tập ${i+1}</b><span>${chips(i)}</span></div>`).join("")}
-   <div class="pqrow"><b>🎲 Đề trộn đã làm</b><span>${mixT()} đề ${mixT()<3?"(3 đề → ⭐)":mixT()<10?"(10 đề → 🏆)":"🏆"}</span></div>
-   ${todayBox()}</div>
-  <div class="box"><div class="pqsec">🧾 Phiếu đã nhận <small>(bấm để mở lại và chụp màn hình)</small></div>${L.length?L.map(p=>`<button class="pqitem" onclick="PQ.show('${p.id}')"><span>${p.qua?"🍀":LVL[p.lv].e}</span><span><b>${LVL[p.lv].n}${p.qua?" + 🎁 "+p.qua:""}</b><small>${PE(p.t)} · ${fmt(p.at)}</small></span><span>›</span></button>`).join(""):`<p>Con chưa có phiếu nào. Làm xong 1 ngày ôn tập là có ngay 🌱 Phiếu Chăm chỉ!</p>`}</div>
-  <div class="box"><div class="pqsec">🎁 Hộp quà đặc quyền</div>
-   ${[1,2,3].map(lv=>`<div class="pqbox" style="background:${LVL[lv].bg}"><b style="color:${LVL[lv].c}">${LVL[lv].e} ${LVL[lv].n}</b><small>${lv===1?"Xong 1 ngày ôn tập của 1 đề":lv===2?"Xong trọn 1 Đề ôn tập, hoặc 3 đề trộn":"Xong cả 3 Đề ôn tập, hoặc 10 đề trộn"}</small><ul>${QUA[lv].map(q=>`<li>${q}</li>`).join("")}</ul>${lv===3?"<small>+ được chọn thêm 1 quà của ⭐ Phiếu Ngôi sao</small>":""}</div>`).join("")}
-   <div class="pqbox" style="background:linear-gradient(135deg,#e6fcf5,#c3fae8)"><b style="color:#087f5b">🍀 Quà may mắn</b><small>Thỉnh thoảng, khi nhận phiếu, con có thể trúng thêm 1 món quà nhỏ (mỗi tuần nhiều nhất 1 lần)</small><ul><li>🧽 Một cục tẩy</li><li>✏️ Một cây viết</li><li>📏 Một cây thước</li></ul></div>
-   <p class="tip">Phần thưởng do cô giáo trao trên lớp khi con đưa phiếu (ảnh chụp màn hình).</p></div>
+  <div class="box" style="text-align:center;background:linear-gradient(135deg,#ffe066,#ffa94d);color:#2b2350"><div style="font-size:54px">🎁</div><div class="fun" style="font-size:22px">${PE(h.ten||"Con")} đạt ${M.length}/4 phiếu thưởng</div><div>⭐ ${M.filter(x=>x.lv===2).length}/3 Ngôi sao · 🏆 ${has("sieu")?1:0}/1 Siêu sao</div></div>
+  <div class="box"><div class="pqsec">⭐ Phiếu Ngôi sao</div><p class="tip">Mỗi ngày kiểm tra có 1 phiếu. Con làm đủ 3 đề, đề nào cũng từ 8 điểm (thang 10) thì đạt. Đề nào có dấu 🔁, con luyện lại để lên điểm nhé.</p>
+   ${[0,1,2].map(d=>`<div class="pqrow"><b>${has("n"+(d+1))?"⭐":"☆"} ${PART[d]}</b><span>${[0,1,2].map(i=>cell(i,d)).join("")}</span></div>`).join("")}</div>
+  <div class="box"><div class="pqsec">🏆 Phiếu Siêu sao</div><p class="tip">Con đạt cả 3 Phiếu Ngôi sao và làm xong phần Mở rộng của cả 3 ngày (Đề trộn Toán từ 8 điểm).</p>
+   ${[0,1,2].map(d=>`<span class="pqchip${mrXong(d)?" ok":""}">${mrXong(d)?"✅":"⬜"} Mở rộng ${PART[d]}</span>`).join("")}</div>
+  ${M.length?`<div class="box"><div class="pqsec">🧾 Phiếu con đã đạt</div>${M.map(item).join("")}</div>`:""}
+  ${C.length?`<details class="box"><summary style="font-weight:700;cursor:pointer;min-height:44px">Phiếu nhận trước đây (${C.length})</summary>${C.map(item).join("")}</details>`:""}
+  <div class="box"><div class="pqsec">🎁 Hộp quà</div>
+   ${[2,3].map(lv=>`<div class="pqbox" style="background:${LVL[lv].bg};color:#2b2350"><b style="color:${LVL[lv].c}">${LVL[lv].e} ${LVL[lv].n}</b><small>${lv===2?"Con chọn 1 quà":"Con chọn 1 quà ở đây và 1 quà của Phiếu Ngôi sao"}</small><ul>${QUA[lv].map(q=>`<li>${q}</li>`).join("")}</ul></div>`).join("")}
+   <p class="tip">🍀 Khi nhận phiếu, thỉnh thoảng con trúng thêm cục tẩy, cây viết hoặc cây thước.</p>
+   <p class="tip"><b>Bố mẹ không cần chụp màn hình.</b> Phiếu được tự gửi đến bảng theo dõi của cô giáo khi máy có mạng. Cô trao thưởng trên lớp.</p></div>
   ${tree()}`;scrollTo(0,0)}
  const css=`<style>#pqBox{position:fixed;inset:0;background:#0008;display:none;align-items:center;justify-content:center;z-index:999;padding:14px}#pqBox.show{display:flex}
  .pqc{max-width:420px;width:100%;border-radius:26px;border:6px dashed;padding:18px 16px;text-align:center;box-shadow:0 12px 40px #0006;font-family:inherit;max-height:94vh;overflow:auto}
@@ -634,14 +642,14 @@ function giveSticker(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("st
  let b=document.getElementById("stk");if(!b){b=document.createElement("div");b.id="stk";document.body.appendChild(b)}
  b.innerHTML=`<div class="sk">${s}</div><div class="st">Con nhận được sticker mới!</div>`;b.className="show";clearTimeout(b._h);b._h=setTimeout(()=>b.className="",2200);return s}
 function stickerShelf(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("stickers"))||"[]")}catch(e){}
- return `<div class="shelf"><div class="fun" style="font-size:20px">🎁 Bộ sưu tập sticker của con (${st.length})</div><div class="sh">${st.length?st.map(s=>`<span>${s}</span>`).join(""):'<small style="color:var(--muted)">Làm xong một phần để nhận sticker nhé!</small>'}</div></div>`}
+ return `<div class="shelf"><div class="fun" style="font-size:20px">🎁 Bộ sưu tập sticker của con (${st.length})</div><div class="sh">${st.length?st.map(s=>`<span>${s}</span>`).join(""):'<small style="color:var(--muted)">Làm xong trọn phần của một đề để nhận sticker nhé!</small>'}</div></div>`}
 document.addEventListener("click",e=>{if(e.target.closest("button,a")&&!e.target.closest(".fxb"))FX.tap()},true);
 
 const _st=star;star=function(n){FX.star();_st(n)};
 const _to=toast;toast=function(m,b){if(b){FX.bad();buddy(false)}_to(m,b)};
 const _dn=done;done=function(){FX.ok();buddy(true);_dn()};
-const _fn=finish;finish=function(){_fn();setTimeout(()=>{FX.win();giveSticker()},1000)};
-const _dr=drawRace;drawRace=function(){_dr();if(R&&R.n>=10){FX.win();setTimeout(giveSticker,900)}};
+const _fn=finish;finish=function(){const moi=G.mode!=="v"&&G.d<3&&S.best[G.d]==null;_fn();setTimeout(()=>{FX.win();if(moi)giveSticker()},1000)};
+const _dr=drawRace;drawRace=function(){_dr();if(R&&R.n>=10){FX.win()}};
 /* ===== Ghi kết quả về Google Biểu mẫu của cô giáo ===== */
 const TRACK={url:"https://docs.google.com/forms/d/e/1FAIpQLSeuBRD6WkImQX9uinlhg_OWMogSuJLncL8xDj3FZwaziluDFA/formResponse",e:{ten:"entry.614417274",lop:"entry.362049351",bai:"entry.1032178498",kq:"entry.1449386971",luu:"entry.914249351"}}; /* Google Biểu mẫu "Theo dõi ôn tập lớp 1" */
 const LOPS=["1A1","1A2","1A3","1A4","1A5"];
@@ -785,7 +793,7 @@ const MG=(()=>{
   const st=g.ok>=9?3:g.ok>=7?2:g.ok>=5?1:0;
   app.innerHTML=topBar(`${x.ic} ${x.t}`,"MG.hub()")+`<div class="box cert"><div class="tro">${st===3?"🏆":st===2?"🥈":st===1?"🥉":"🌱"}</div><div class="fun" style="font-size:24px">Con làm đúng ngay</div><div class="sc">${g.ok}/10</div><div class="stars3">${"⭐".repeat(st)}${"☆".repeat(3-st)}</div>
   <div class="btns"><button class="btn" onclick="MG.start('${g.k}')">🔁 Chơi lại</button><button class="btn p" onclick="MG.hub()">🎮 Trò khác</button></div></div>`;
-  setTimeout(()=>{try{FX.win();FX.clap();voice(END_VOICE[Math.random()*END_VOICE.length|0]);giveSticker()}catch(e){}},500);scrollTo(0,0)}
+  setTimeout(()=>{try{FX.win();FX.clap();voice(END_VOICE[Math.random()*END_VOICE.length|0])}catch(e){}},500);scrollTo(0,0)}
  return{hub,start,pick,xep,shape,cur:()=>g.r}})();
 
 const SR_UNIT="phép tính",SR_GO=()=>raceOn();
@@ -902,9 +910,9 @@ function todaySec(){const c=SR.card();return c?`<div class="sec">📅 Hôm nay</
 function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("stickers"))||"[]")}catch(e){}
  const h=hs()||{},n=histAll().filter(x=>x.ten===h.ten&&x.lop===h.lop).length;
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
- ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong một phần để nhận sticker nhé!</div>`}</div>`}
+ ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong trọn phần của một đề để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612302300";
+const APPV="202612302330";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 let EXT_ON=false;
 const LOIHAY=["💝 Biết chia sẻ với bạn, con thật đáng yêu!","💝 Cẩn thận từng phép tính, con sẽ đúng hết.","💝 Sai thì làm lại, con sẽ tiến bộ mỗi ngày.","💝 Học Toán giúp con đếm đồ dùng giúp mẹ.","💝 Kiên trì một chút, con sẽ giỏi hơn!","💝 Giúp đỡ bạn học cùng tiến bộ nhé con."];
