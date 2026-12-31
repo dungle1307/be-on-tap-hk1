@@ -1148,7 +1148,7 @@ function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("sticke
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong trọn phần của một đề để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612310800";
+const APPV="202612311020";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 const LV_APP="Tiếng Việt";
 const LV_OLD=["nv","lt","tv","nt","ht","nc","gc","mix"];
@@ -1328,7 +1328,7 @@ const NG=(()=>{
  async function start(m){stop();st={m,n:0,ok:0,first:true,q:null,lock:false,base:0,hold:0,dir:0,armed:true,cam:false,raf:0,stream:null,lm:null,lastT:0,alive:true};
   app.innerHTML=topBar("🙆 "+MODES.find(x=>x.k===m).t,"NG.hub()")+css+`
   <div class="box ngfull" style="text-align:center"><div id="ngq" class="fun" style="min-height:30px"></div>
-   <div class="btns" style="margin:6px 0"><button class="btn spk" onclick="NG.again()">🔊 Nghe lại</button><button class="btn o" onclick="NG.peek()">👀 Bố mẹ xem</button><button class="btn p ngfs" onclick="NG.full()">⛶ Toàn màn hình</button></div>
+   <div class="btns" style="margin:6px 0"><button class="btn spk" onclick="NG.again()">🔊 Nghe lại</button><button class="btn o" onclick="NG.peek()">👀 Bố mẹ xem</button><button class="btn" id="ngcamb" style="display:none;background:#0ca678" onclick="NG.doiCam()">📷 Đổi camera</button><button class="btn p ngfs" onclick="NG.full()">⛶ Toàn màn hình</button></div>
    <div id="ngpeek" class="hint"></div>
    <div class="ngw"><div class="ngc" id="ngL" onclick="NG.pick(-1)"><div class="ar">⬅️ TRÁI</div><div class="w" id="ngLw"></div></div>
     <div class="ngcam"><video id="ngv" playsinline muted></video><div class="ngmsg" id="ngmsg">Đang mở camera…</div></div>
@@ -1356,12 +1356,31 @@ const NG=(()=>{
   <div class="fun" style="font-size:26px">Con đúng ${r}/10 câu ngay lần đầu!</div><p>${up?"🎉 Con đã mở chặng mới: <b>"+MODES.find(x=>x.k===PATH[pi+1]).t+"</b>!":pi>=0&&r<7?"Con cần đúng 7/10 câu để qua chặng này. Chơi lại nhé!":r>=8?"Con giỏi lắm!":"Chơi lại để giỏi hơn nhé!"}</p>
   <div class="btns">${pi>=0&&pi+1<PATH.length&&(S.ngLv||0)>pi?`<button class="btn b" onclick="NG.start('${PATH[pi+1]}')">➡️ Chặng tiếp: ${MODES.find(x=>x.k===PATH[pi+1]).t}</button>`:""}<button class="btn" onclick="NG.start('${m}')">🔁 Chơi lại</button><button class="btn" style="background:#fb5607" onclick="mix()">🎲 Làm Đề trộn</button><button class="btn o" onclick="NG.hub()">🎮 Chọn trò khác</button><button class="btn p" onclick="home()">🏠 Trang chính</button></div></div>`}
  function msg(t){const e=$("#ngmsg");if(e)e.textContent=t}
+ /* chọn camera: ưu tiên camera cô/con đã chọn → camera thật phía trước → camera sau → camera ảo (DroidCam, OBS…) để cuối */
+ const AO=/droidcam|virtual|obs|manycam|iriun|epoccam|snap camera|xsplit|ivcam|camo|e2esoft|ảo/i,SAU=/back|rear|environment|mặt sau|phía sau/i;
+ const camId=v=>{try{if(v!==undefined)localStorage.setItem("ngCam",v);return localStorage.getItem("ngCam")||""}catch(e){return""}};
+ const tat=x=>x&&x.getTracks().forEach(t=>t.stop());
+ const moCam=id=>navigator.mediaDevices.getUserMedia({video:{...(id?{deviceId:{exact:id}}:{facingMode:"user"}),width:{ideal:640},height:{ideal:480}},audio:false});
+ async function dsCam(){try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput"&&d.deviceId)}catch(e){return[]}}
+ async function chonCam(muon){let first=null,loi=null;let L=await dsCam();
+  if(!L.length||!L.some(d=>d.label)){try{first=await moCam()}catch(e){loi=e;if(e.name==="NotAllowedError")throw e}L=await dsCam()}
+  const pref=muon||camId(),hang=d=>d.deviceId===pref?-1:AO.test(d.label)?2:SAU.test(d.label)?1:0;
+  L=L.map((d,k)=>[d,k]).sort((a,b)=>hang(a[0])-hang(b[0])||a[1]-b[1]).map(x=>x[0]);
+  const btn=$("#ngcamb");if(btn)btn.style.display=L.length>1?"":"none";
+  if(first){const id=(first.getVideoTracks()[0].getSettings()||{}).deviceId,c=L.find(d=>d.deviceId===id);if(!L.length||!c||hang(c)<=hang(L[0]))return{x:first,c};tat(first)}
+  for(const d of L){try{return{x:await moCam(d.deviceId),c:d}}catch(e){loi=e;if(e.name==="NotAllowedError")throw e}}
+  throw loi||new Error("NotFound")}
+ const loiCam=e=>msg(e&&e.name==="NotAllowedError"?"Camera đang bị chặn. Cô bấm biểu tượng camera cạnh địa chỉ web, chọn Cho phép rồi tải lại trang. Con vẫn bấm để chọn được nhé.":e&&/NotReadable|Abort/.test(e.name)?"Camera đang được phần mềm khác dùng. Cô tắt phần mềm đó rồi bấm Đổi camera. Con vẫn bấm để chọn được nhé.":"Không tìm thấy camera. Con bấm để chọn nhé.");
+ async function gan(s,muon){let r;try{r=await chonCam(muon)}catch(e){loiCam(e);return false}
+  if(st!==s||!s.alive){tat(r.x);return false}
+  s.stream=r.x;s.camd=r.c||null;s.ao=!!(r.c&&AO.test(r.c.label));const v=$("#ngv");v.srcObject=r.x;try{await v.play()}catch(e){}return true}
+ async function doiCam(){const s=st;if(!s||s.doi)return;s.doi=true;try{const L=await dsCam(),k=L.findIndex(d=>s.camd&&d.deviceId===s.camd.deviceId),d=L[(k+1)%L.length];if(!d)return;
+   tat(s.stream);s.stream=null;msg("Đang đổi camera…");camId(d.deviceId);const ok=await gan(s,d.deviceId);if(!ok||st!==s)return;toast("📷 "+((s.camd&&s.camd.label)||"Đã đổi camera").replace(/\s*\([0-9a-f:]+\)$/i,""));if(!s.cam)await nhan(s)}finally{s.doi=false}}
  async function cam(){const s=st;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){msg("Máy không mở được camera – con bấm để chọn nhé");return}
-  try{s.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false})}
-  catch(e){msg("Chưa cho phép camera – con bấm để chọn nhé");return}
-  if(st!==s){s.stream.getTracks().forEach(t=>t.stop());return}
-  const v=$("#ngv");v.srcObject=s.stream;try{await v.play()}catch(e){}
+  if(await gan(s))await nhan(s)}
+ async function nhan(s){if(s.nhan)return;s.nhan=true;try{await nhan2(s)}finally{s.nhan=false}}
+ async function nhan2(s){
   msg("Đang tải bộ nhận diện khuôn mặt…");
   try{if(!NG._lm){const V=await import(CDN+"/vision_bundle.mjs");const fs=await V.FilesetResolver.forVisionTasks(CDN+"/wasm");
     const mk=d=>V.FaceLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:"VIDEO",numFaces:1});
@@ -1371,7 +1390,7 @@ const NG=(()=>{
  function loop(){const s=st;if(!s||!s.alive)return;const v=$("#ngv");if(!v){stop();return}
   s.raf=requestAnimationFrame(loop);const t=performance.now();if(t-s.lastT<60||v.readyState<2)return;s.lastT=t;
   let res;try{res=NG._lm.detectForVideo(v,t)}catch(e){return}
-  const f=res&&res.faceLandmarks&&res.faceLandmarks[0];if(!f){msg("Con đứng vào giữa khung hình nhé");s.hold=0;draw(0,0);return}
+  const f=res&&res.faceLandmarks&&res.faceLandmarks[0];if(!f){msg(s.ao?"Máy đang dùng camera ảo ("+s.camd.label.replace(/\s*\([0-9a-f:]+\)$/i,"")+"). Cô bấm 📷 Đổi camera nhé.":"Con đứng vào giữa khung hình nhé");s.hold=0;draw(0,0);return}
   let a=f[33],b=f[263];if(b.x<a.x)[a,b]=[b,a];feed(Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI,t)}
  /* góc nghiêng (độ): dương = nghiêng sang trái của con (bên trái màn hình) */
  function feed(roll,t){const s=st;if(!s)return;const r=roll-s.base;
@@ -1382,7 +1401,7 @@ const NG=(()=>{
   const d=$("#ngdot");if(d)d.style.left=(50-Math.max(-45,Math.min(45,r)))+"%"}
  function draw(dir,p){const f=$("#ngfill");if(!f)return;f.style.width=(p*50)+"%";f.style.left=dir<0?(50-p*50)+"%":"50%"}
  function stop(){window.removeEventListener("keydown",onKey);try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}if(!st)return;st.alive=false;cancelAnimationFrame(st.raf);if(st.stream)st.stream.getTracks().forEach(t=>t.stop());st=null}
- return{hub,start,pick,stop,again:()=>st&&st.q&&speak(st.q.say,0.8),peek:()=>$("#ngpeek").classList.toggle("show"),full:()=>{try{const e=document.querySelector(".ngfull");document.fullscreenElement?document.exitFullscreen():e.requestFullscreen()}catch(x){}},_mkQ:mkQ,_feed:feed,_st:()=>st,MODES}})();
+ return{hub,start,pick,stop,doiCam,again:()=>st&&st.q&&speak(st.q.say,0.8),peek:()=>$("#ngpeek").classList.toggle("show"),full:()=>{try{const e=document.querySelector(".ngfull");document.fullscreenElement?document.exitFullscreen():e.requestFullscreen()}catch(x){}},_mkQ:mkQ,_feed:feed,_st:()=>st,MODES}})();
 /* rời trang trò chơi thì tắt camera */
 {const _h=home;home=function(){NG.stop();return _h.apply(this,arguments)}}
 if(/[#&?]ng(=|$)|#nghieng/.test(location.href))setTimeout(()=>{const m=(location.href.match(/ng=(\w+)/)||[])[1];m?NG.start(m):NG.hub()},300);
