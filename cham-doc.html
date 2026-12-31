@@ -7,6 +7,7 @@ button{font:inherit;border:0;border-radius:12px;padding:10px 14px;cursor:pointer
 button.p{background:#5f3dc4;color:#fff}button.g{background:#2f9e44;color:#fff}button.r{background:#fff;color:#c92a2a;border:1.5px solid #ffc9c9}
 input,textarea{font:inherit;width:100%;padding:10px 12px;border:1.5px solid #dee2e6;border-radius:12px}
 .hide{display:none!important}
+.tools{display:flex;gap:6px;overflow-x:auto;padding:8px 12px;background:#faf9ff;border-bottom:1px solid #eee;position:sticky;top:58px;z-index:4}.tools button{white-space:nowrap;font-size:14px;padding:7px 12px;background:#fff;border:1.5px solid #e5dbff;color:#5f3dc4}
 /* đăng nhập */
 #login{min-height:100vh;display:grid;place-items:center;padding:20px}
 .lg{background:#fff;border-radius:22px;padding:28px 24px;max-width:360px;width:100%;text-align:center;box-shadow:0 10px 30px #0000000f}
@@ -51,21 +52,23 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px
 <div id="app" class="hide">
 <header><b>🗣️ Chấm đọc thành tiếng – Đề 2<small>Lớp 1A4 · 05/01/2027</small></b>
 <nav><button data-v="cham" class="on" onclick="tab('cham')">✍️ Chấm</button><button data-v="tong" onclick="tab('tong')">📊 Tổng hợp</button><button data-v="ds" onclick="tab('ds')">👥 Danh sách</button><button title="Khóa" onclick="lockNow()">🔒</button></nav></header>
+<div class="tools"><button onclick="xlsx()">📗 Xuất Excel</button><button onclick="backup()">💾 Lưu bản sao</button><button onclick="document.getElementById('rf').click()">📂 Mở bản sao</button><button onclick="tab('ds')">🔄 Làm lại</button><input type="file" id="rf" accept=".json" class="hide" onchange="restore(this)"></div>
 <main>
 <section id="cham"><div class="card"><h2>Chọn học sinh lên đọc</h2><div class="names" id="names"></div></div><div class="card" id="cur"></div></section>
 <section id="tong" class="hide"><div class="card"><div class="kpi" id="kpi"></div><button class="g" style="margin-bottom:12px;font-size:16px;padding:12px 18px" onclick="xlsx()">📗 Tải file Excel</button><div style="overflow:auto"><table id="tbl"></table></div></div></section>
 <section id="ds" class="hide"><div class="card"><h2>Danh sách lớp (mỗi dòng 1 em)</h2><textarea id="paste" rows="8" placeholder="Nguyễn Văn A&#10;Trần Thị B"></textarea>
 <div class="opts"><button class="p" style="flex:0 1 auto" onclick="addList()">➕ Thêm vào lớp</button></div><div id="dsl" style="margin-top:10px"></div>
-<div class="opts" style="margin-top:14px"><button class="r" style="flex:0 1 auto" onclick="wipe()">🗑️ Xóa toàn bộ dữ liệu</button></div></div></section>
+<h2 style="margin-top:18px">🔄 Làm lại</h2><div class="opts"><button onclick="clearScores()"><b>🧹 Xóa điểm, giữ danh sách</b>Chấm lại cả lớp từ đầu</button><button onclick="reloadDS()"><b>📋 Nạp lại danh sách 25 em</b>Xóa danh sách và điểm hiện có</button><button class="r" onclick="wipe()"><b>🗑️ Xóa toàn bộ</b>Danh sách và điểm</button></div>
+<p class="sub">💡 Trước khi làm lại, cô nên bấm <b>💾 Lưu bản sao</b> hoặc <b>📗 Xuất Excel</b> để giữ kết quả cũ.</p></div></section>
 </main></div>
 <script>
 const BLOB={"s":"zXpi5n0wssEn6yoX+DCYDA==","i":"zNrAvm1+UlmteUFM","c":"lgFvQ806dHNaMYVzu1voSDtFo+DgqMhfz/MRvq0f9n8C6F5MuWKl4RkdNxFi6Z7aQ/Eje2C1K0Tbcp7GzQhoBSTa94fAMb2DdpheBLXwZKO4WOK+xxtKpH067DG8DHxELB46jbKgjfUiDhhuo3KPsjqg53SC+g6UPSYz+TcdJRrH945mPTpmx+4V+X18cRd+V82OC4TXZKpZIwYMjVhtO8oZAoER+vRJh8rEkX1I1xSp9e/x/Ifn5JNOyQVfq0rSHlrWQUKFqjryXOzl2vMkGRb4m75sXaHyd/Y2gxjVtQGg9YQaC9tm2FJ6Kh9jSJNH5ibiACi0R1Ix6DDL95RK2UPE8nDwbeC8cHbohCata52h25SSTUOu68hS2Tg1gxSmdC0oIgcKVeRr6i9uKZomaCw8N8HhT2+LYyts9bVUuxmVBd3/lU94gHFOXt1U08nQamTIHeL6V4YzWXgsjWf4TdxTffhQjRHP3D0N+4TIQjTyrL7QyTzOzbaEsQJfxI4Ia9vNiqsHNE3vi37GXJSXNcXoAuDJMFyCLzZlVmjiGRS1DjnFhz5cZ/yOMhb/8SLyjp8HtfREZGbE+nGbx+pr47SDpKvQYaJlIfEf26dcwuFrP27qS/Dt/DMrGB7n9o3AowcYo8v1t/KE07dnEJOlBeSoXX0kNy44m4/ob2u0kqb+BXMEYMgK27alwzdHOY0WHIEg7gHCAv+lb7a9WWz2UTaLFfutYnesOniFEmvnEkhVGYMt8qfPfne8QkFpUV1tQqNxI9aWJ60YxE/umQ+DONit4PMe2NmABzgx35zij92gZ6Kub2ogR2J1E06TwqIl601lrC+DpwsPd1YJ33OYS4lUAKUJamhi0yh3hGEY4P/j+1wfOdP9wOkuCFMCy3O+u++RXdVmbGAXNskmH4r0WzUUv5wfnydeY5wZhKZs7BzJdnR2iBgaireVn80U3LIzAOOVkjEyBM+o5UjjfZZ3Sb0sV85CGm9erAWiN5oHlP/YQ1GrJx0VnX7xZdC0m0EpI26LpG1F5GvjrLUotXNMov0jl0whz5BIKSJs3iOER2fgKT/ZNt44D7jkvh3V7Cak1jeauWn+RFfz6kzjiElXBeW3zL0El26zCgKxRxP6h1zVpB1Vff5wzoLatZFSrjICU462mCYwXjH+UCafkTuu0CSROcv3LIDxDjpD8O1DaODNNSP686VTirM="};
-let VAN=[],TU=[],DOAN={t:"",s:""},WORDS=[];
+let VAN=[],TU=[],DOAN={t:"",s:""},WORDS=[],DSDEF=[];
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"})[c]),f=x=>x==null?"":String(Math.round(x*100)/100).replace(".",",");
 const KEY="chamDTT_De2_v3";let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}D=D||{hs:[],cur:-1};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
 async function unlock(pw){const b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw.normalize("NFC")),"PBKDF2",false,["deriveKey"]);
  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b(BLOB.s),iterations:150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
- const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b(BLOB.i)},key,b(BLOB.c))));VAN=o.VAN;TU=o.TU;DOAN=o.DOAN;WORDS=DOAN.s.split(" ");if(!D.hs.length&&o.DS){D.hs=o.DS.map(blank);save()}}
+ const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b(BLOB.i)},key,b(BLOB.c))));VAN=o.VAN;TU=o.TU;DOAN=o.DOAN;WORDS=DOAN.s.split(" ");DSDEF=o.DS||[];if(!D.hs.length&&o.DS){D.hs=o.DS.map(blank);save()}}
 async function go(p){const pw=p||$("#pw").value;$("#pwmsg").textContent=p?"":"Đang mở…";try{await unlock(pw);try{sessionStorage.setItem("chamPW",pw)}catch(e){}$("#login").classList.add("hide");$("#app").classList.remove("hide");render()}catch(e){$("#pwmsg").textContent=p?"":"Sai mật khẩu, cô thử lại nhé."}}
 function lockNow(){try{sessionStorage.removeItem("chamPW")}catch(e){}location.reload()}
 function tab(v){["cham","tong","ds"].forEach(x=>$("#"+x).classList.toggle("hide",x!==v));document.querySelectorAll("nav button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));render();scrollTo(0,0)}
@@ -114,6 +117,10 @@ function table(){if(!$("#tbl"))return;const sc=D.hs.map(tot).filter(x=>x!=null),
  $("#tbl").innerHTML="<tr>"+["STT","Họ và tên","Vần","Từ","Đoạn","Tổng /7","Đọc sai"].map(x=>`<th>${x}</th>`).join("")+"</tr>"+rows().map(r=>`<tr><td>${r[0]}</td><td class="l">${esc(r[1])}</td><td>${f(r[3])}</td><td>${f(r[5])}</td><td>${f(r[11])}</td><td><b>${f(r[12])}</b></td><td class="l" style="font-size:12.5px;color:#868e96">${esc([r[2],r[4],r[6]].filter(Boolean).join("; "))}</td></tr>`).join("")}
 function lists(){const e=$("#dsl");if(!e)return;e.innerHTML=D.hs.map((h,i)=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f1f3f5;padding:6px 0"><span>${i+1}. ${esc(h.ten)}</span><button class="r" style="padding:4px 10px" onclick="if(confirm('Xóa ${esc(h.ten)}?')){D.hs.splice(${i},1);D.cur=-1;save();render()}">Xóa</button></div>`).join("")}
 function addList(){const have=new Set(D.hs.map(h=>h.ten.toLowerCase()));$("#paste").value.split(/\n+/).map(x=>x.replace(/^\s*\d+[.)\-\s]+/,"").trim()).filter(x=>x&&!have.has(x.toLowerCase())).forEach(n=>D.hs.push(blank(n)));$("#paste").value="";save();render()}
+function clearScores(){if(!confirm("Xóa hết điểm đã chấm, giữ danh sách học sinh?"))return;D.hs=D.hs.map(h=>blank(h.ten));D.cur=-1;save();render();alert("Đã xóa điểm. Cô có thể chấm lại từ đầu.")}
+function reloadDS(){if(!confirm("Nạp lại danh sách 25 em lớp 1A4? Danh sách và điểm hiện có sẽ bị thay."))return;D={hs:DSDEF.map(blank),cur:-1};save();render();tab("cham")}
+function backup(){const d=new Date(),z=n=>String(n).padStart(2,"0");dl(new Blob([JSON.stringify({app:"chamDTT_De2",at:d.toISOString(),data:D})],{type:"application/json"}),`BAN_SAO_CHAM_DOC_${z(d.getDate())}-${z(d.getMonth()+1)}_${z(d.getHours())}h${z(d.getMinutes())}.json`)}
+function restore(inp){const f=inp.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(o.app!=="chamDTT_De2"||!o.data||!Array.isArray(o.data.hs))throw 0;if(!confirm("Mở bản sao này? Dữ liệu hiện tại sẽ được thay."))return;D=o.data;save();render();tab("cham");alert("Đã mở bản sao: "+D.hs.length+" học sinh.")}catch(e){alert("File không đúng bản sao của trang chấm.")}inp.value=""})}
 function wipe(){if(confirm("Xóa toàn bộ danh sách và điểm?")&&confirm("Chắc chắn? Không khôi phục được.")){D={hs:[],cur:-1};save();render()}}
 /* ===== Xuất Excel (.xlsx) – tự tạo, không cần mạng ===== */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
