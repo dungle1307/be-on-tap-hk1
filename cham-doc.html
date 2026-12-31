@@ -16,8 +16,18 @@ button.o{background:#f1f3f5;color:#343a40}button.g{background:#2f9e44}button.r{b
 .hs{display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border-radius:10px;cursor:pointer;border:2px solid transparent;margin:3px 0;background:#f8f9fa}
 .hs.on{border-color:#7048e8;background:#f3f0ff}.hs .sc{font-weight:800;color:#2f9e44}.hs .sc.no{color:#adb5bd;font-weight:500}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font-size:26px;font-weight:800;padding:8px 16px;border-radius:14px;background:#e7f5ff;border:3px solid #a5d8ff;cursor:pointer;user-select:none}
-.chip.bad{background:#ffe3e3;border-color:#ff8787;text-decoration:line-through;color:#c92a2a}
+.chip{position:relative;font-size:30px;font-weight:800;padding:14px 18px 10px;min-width:90px;text-align:center;border-radius:16px;background:#ebfbee;border:3px solid #8ce99a;cursor:pointer;user-select:none;color:#2b8a3e}
+.chip:before{content:"✓";position:absolute;top:-10px;right:-8px;background:#2f9e44;color:#fff;font-size:15px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
+.chip small{position:absolute;top:2px;left:8px;font-size:12px;color:#868e96;font-weight:600}
+.chip.bad{background:#ffe3e3;border-color:#ff8787;color:#c92a2a}.chip.bad:before{content:"✗";background:#e03131}
+.part{border:3px solid #e5dbff;border-radius:18px;padding:10px 12px;margin:12px 0;background:#fcfbff}.part h3{margin:0 0 8px;font-size:18px;color:#5f3dc4}
+.who{font-size:26px;font-weight:900;color:#c92a2a}
+#sheet{position:fixed;inset:0;background:#fff;z-index:50;display:none;overflow:auto;padding:24px;text-align:center}#sheet.on{display:block}
+#sheet .sv{font-size:56px;font-weight:800;display:flex;gap:40px;justify-content:center;flex-wrap:wrap;margin:10px 0 30px}
+#sheet .st{font-size:44px;font-weight:700;display:flex;gap:36px;justify-content:center;flex-wrap:wrap;margin:10px 0 30px}
+#sheet .sp{font-size:38px;line-height:1.8;max-width:900px;margin:0 auto;text-align:left}
+#sheet h3{font-size:22px;color:#868e96;margin:10px 0 0}
+.addone{display:flex;gap:6px}.addone input{font-size:17px}
 .pass{font-size:24px;line-height:2;background:#fff9db;border-radius:14px;padding:10px 12px}
 .w{cursor:pointer;padding:2px 3px;border-radius:6px}.w.bad{background:#ffc9c9;color:#c92a2a;text-decoration:line-through}
 .sum{display:flex;justify-content:space-between;align-items:center;background:#f8f9fa;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:15px}
@@ -38,9 +48,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
   <label>Giáo viên coi kiểm tra</label><input id="gvc" placeholder="Họ tên giáo viên">
  </div>
  <div class="card"><h2>👦 Danh sách học sinh</h2>
-  <div class="hint">Dán danh sách (mỗi dòng 1 tên) rồi bấm Thêm.</div>
+  <label>Nhập tên học sinh rồi bấm Enter (hoặc nút ➕)</label>
+  <div class="addone"><input id="newname" placeholder="Họ và tên học sinh" onkeydown="if(event.key==='Enter')addName()"><button onclick="addName()">➕</button></div>
+  <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Hoặc dán cả danh sách lớp (mỗi dòng 1 tên)</summary>
   <textarea id="paste" placeholder="Nguyễn Văn A&#10;Trần Thị B"></textarea>
-  <div class="row" style="margin-top:6px"><button onclick="addList()">➕ Thêm</button><button class="o" onclick="addOne()">+ 1 em</button></div>
+  <div class="row" style="margin-top:6px"><button onclick="addList()">➕ Thêm cả danh sách</button></div></details>
   <div id="list" style="margin-top:8px;max-height:420px;overflow:auto"></div>
   <div class="hint" id="cnt"></div>
  </div>
@@ -66,6 +78,10 @@ async function unlock(pw,quiet){try{const b=x=>Uint8Array.from(atob(x),c=>c.char
  const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b(BLOB.i)},key,b(BLOB.c));const o=JSON.parse(new TextDecoder().decode(pt));
  VAN=o.VAN;TU=o.TU;DOAN=o.DOAN;WORDS=DOAN.s.split(" ");OPEN=true;try{sessionStorage.setItem("chamPW",pw)}catch(e){}render();return true}
  catch(e){if(!quiet){const m=document.getElementById("pwmsg");if(m)m.textContent="❌ Sai mật khẩu, cô thử lại nhé."}return false}}
+function sheet(on){let e=document.getElementById("sheet");if(!e){e=document.createElement("div");e.id="sheet";document.body.appendChild(e)}
+ if(!on){e.className="";return}
+ e.innerHTML=`<div style="text-align:right"><button class="o" onclick="sheet(0)">✖ Đóng phiếu</button></div><h3>1. Đọc vần</h3><div class="sv">${VAN.map(v=>`<span>${esc(v)}</span>`).join("")}</div>
+ <h3>2. Đọc từ ngữ</h3><div class="st">${TU.map(v=>`<span>${esc(v)}</span>`).join("")}</div><h3>3. Đọc đoạn</h3><div style="font-size:40px;font-weight:800;margin:6px 0">${esc(DOAN.t)}</div><div class="sp">${esc(DOAN.s)}</div>`;e.className="on"}
 function lockNow(){try{sessionStorage.removeItem("chamPW")}catch(e){}location.reload()}
 const KEY="chamDTT_De2_2026";
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}D=D||{lop:"",gv:"",gvc:"",hs:[],cur:-1};
@@ -83,6 +99,7 @@ function calc(h){const r={};if(!h.t)return{van:null,tu:null,tieng:null,to:null,t
  r.tong=[r.van,r.tu,r.doan].every(x=>x!=null)?r.van+r.tu+r.doan:null;return r}
 function blank(name){return{ten:name,van:null,tu:null,w:null,to:null,tocdo:null,giay:null,nx:""}}
 function addList(){$("#paste").value.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(n=>D.hs.push(blank(n)));$("#paste").value="";if(D.cur<0&&D.hs.length)D.cur=0;save();render()}
+function addName(){const e=$("#newname"),n=e.value.trim();if(!n)return;D.hs.push(blank(n));D.cur=D.hs.length-1;e.value="";save();render();setTimeout(()=>e.focus(),50)}
 function addOne(){const n=prompt("Họ tên học sinh:");if(n&&n.trim()){D.hs.push(blank(n.trim()));D.cur=D.hs.length-1;save();render()}}
 function pick(i){D.cur=i;save();stopT();render();scrollTo({top:0,behavior:"smooth"})}
 function delHs(i){if(!confirm("Xóa học sinh "+D.hs[i].ten+"?"))return;D.hs.splice(i,1);D.cur=Math.min(D.cur,D.hs.length-1);save();render()}
@@ -100,21 +117,21 @@ function render(){const L=$("#list");
   <div class="row"><input id="pw" type="password" placeholder="Mật khẩu" style="max-width:260px" onkeydown="if(event.key==='Enter')unlock(this.value)"><button onclick="unlock(document.getElementById('pw').value)">🔓 Mở</button></div><div id="pwmsg" class="hint" style="color:#c92a2a;margin-top:6px"></div>`;table();return}
  if(!h){C.innerHTML="<h2>👈 Thêm danh sách học sinh để bắt đầu chấm</h2>";table();return}
  const r=calc(h),bad=(k,v)=>h[k]&&h[k].includes(v)?" bad":"";
- C.innerHTML=`<div class="row" style="justify-content:space-between"><h2 style="margin:0">✍️ ${D.cur+1}. ${esc(h.ten)}</h2><div class="row">
-   <button class="o" onclick="pick(${Math.max(0,D.cur-1)})">◀ Em trước</button><button class="o" onclick="pick(${Math.min(D.hs.length-1,D.cur+1)})">Em sau ▶</button><button class="o" onclick="delHs(${D.cur})">🗑️</button></div></div>
-  <div class="hint" style="margin:6px 0">Chạm vào <b>vần / từ / tiếng học sinh đọc sai hoặc phải đánh vần</b> – máy tự tính điểm theo thang điểm.</div>
-  <div class="sec">1. Đọc vần (1 điểm)</div>
-  <div class="chips">${VAN.map(v=>`<span class="chip${bad("van",v)}" onclick="tog('van','${v}')">${v}</span>`).join("")}</div>
-  <div class="sum"><span>Sai ${h.van?h.van.length:0} vần · <small>đúng cả 5: 1đ; sai 1 đến 2: 0,5đ; sai từ 3: 0đ</small></span><b>${f(r.van??1)}đ</b></div>
-  <div class="sec" style="margin-top:12px">2. Đọc từ ngữ (2 điểm)</div>
-  <div class="chips">${TU.map(v=>`<span class="chip${bad("tu",v)}" onclick="tog('tu','${v}')">${v}</span>`).join("")}</div>
-  <div class="sum"><span>Sai ${h.tu?h.tu.length:0} từ · <small>đúng 5: 2đ; sai 1: 1,5đ; 2: 1đ; 3 đến 4: 0,5đ; 5: 0đ</small></span><b>${f(r.tu??2)}đ</b></div>
-  <div class="sec" style="margin-top:12px">3. Đọc đoạn "${DOAN.t}" (4 điểm)</div>
-  <div class="row" style="margin:6px 0"><button class="y" onclick="startT()">⏱️ Bắt đầu đọc</button><span class="timer" id="tm">${h.giay!=null?h.giay+" giây":"0 giây"}</span><button class="g" onclick="stopT()">⏹ Đọc xong</button></div>
+ C.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="hint">Đang chấm học sinh số ${D.cur+1}/${D.hs.length}</div><div class="who">👦 ${esc(h.ten)}</div></div><div class="row">
+   <button class="y" onclick="sheet(1)">📄 Mở phiếu đọc cho con</button><button class="o" onclick="pick(${Math.max(0,D.cur-1)})">◀</button><button class="o" onclick="pick(${Math.min(D.hs.length-1,D.cur+1)})">▶</button><button class="o" title="Xóa học sinh" onclick="delHs(${D.cur})">🗑️</button></div></div>
+  <div class="hint" style="margin:8px 0;font-size:15px">Mặc định mọi chỗ là <b style="color:#2f9e44">✓ đọc đúng</b>. Con <b>đọc sai hoặc phải đánh vần</b> chỗ nào, cô <b>chạm vào chỗ đó</b> để đánh dấu <b style="color:#c92a2a">✗</b> (chạm lại để bỏ). Máy tự tính điểm.</div>
+  <div class="part"><h3>PHẦN 1. ĐỌC VẦN (1 điểm)</h3>
+  <div class="chips">${VAN.map((v,k)=>`<span class="chip${bad("van",v)}" onclick="tog('van','${v}')"><small>${k+1}</small>${v}</span>`).join("")}</div>
+  <div class="sum"><span>Sai ${h.van?h.van.length:0} vần · <small>đúng cả 5 vần: 1đ; sai 1 đến 2 vần: 0,5đ; sai từ 3 vần: 0đ</small></span><b>${f(r.van??1)}đ</b></div></div>
+  <div class="part"><h3>PHẦN 2. ĐỌC TỪ NGỮ (2 điểm)</h3>
+  <div class="chips">${TU.map((v,k)=>`<span class="chip${bad("tu",v)}" onclick="tog('tu','${v}')"><small>${k+1}</small>${v}</span>`).join("")}</div>
+  <div class="sum"><span>Sai ${h.tu?h.tu.length:0} từ · <small>đúng 5 từ: 2đ; sai 1 từ: 1,5đ; sai 2 từ: 1đ; sai 3 đến 4 từ: 0,5đ; sai 5 từ: 0đ</small></span><b>${f(r.tu??2)}đ</b></div></div>
+  <div class="part"><h3>PHẦN 3. ĐỌC ĐOẠN "${esc(DOAN.t)}" (4 điểm)</h3>
+  <div class="row" style="margin:6px 0"><button class="y" onclick="startT()">⏱️ Con bắt đầu đọc</button><span class="timer" id="tm">${h.giay!=null?h.giay+" giây":"0 giây"}</span><button class="g" onclick="stopT()">⏹ Con đọc xong</button></div>
   <div class="pass">${WORDS.map((w,i)=>`<span class="w${h.w&&h.w.includes(i)?" bad":""}" onclick="tog('w',${i})">${esc(w)}</span>`).join(" ")}</div>
-  <div class="sum"><span>a) Đọc đúng tiếng, từ – sai ${h.w?h.w.length:0} tiếng · <small>sai ≤ 2: 2đ; 3 đến 5: 1đ; trên 5: 0đ</small></span><b>${f(r.tieng??2)}đ</b></div>
+  <div class="sum"><span>a) Đọc đúng tiếng, từ – sai ${h.w?h.w.length:0} tiếng · <small>sai không quá 2 tiếng: 2đ; sai 3 đến 5 tiếng: 1đ; sai trên 5 tiếng: 0đ</small></span><b>${f(r.tieng??2)}đ</b></div>
   <div class="sum"><span>b) Đọc to, rõ ràng, ngắt nghỉ hơi đúng ở dấu câu</span><span class="opt"><button class="${h.to===1?"on":""}" onclick="setv('to',1)">Đạt 1đ</button><button class="${h.to===0?"on":""}" onclick="setv('to',0)">Chưa đạt 0đ</button></span></div>
-  <div class="sum"><span>c) Tốc độ: đọc hết đoạn (30 tiếng) trong khoảng 1 phút${h.giay!=null?" – "+h.giay+" giây":""}</span><span class="opt"><button class="${h.tocdo===1?"on":""}" onclick="setv('tocdo',1)">Đạt 1đ</button><button class="${h.tocdo===.5?"on":""}" onclick="setv('tocdo',.5)">Đọc chậm, còn đánh vần nhiều 0,5đ</button></span></div>
+  <div class="sum"><span>c) Tốc độ: đọc hết đoạn (30 tiếng) trong khoảng 1 phút${h.giay!=null?" – "+h.giay+" giây":""}</span><span class="opt"><button class="${h.tocdo===1?"on":""}" onclick="setv('tocdo',1)">Đạt 1đ</button><button class="${h.tocdo===.5?"on":""}" onclick="setv('tocdo',.5)">Đọc chậm, còn đánh vần nhiều 0,5đ</button></span></div></div>
   <label>Nhận xét của giáo viên</label><input id="nx" value="${esc(h.nx||"")}" oninput="H().nx=this.value;save()" placeholder="Ví dụ: Đọc to, rõ; cần luyện đọc trơn">
   <div class="total">TỔNG ĐIỂM ĐỌC THÀNH TIẾNG: ${r.tong==null?`<small style="font-size:16px">còn chọn ${h.to==null?"mục b) ":""}${h.tocdo==null?"mục c) ":""}</small>`:f(r.tong)+" / 7"}</div>
   <div class="row" style="justify-content:center;margin-top:8px"><button class="g" onclick="pick(${Math.min(D.hs.length-1,D.cur+1)})">💾 Lưu và chuyển em sau ▶</button></div>`;
