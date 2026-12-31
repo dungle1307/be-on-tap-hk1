@@ -1,190 +1,120 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chấm đọc thành tiếng – Giáo viên</title><meta name="robots" content="noindex,nofollow">
+<meta name="robots" content="noindex,nofollow"><title>Chấm đọc thành tiếng – Giáo viên</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#f4f1ff;color:#212529;font-size:16px}
-header{background:linear-gradient(135deg,#7048e8,#b197fc);color:#fff;padding:12px 16px}header h1{margin:0;font-size:20px}header small{opacity:.9}
-.wrap{max-width:1100px;margin:0 auto;padding:12px;display:grid;grid-template-columns:300px 1fr;gap:12px}
-@media(max-width:820px){.wrap{grid-template-columns:1fr}}
-.card{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 3px 0 #e5dbff;margin-bottom:12px}
-.card h2{font-size:17px;margin:0 0 8px;color:#5f3dc4}
-label{font-size:14px;color:#495057;display:block;margin:6px 0 2px}input,textarea,select{width:100%;font:inherit;padding:7px 9px;border:2px solid #dee2e6;border-radius:10px}
-textarea{min-height:90px}
-button{font:inherit;border:0;border-radius:12px;padding:8px 14px;cursor:pointer;background:#7048e8;color:#fff;font-weight:700}
-button.o{background:#f1f3f5;color:#343a40}button.g{background:#2f9e44}button.r{background:#e03131}button.y{background:#f08c00}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.hs{display:flex;justify-content:space-between;align-items:center;padding:7px 9px;border-radius:10px;cursor:pointer;border:2px solid transparent;margin:3px 0;background:#f8f9fa}
-.hs.on{border-color:#7048e8;background:#f3f0ff}.hs .sc{font-weight:800;color:#2f9e44}.hs .sc.no{color:#adb5bd;font-weight:500}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{position:relative;font-size:30px;font-weight:800;padding:14px 18px 10px;min-width:90px;text-align:center;border-radius:16px;background:#f8f9fa;border:3px dashed #ced4da;cursor:pointer;user-select:none;color:#495057}
-.chip:before{content:"?";position:absolute;top:-10px;right:-8px;background:#adb5bd;color:#fff;font-size:15px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
-.chip.ok{background:#ebfbee;border:3px solid #8ce99a;color:#2b8a3e}.chip.ok:before{content:"✓";background:#2f9e44}
-.chip small{position:absolute;top:2px;left:8px;font-size:12px;color:#868e96;font-weight:600}
-.chip.bad{background:#ffe3e3;border-color:#ff8787;color:#c92a2a}.chip.bad:before{content:"✗";background:#e03131}
-.part{border:3px solid #e5dbff;border-radius:18px;padding:10px 12px;margin:12px 0;background:#fcfbff}.part h3{margin:0 0 8px;font-size:18px;color:#5f3dc4}
-.who{font-size:26px;font-weight:900;color:#c92a2a}
-#sheet{position:fixed;inset:0;background:#fff;z-index:50;display:none;overflow:auto;padding:24px;text-align:center}#sheet.on{display:block}
-#sheet .sv{font-size:56px;font-weight:800;display:flex;gap:40px;justify-content:center;flex-wrap:wrap;margin:10px 0 30px}
-#sheet .st{font-size:44px;font-weight:700;display:flex;gap:36px;justify-content:center;flex-wrap:wrap;margin:10px 0 30px}
-#sheet .sp{font-size:38px;line-height:1.8;max-width:900px;margin:0 auto;text-align:left}
-#sheet h3{font-size:22px;color:#868e96;margin:10px 0 0}
-.addone{display:flex;gap:6px}.addone input{font-size:17px}
-.pass{font-size:24px;line-height:2;background:#fff9db;border-radius:14px;padding:10px 12px}
-.w{cursor:pointer;padding:2px 3px;border-radius:6px}.w.bad{background:#ffc9c9;color:#c92a2a;text-decoration:line-through}
-.sum{display:flex;justify-content:space-between;align-items:center;background:#f8f9fa;border-radius:12px;padding:8px 10px;margin-top:8px;font-size:15px}
-.sum b{font-size:20px;color:#2f9e44}
-.opt{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.opt button{background:#f1f3f5;color:#343a40;font-weight:600}.opt button.on{background:#2f9e44;color:#fff}
-.total{font-size:28px;font-weight:900;color:#c92a2a;text-align:center;background:#fff5f5;border:3px dashed #ff8787;border-radius:16px;padding:10px;margin-top:8px}
-.timer{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;min-width:110px;text-align:center}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #dee2e6;padding:5px 6px;text-align:center}th{background:#f3f0ff}td.l{text-align:left}
-.hint{font-size:13.5px;color:#868e96}.sec{font-weight:800;margin:4px 0}
-.lock{background:#fff3bf;border:2px solid #fab005;border-radius:12px;padding:8px 10px;font-size:14px;margin-bottom:10px}
-
-#live{position:fixed;inset:0;background:#fffdf5;z-index:60;display:none;flex-direction:column}#live.on{display:flex}
-.lv-top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#7048e8;color:#fff;font-size:17px}
-.lv-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;overflow:auto}
-.lv-item{font-size:min(22vw,170px);font-weight:900;color:#212529;line-height:1.1}.lv-item.tu{font-size:min(14vw,120px)}
-.lv-part{font-size:20px;color:#868e96;font-weight:700;margin-bottom:8px}
-.lv-bot{display:flex;gap:12px;padding:14px;background:#fff;border-top:2px solid #eee}
-.lv-bot button{flex:1;font-size:26px;padding:18px 10px;border-radius:18px}
-.lv-pass{font-size:min(6vw,46px);line-height:1.8;max-width:1000px;text-align:left}
-.lv-pass .w{padding:2px 4px}
-.lv-dots{display:flex;gap:6px;justify-content:center;margin-top:16px}.lv-dots i{width:16px;height:16px;border-radius:50%;background:#dee2e6;display:block}.lv-dots i.ok{background:#2f9e44}.lv-dots i.no{background:#e03131}.lv-dots i.cur{outline:3px solid #7048e8}
-.lv-sum{font-size:22px;line-height:1.7;background:#fff;border-radius:20px;padding:16px 24px;box-shadow:0 4px 0 #e5dbff}.lv-sum b{color:#2f9e44}
-.bigstart{width:100%;font-size:22px;padding:16px;margin:6px 0 10px;background:linear-gradient(135deg,#f76707,#e8590c)}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;background:#f5f6fa;color:#212529;font-size:16px}
+button{font:inherit;border:0;border-radius:12px;padding:10px 14px;cursor:pointer;background:#e9ecef;color:#212529;font-weight:600}
+button.p{background:#5f3dc4;color:#fff}button.g{background:#2f9e44;color:#fff}button.r{background:#fff;color:#c92a2a;border:1.5px solid #ffc9c9}
+input,textarea{font:inherit;width:100%;padding:10px 12px;border:1.5px solid #dee2e6;border-radius:12px}
+.hide{display:none!important}
+/* đăng nhập */
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lg{background:#fff;border-radius:22px;padding:28px 24px;max-width:360px;width:100%;text-align:center;box-shadow:0 10px 30px #0000000f}
+.lg h1{font-size:21px;margin:8px 0 4px}.lg p{color:#868e96;margin:0 0 18px;font-size:14px}
+#pwmsg{color:#c92a2a;font-size:14px;min-height:20px;margin-top:8px}
+/* khung chính */
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid #eee;padding:10px 14px;display:flex;align-items:center;gap:8px}
+header b{flex:1;font-size:16px}header small{display:block;color:#868e96;font-weight:400;font-size:12.5px}
+nav{display:flex;gap:6px}nav button{padding:8px 12px;font-size:14px}nav button.on{background:#5f3dc4;color:#fff}
+main{max-width:980px;margin:0 auto;padding:12px}
+.card{background:#fff;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 2px 0 #eceef3}
+h2{font-size:16px;margin:0 0 10px;color:#495057}
+.names{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.nm{text-align:left;background:#f8f9fa;border:2px solid transparent;padding:8px 10px;font-weight:600;font-size:14.5px;display:flex;justify-content:space-between;gap:6px}
+.nm.on{border-color:#5f3dc4;background:#f3f0ff}.nm.done{background:#ebfbee}.nm em{font-style:normal;color:#2f9e44;font-weight:800}
+.who{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.who .n{font-size:24px;font-weight:800;color:#5f3dc4}
+.part{border-top:1px dashed #e9ecef;padding-top:12px;margin-top:12px}
+.ph{display:flex;justify-content:space-between;align-items:baseline}.ph h3{margin:0;font-size:16px}.ph .pt{font-size:20px;font-weight:800;color:#2f9e44}
+.items{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.it{font-size:22px;font-weight:700;padding:6px 14px;background:#f8f9fa;border:2px solid #e9ecef}
+.it.bad{background:#fff5f5;border-color:#ffa8a8;color:#c92a2a;text-decoration:line-through}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.opts button{flex:1 1 150px;text-align:left;font-size:14.5px;line-height:1.3;background:#f8f9fa;border:2px solid #e9ecef}
+.opts button b{display:block;font-size:17px}.opts button.on{background:#e7f5ff;border-color:#339af0}
+.sub{font-size:14px;color:#868e96;margin:8px 0 2px}
+.pass{font-size:20px;line-height:1.9;background:#fff9db;border-radius:12px;padding:8px 12px}.w{cursor:pointer;border-radius:6px;padding:1px 2px}.w.bad{background:#ffc9c9;color:#c92a2a;text-decoration:line-through}
+.tm{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tm output{font-size:22px;font-weight:800;min-width:90px}
+.bar{position:sticky;bottom:0;background:#fff;border-top:2px solid #5f3dc4;padding:10px 14px;display:flex;gap:10px;align-items:center;z-index:4;margin:0 -12px -12px;border-radius:0}
+.bar .tot{font-size:26px;font-weight:900;color:#c92a2a;flex:1}.bar .tot small{font-size:14px;color:#868e96;font-weight:600}
+.quick{width:100%;background:#d3f9d8;color:#2b8a3e;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #eee;padding:7px 5px;text-align:center}th{color:#868e96;font-size:12.5px}td.l{text-align:left}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}.kpi div{background:#f8f9fa;border-radius:12px;padding:10px;text-align:center}.kpi b{display:block;font-size:24px}.kpi span{font-size:12.5px;color:#868e96}
+@media(max-width:600px){.kpi{grid-template-columns:repeat(2,1fr)}nav button{padding:7px 9px}}
+/* trình chiếu cho con đọc */
+#live{position:fixed;inset:0;background:#fffdf5;z-index:20;display:none;flex-direction:column}#live.on{display:flex}
+.lv-top{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#5f3dc4;color:#fff}
+.lv-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;text-align:center;overflow:auto}
+.lv-item{font-size:min(22vw,170px);font-weight:900;line-height:1.1}.lv-item.tu{font-size:min(13vw,110px)}.lv-part{color:#868e96;font-weight:700;margin-bottom:8px}
+.lv-pass{font-size:min(6vw,44px);line-height:1.8;max-width:1000px;text-align:left}
+.lv-bot{display:flex;gap:10px;padding:12px;background:#fff;border-top:1px solid #eee}.lv-bot button{flex:1;font-size:22px;padding:16px}
 </style></head><body>
-<header><h1>🗣️ Chấm điểm Đọc thành tiếng – Đề 2</h1><small>Kiểm tra định kì cuối học kì I · Năm học 2026-2027 · Môn Tiếng Việt lớp 1 · Ngày kiểm tra: Thứ Ba, 05/01/2027</small></header>
-<div class="wrap">
-<div>
- <div class="card"><h2>📋 Thông tin</h2>
-  <label>Lớp</label><input id="lop" placeholder="Ví dụ: 1A4">
-  <label>Giáo viên chấm</label><input id="gv" placeholder="Họ tên giáo viên">
-  <label>Giáo viên coi kiểm tra</label><input id="gvc" placeholder="Họ tên giáo viên">
- </div>
- <div class="card"><h2>👦 Danh sách học sinh</h2>
-  <label>Nhập tên học sinh rồi bấm Enter (hoặc nút ➕)</label>
-  <div class="addone"><input id="newname" placeholder="Họ và tên học sinh" onkeydown="if(event.key==='Enter')addName()"><button onclick="addName()">➕</button></div>
-  <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Hoặc dán cả danh sách lớp (mỗi dòng 1 tên)</summary>
-  <textarea id="paste" placeholder="Nguyễn Văn A&#10;Trần Thị B"></textarea>
-  <div class="row" style="margin-top:6px"><button onclick="addList()">➕ Thêm cả danh sách</button></div></details>
-  <div id="list" style="margin-top:8px;max-height:420px;overflow:auto"></div>
-  <div class="hint" id="cnt"></div>
- </div>
- <div class="card"><h2>📤 Xuất kết quả</h2>
-  <div class="row"><button class="g" onclick="xlsx()">📗 Tải file Excel</button><button class="o" onclick="csv()">CSV</button></div>
-  <div class="hint" style="margin-top:6px">Dữ liệu lưu ngay trên máy này (tắt máy vẫn còn). Nên tải Excel sau mỗi buổi chấm.</div>
-  <div class="row" style="margin-top:8px"><button class="r" onclick="wipe()">🗑️ Xóa toàn bộ dữ liệu</button></div>
- </div>
-</div>
-<div>
- <div class="lock">🔒 Trang dành cho giáo viên. Nội dung đề được khóa bằng mật khẩu – không chia sẻ mật khẩu cho học sinh, phụ huynh. <a href="#" onclick="lockNow();return false">Khóa lại</a> · <a href="./">← Về trang ôn tập</a></div>
- <div class="card" id="cur"></div>
- <div class="card"><h2>📊 Bảng tổng hợp</h2><div style="overflow:auto"><table id="tbl"></table></div></div>
-</div>
-</div>
+<div id="login"><div class="lg"><div style="font-size:44px">🗣️</div><h1>Chấm đọc thành tiếng</h1><p>Đề 2 · Kiểm tra cuối kì I · 05/01/2027<br>Trang dành cho giáo viên</p>
+<input id="pw" type="password" placeholder="Mật khẩu" onkeydown="if(event.key==='Enter')go()"><button class="p" style="width:100%;margin-top:10px" onclick="go()">Vào chấm điểm</button><div id="pwmsg"></div></div></div>
+<div id="app" class="hide">
+<header><b>🗣️ Chấm đọc thành tiếng – Đề 2<small>Lớp 1A4 · 05/01/2027</small></b>
+<nav><button data-v="cham" class="on" onclick="tab('cham')">✍️ Chấm</button><button data-v="tong" onclick="tab('tong')">📊 Tổng hợp</button><button data-v="ds" onclick="tab('ds')">👥 Danh sách</button><button title="Khóa" onclick="lockNow()">🔒</button></nav></header>
+<main>
+<section id="cham"><div class="card"><h2>Chọn học sinh lên đọc</h2><div class="names" id="names"></div></div><div class="card" id="cur"></div></section>
+<section id="tong" class="hide"><div class="card"><div class="kpi" id="kpi"></div><button class="g" style="margin-bottom:12px;font-size:16px;padding:12px 18px" onclick="xlsx()">📗 Tải file Excel</button><div style="overflow:auto"><table id="tbl"></table></div></div></section>
+<section id="ds" class="hide"><div class="card"><h2>Danh sách lớp (mỗi dòng 1 em)</h2><textarea id="paste" rows="8" placeholder="Nguyễn Văn A&#10;Trần Thị B"></textarea>
+<div class="opts"><button class="p" style="flex:0 1 auto" onclick="addList()">➕ Thêm vào lớp</button></div><div id="dsl" style="margin-top:10px"></div>
+<div class="opts" style="margin-top:14px"><button class="r" style="flex:0 1 auto" onclick="wipe()">🗑️ Xóa toàn bộ dữ liệu</button></div></div></section>
+</main></div>
 <script>
-/* Nội dung đề được MÃ HÓA – chỉ giáo viên có mật khẩu mới mở được */
 const BLOB={"s":"2v4JU3y+adTL80UNcet21A==","i":"S5921kPUsRR0nG9l","c":"IFNapc35RVvEwHOmqlyxP9D+8m4C0tJfkVlqByZerralwazB2UdyVcWOY65/B/9b27OsdxbqUiuvSGZkk0fqPpF2nZD3gUUZ+No09/LXst5UyQ8ovYBp59opmjDo0T7Tg9PxYDIqOzFPsZoCfG0MPcQPnu8PVJjoARC8BaujlN2DVzmmA0R7f8ktHWMKFKItSKawhXEphPzYYD3U04knXjjkmKuwGwz1PzhwzKHyj2RYM1GQP+vfecux3bbyytaXY5WCxZkI+NX0NMCcJrnUykQL5IUpTXKGVQePf1tw+Nz3Ce3FUOpqGxfBWu0Nr/d2lRSOFp9j6N2FPXtkjZ1lrSRg4ewHRdv2gtgzmqIk6vwM8sRp4w3A6xBKxaNAqJf9pVQLlmRDl1z1H1pZlrURlj0T9rorCi/QZJInh1F4ehtOsZwNTVQ="};
-let VAN=[],TU=[],DOAN={t:"",s:""},WORDS=[],OPEN=false;
-async function unlock(pw,quiet){try{const b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
- const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw.normalize("NFC")),"PBKDF2",false,["deriveKey"]);
+let VAN=[],TU=[],DOAN={t:"",s:""},WORDS=[];
+const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"})[c]),f=x=>x==null?"":String(Math.round(x*100)/100).replace(".",",");
+const KEY="chamDTT_De2_v3";let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}D=D||{hs:[],cur:-1};const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+async function unlock(pw){const b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw.normalize("NFC")),"PBKDF2",false,["deriveKey"]);
  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b(BLOB.s),iterations:150000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
- const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b(BLOB.i)},key,b(BLOB.c));const o=JSON.parse(new TextDecoder().decode(pt));
- VAN=o.VAN;TU=o.TU;DOAN=o.DOAN;WORDS=DOAN.s.split(" ");OPEN=true;try{sessionStorage.setItem("chamPW",pw)}catch(e){}render();return true}
- catch(e){if(!quiet){const m=document.getElementById("pwmsg");if(m)m.textContent="❌ Sai mật khẩu, cô thử lại nhé."}return false}}
-function sheet(on){let e=document.getElementById("sheet");if(!e){e=document.createElement("div");e.id="sheet";document.body.appendChild(e)}
- if(!on){e.className="";return}
- e.innerHTML=`<div style="text-align:right"><button class="o" onclick="sheet(0)">✖ Đóng phiếu</button></div><h3>1. Đọc vần</h3><div class="sv">${VAN.map(v=>`<span>${esc(v)}</span>`).join("")}</div>
- <h3>2. Đọc từ ngữ</h3><div class="st">${TU.map(v=>`<span>${esc(v)}</span>`).join("")}</div><h3>3. Đọc đoạn</h3><div style="font-size:40px;font-weight:800;margin:6px 0">${esc(DOAN.t)}</div><div class="sp">${esc(DOAN.s)}</div>`;e.className="on"}
-
-/* ===== CHẤM NHANH TẠI CHỖ: hiện từng vần, từ, rồi đoạn cho con đọc; cô bấm Đúng / Sai ===== */
-let LV=null;const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-function liveStart(){if(!OPEN){alert("Cô nhập mật khẩu trước nhé.");return}
- let h=H();if(!h||calc(h).tong!=null){const n=prompt("Tên học sinh lên đọc:");if(!n||!n.trim())return;D.hs.push(blank(n.trim()));D.cur=D.hs.length-1;h=H()}
- h.t=1;h.vok=[];h.tok=[];h.w=[];h.to=null;h.tocdo=null;h.giay=null;save();
- LV={steps:[...SH(VAN).map(v=>({p:"van",v})),...SH(TU).map(v=>({p:"tu",v})),{p:"doan"},{p:"end"}],k:0,res:[]};
- let e=document.getElementById("live");if(!e){e=document.createElement("div");e.id="live";document.body.appendChild(e)}e.className="on";liveDraw()}
-function liveDraw(){const e=document.getElementById("live"),h=H(),st=LV.steps[LV.k];
- const nV=VAN.length,nT=TU.length,dots=(p,n,off)=>`<div class="lv-dots">${Array.from({length:n},(_,i)=>{const r=LV.res[off+i];return `<i class="${r===1?"ok":r===0?"no":""}${LV.k===off+i?" cur":""}"></i>`}).join("")}</div>`;
- let top=`<div class="lv-top"><span>👦 <b>${esc(h.ten)}</b></span><span><button class="o" onclick="liveBack()">↩ Quay lại</button> <button class="o" onclick="liveClose()">✖</button></span></div>`;
- if(st.p==="van"||st.p==="tu"){const i=LV.k-(st.p==="tu"?nV:0),n=st.p==="van"?nV:nT;
-  e.innerHTML=top+`<div class="lv-mid"><div class="lv-part">${st.p==="van"?"PHẦN 1 · ĐỌC VẦN":"PHẦN 2 · ĐỌC TỪ NGỮ"} · ${i+1}/${n}</div><div class="lv-item${st.p==="tu"?" tu":""}">${esc(st.v)}</div>${dots(st.p,n,st.p==="tu"?nV:0)}</div>
-   <div class="lv-bot"><button class="r" onclick="liveMark(0)">✗ Sai / đánh vần</button><button class="g" onclick="liveMark(1)">✓ Đúng</button></div>`}
- else if(st.p==="doan"){if(!TI)startT();
-  e.innerHTML=top+`<div class="lv-mid"><div class="lv-part">PHẦN 3 · ĐỌC ĐOẠN · cô chạm vào tiếng con đọc sai · <span id="tm">0 giây</span></div><div style="font-size:34px;font-weight:900;margin-bottom:6px">${esc(DOAN.t)}</div>
-   <div class="lv-pass">${WORDS.map((w,i)=>`<span class="w${h.w.includes(i)?" bad":""}" onclick="H().w.includes(${i})?H().w.splice(H().w.indexOf(${i}),1):H().w.push(${i});save();this.classList.toggle('bad')">${esc(w)}</span>`).join(" ")}</div></div>
-   <div class="lv-bot"><button class="g" onclick="stopT();liveNext()">⏹ Con đọc xong ▶</button></div>`}
- else{const r=calc(h);
-  e.innerHTML=top+`<div class="lv-mid"><div class="lv-sum">
-   <div>Phần 1 · Đọc vần: đúng ${h.vok.length}/${nV} → <b>${f(r.van)}đ</b></div>
-   <div>Phần 2 · Đọc từ: đúng ${h.tok.length}/${nT} → <b>${f(r.tu)}đ</b></div>
-   <div>Phần 3 · Đọc đoạn: sai ${h.w.length} tiếng → <b>${f(r.tieng)}đ</b> · thời gian ${h.giay??"–"} giây</div>
-   <div style="margin-top:8px">Đọc to, rõ, ngắt nghỉ đúng: <span class="opt" style="display:inline-flex"><button class="${h.to===1?"on":""}" onclick="setv('to',1);liveDraw()">Đạt 1đ</button><button class="${h.to===0?"on":""}" onclick="setv('to',0);liveDraw()">Chưa đạt 0đ</button></span></div>
-   <div>Tốc độ: <span class="opt" style="display:inline-flex"><button class="${h.tocdo===1?"on":""}" onclick="setv('tocdo',1);liveDraw()">Đạt 1đ</button><button class="${h.tocdo===.5?"on":""}" onclick="setv('tocdo',.5);liveDraw()">Đọc chậm 0,5đ</button></span></div>
-   <div style="font-size:34px;font-weight:900;color:#c92a2a;margin-top:10px">TỔNG: ${r.tong==null?"<small>chọn mục đọc to, rõ</small>":f(r.tong)+" / 7"}</div></div></div>
-   <div class="lv-bot"><button class="o" onclick="liveClose()">✔ Xong</button><button class="y" onclick="liveNextHs()">▶ Gọi em tiếp theo</button></div>`}}
-function liveMark(ok){const st=LV.steps[LV.k],h=H();LV.res[LV.k]=ok;const a=st.p==="van"?h.vok:h.tok;const i=a.indexOf(st.v);if(ok&&i<0)a.push(st.v);if(!ok&&i>=0)a.splice(i,1);save();liveNext()}
-function liveNext(){LV.k=Math.min(LV.k+1,LV.steps.length-1);liveDraw()}
-function liveBack(){if(LV.k>0){if(LV.steps[LV.k].p==="doan"&&TI){clearInterval(TI);TI=null}LV.k--;liveDraw()}}
-function liveClose(){if(TI){clearInterval(TI);TI=null}document.getElementById("live").className="";LV=null;render()}
-function liveNextHs(){if(calc(H()).tong==null&&!confirm("Em này chưa chọn mục 'đọc to, rõ'. Vẫn chuyển?"))return;liveClose();const nx=D.hs.findIndex((x,i)=>i>D.cur&&calc(x).tong==null);if(nx>=0)D.cur=nx;else D.cur=-1;save();liveStart()}
+ const o=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:b(BLOB.i)},key,b(BLOB.c))));VAN=o.VAN;TU=o.TU;DOAN=o.DOAN;WORDS=DOAN.s.split(" ")}
+async function go(p){const pw=p||$("#pw").value;$("#pwmsg").textContent=p?"":"Đang mở…";try{await unlock(pw);try{sessionStorage.setItem("chamPW",pw)}catch(e){}$("#login").classList.add("hide");$("#app").classList.remove("hide");render()}catch(e){$("#pwmsg").textContent=p?"":"Sai mật khẩu, cô thử lại nhé."}}
 function lockNow(){try{sessionStorage.removeItem("chamPW")}catch(e){}location.reload()}
-const KEY="chamDTT_De2_2026b";
-let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}D=D||{lop:"",gv:"",gvc:"",hs:[],cur:-1};
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
-const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"})[c]);
-const f=x=>x==null?"":String(Math.round(x*100)/100).replace(".",",");
-["lop","gv","gvc"].forEach(k=>{const e=$("#"+k);e.value=D[k]||"";e.oninput=()=>{D[k]=e.value;save()}});
-/* ===== THANG ĐIỂM (theo hướng dẫn chấm Đề 2) ===== */
-const ptVan=n=>n===0?1:n<=2?.5:0;                       // đúng cả 5 vần 1đ; sai/đánh vần 1–2 vần 0,5đ; sai từ 3 vần 0đ
-const ptTu=n=>n===0?2:n===1?1.5:n===2?1:n<=4?.5:0;       // đúng 5 từ 2đ; sai 1 từ 1,5đ; 2 từ 1đ; 3–4 từ 0,5đ; 5 từ 0đ
-const ptTieng=n=>n<=2?2:n<=5?1:0;                       // sai ≤2 tiếng 2đ; 3–5 tiếng 1đ; >5 tiếng 0đ
-function calc(h){const r={};if(!h.t)return{van:null,tu:null,tieng:null,to:null,tocdo:null,doan:null,tong:null};r.van=ptVan(VAN.length-(h.vok||[]).length);r.tu=ptTu(TU.length-(h.tok||[]).length);
- r.tieng=ptTieng((h.w||[]).length);r.to=h.to??null;r.tocdo=h.tocdo??null;
- r.doan=[r.tieng,r.to,r.tocdo].every(x=>x!=null)?r.tieng+r.to+r.tocdo:null;
- r.tong=[r.van,r.tu,r.doan].every(x=>x!=null)?r.van+r.tu+r.doan:null;return r}
-function blank(name){return{ten:name,van:null,tu:null,w:null,to:null,tocdo:null,giay:null,nx:""}}
-function addList(){$("#paste").value.split(/\n+/).map(x=>x.trim()).filter(Boolean).forEach(n=>D.hs.push(blank(n)));$("#paste").value="";if(D.cur<0&&D.hs.length)D.cur=0;save();render()}
-function addName(){const e=$("#newname"),n=e.value.trim();if(!n)return;D.hs.push(blank(n));D.cur=D.hs.length-1;e.value="";save();render();setTimeout(()=>e.focus(),50)}
-function addOne(){const n=prompt("Họ tên học sinh:");if(n&&n.trim()){D.hs.push(blank(n.trim()));D.cur=D.hs.length-1;save();render()}}
-function pick(i){D.cur=i;save();stopT();render();scrollTo({top:0,behavior:"smooth"})}
-function delHs(i){if(!confirm("Xóa học sinh "+D.hs[i].ten+"?"))return;D.hs.splice(i,1);D.cur=Math.min(D.cur,D.hs.length-1);save();render()}
-function H(){return D.hs[D.cur]}
-function tog(k,v){const h=H();h.t=1;h[k]=h[k]||[];const i=h[k].indexOf(v);i<0?h[k].push(v):h[k].splice(i,1);save();render()}
-function setv(k,v){H().t=1;H()[k]=v;save();render()}
-let T0=0,TI=null;
-function startT(){H().t=1;T0=Date.now();clearInterval(TI);TI=setInterval(()=>{const e=$("#tm");if(e)e.textContent=((Date.now()-T0)/1000).toFixed(0)+" giây"},250)}
-function stopT(){if(!TI)return;clearInterval(TI);TI=null;const g=Math.round((Date.now()-T0)/1000);const h=H();if(h){h.giay=g;h.tocdo=g<=75?1:.5;save();render()}}
-function render(){const L=$("#list");
- L.innerHTML=D.hs.map((h,i)=>{const r=calc(h);return `<div class="hs${i===D.cur?" on":""}" onclick="pick(${i})"><span>${i+1}. ${esc(h.ten)}</span><span class="sc${r.tong==null?" no":""}">${r.tong==null?"chưa chấm":f(r.tong)+"/7"}</span></div>`}).join("")||"<div class='hint'>Chưa có học sinh.</div>";
- const done=D.hs.filter(h=>calc(h).tong!=null).length;$("#cnt").textContent=D.hs.length?`Đã chấm ${done}/${D.hs.length} em`:"";
- const C=$("#cur"),h=H();
- if(!OPEN){C.innerHTML=`<h2>🔐 Nhập mật khẩu giáo viên để mở nội dung đề</h2><p class="hint">Nội dung đề được khóa để học sinh không xem trước. Chỉ giáo viên chấm mới có mật khẩu.</p>
-  <div class="row"><input id="pw" type="password" placeholder="Mật khẩu" style="max-width:260px" onkeydown="if(event.key==='Enter')unlock(this.value)"><button onclick="unlock(document.getElementById('pw').value)">🔓 Mở</button></div><div id="pwmsg" class="hint" style="color:#c92a2a;margin-top:6px"></div>`;table();return}
- if(!h){C.innerHTML=`<button class="bigstart" onclick="liveStart()">▶ GỌI EM LÊN ĐỌC – CHẤM NHANH TẠI CHỖ</button><div class="hint">Bấm nút trên, nhập tên học sinh, máy hiện từng phần cho con đọc.</div>`;table();return}
- const r=calc(h),bad=(k,v)=>h[k]&&h[k].includes(v)?" bad":"",ok=(k,v)=>h[k]&&h[k].includes(v)?" ok":"";
- C.innerHTML=`<button class="bigstart" onclick="liveStart()">▶ GỌI EM LÊN ĐỌC – CHẤM NHANH TẠI CHỖ</button><div class="hint" style="margin-bottom:8px">Máy hiện lần lượt từng vần, từng từ (thứ tự đổi mỗi em) rồi đến đoạn đọc. Con đọc, cô bấm ✓ Đúng hoặc ✗ Sai. Cuối cùng máy tính điểm và ghi vào bảng tổng hợp. Bên dưới là phiếu chấm chi tiết để xem lại, sửa điểm.</div><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="hint">Đang chấm học sinh số ${D.cur+1}/${D.hs.length}</div><div class="who">👦 ${esc(h.ten)}</div></div><div class="row">
-   <button class="y" onclick="sheet(1)">📄 Mở phiếu đọc cho con</button><button class="o" onclick="pick(${Math.max(0,D.cur-1)})">◀</button><button class="o" onclick="pick(${Math.min(D.hs.length-1,D.cur+1)})">▶</button><button class="o" title="Xóa học sinh" onclick="delHs(${D.cur})">🗑️</button></div></div>
-  <div class="hint" style="margin:8px 0;font-size:15px"><b>Phần 1, 2:</b> con đọc <b>đúng</b> vần, từ nào thì cô chạm vào đó để ghi <b style="color:#2f9e44">✓</b> (chạm lại để bỏ). <b>Phần 3:</b> con đọc sai tiếng nào thì chạm vào tiếng đó (gạch đỏ). Máy tự tính điểm.</div>
-  <div class="part"><h3>PHẦN 1. ĐỌC VẦN (1 điểm)</h3>
-  <div class="chips">${VAN.map((v,k)=>`<span class="chip${ok("vok",v)}" onclick="tog('vok','${v}')"><small>${k+1}</small>${v}</span>`).join("")}</div>
-  <div class="sum"><span>Đọc đúng ${(h.vok||[]).length}/${VAN.length} vần · <small>đúng cả 5 vần: 1đ; sai 1 đến 2 vần: 0,5đ; sai từ 3 vần: 0đ</small></span><b>${r.van==null?"–":f(r.van)+"đ"}</b></div></div>
-  <div class="part"><h3>PHẦN 2. ĐỌC TỪ NGỮ (2 điểm)</h3>
-  <div class="chips">${TU.map((v,k)=>`<span class="chip${ok("tok",v)}" onclick="tog('tok','${v}')"><small>${k+1}</small>${v}</span>`).join("")}</div>
-  <div class="sum"><span>Đọc đúng ${(h.tok||[]).length}/${TU.length} từ · <small>đúng 5 từ: 2đ; sai 1 từ: 1,5đ; sai 2 từ: 1đ; sai 3 đến 4 từ: 0,5đ; sai 5 từ: 0đ</small></span><b>${r.tu==null?"–":f(r.tu)+"đ"}</b></div></div>
-  <div class="part"><h3>PHẦN 3. ĐỌC ĐOẠN "${esc(DOAN.t)}" (4 điểm)</h3>
-  <div class="row" style="margin:6px 0"><button class="y" onclick="startT()">⏱️ Con bắt đầu đọc</button><span class="timer" id="tm">${h.giay!=null?h.giay+" giây":"0 giây"}</span><button class="g" onclick="stopT()">⏹ Con đọc xong</button></div>
-  <div class="pass">${WORDS.map((w,i)=>`<span class="w${h.w&&h.w.includes(i)?" bad":""}" onclick="tog('w',${i})">${esc(w)}</span>`).join(" ")}</div>
-  <div class="sum"><span>a) Đọc đúng tiếng, từ – sai ${h.w?h.w.length:0} tiếng · <small>sai không quá 2 tiếng: 2đ; sai 3 đến 5 tiếng: 1đ; sai trên 5 tiếng: 0đ</small></span><b>${f(r.tieng??2)}đ</b></div>
-  <div class="sum"><span>b) Đọc to, rõ ràng, ngắt nghỉ hơi đúng ở dấu câu</span><span class="opt"><button class="${h.to===1?"on":""}" onclick="setv('to',1)">Đạt 1đ</button><button class="${h.to===0?"on":""}" onclick="setv('to',0)">Chưa đạt 0đ</button></span></div>
-  <div class="sum"><span>c) Tốc độ: đọc hết đoạn (30 tiếng) trong khoảng 1 phút${h.giay!=null?" – "+h.giay+" giây":""}</span><span class="opt"><button class="${h.tocdo===1?"on":""}" onclick="setv('tocdo',1)">Đạt 1đ</button><button class="${h.tocdo===.5?"on":""}" onclick="setv('tocdo',.5)">Đọc chậm, còn đánh vần nhiều 0,5đ</button></span></div></div>
-  <label>Nhận xét của giáo viên</label><input id="nx" value="${esc(h.nx||"")}" oninput="H().nx=this.value;save()" placeholder="Ví dụ: Đọc to, rõ; cần luyện đọc trơn">
-  <div class="total">TỔNG ĐIỂM ĐỌC THÀNH TIẾNG: ${r.tong==null?`<small style="font-size:16px">còn chọn ${h.to==null?"mục b) ":""}${h.tocdo==null?"mục c) ":""}</small>`:f(r.tong)+" / 7"}</div>
-  <div class="row" style="justify-content:center;margin-top:8px"><button class="g" onclick="pick(${Math.min(D.hs.length-1,D.cur+1)})">💾 Lưu và chuyển em sau ▶</button></div>`;
- table()}
-function rows(){return D.hs.map((h,i)=>{const r=calc(h),sv=h.t?VAN.filter(v=>!(h.vok||[]).includes(v)).join(", "):"",st=h.t?TU.filter(v=>!(h.tok||[]).includes(v)).join(", "):"";return[i+1,h.ten,sv,r.van,st,r.tu,h.t?(h.w||[]).length:"",r.tieng,r.to,h.giay??"",r.tocdo,r.doan,r.tong,h.nx||""]})}
-const HEAD=["STT","Họ và tên học sinh","Vần đọc sai","Điểm đọc vần (1đ)","Từ đọc sai","Điểm đọc từ (2đ)","Số tiếng sai","Đọc đúng tiếng (2đ)","To, rõ, ngắt nghỉ (1đ)","Thời gian đọc (giây)","Tốc độ (1đ)","Điểm đọc đoạn (4đ)","TỔNG ĐỌC THÀNH TIẾNG (7đ)","Nhận xét"];
-function table(){$("#tbl").innerHTML="<tr>"+HEAD.map(x=>`<th>${x}</th>`).join("")+"</tr>"+rows().map(r=>"<tr>"+r.map((c,j)=>`<td class="${j===1||j===13?"l":""}">${typeof c==="number"&&j!==0&&j!==6&&j!==9?f(c):esc(c)}</td>`).join("")+"</tr>").join("")}
+function tab(v){["cham","tong","ds"].forEach(x=>$("#"+x).classList.toggle("hide",x!==v));document.querySelectorAll("nav button[data-v]").forEach(b=>b.classList.toggle("on",b.dataset.v===v));render();scrollTo(0,0)}
+/* ===== THANG ĐIỂM ĐỀ 2 ===== */
+const LV_VAN=[[1,"Đọc trơn đúng cả 5 vần"],[.5,"Sai hoặc đánh vần 1 đến 2 vần"],[0,"Sai hoặc đánh vần từ 3 vần"]];
+const LV_TU=[[2,"Đọc trơn đúng cả 5 từ"],[1.5,"Sai hoặc đánh vần 1 từ"],[1,"Sai hoặc đánh vần 2 từ"],[.5,"Sai hoặc đánh vần 3 đến 4 từ"],[0,"Sai hoặc đánh vần cả 5 từ"]];
+const LV_TIENG=[[2,"Sai không quá 2 tiếng"],[1,"Sai 3 đến 5 tiếng"],[0,"Sai trên 5 tiếng"]];
+const LV_TO=[[1,"Đọc to, rõ, ngắt nghỉ đúng"],[0,"Chưa đạt"]];
+const LV_TD=[[1,"Đọc hết đoạn trong khoảng 1 phút"],[.5,"Đọc chậm, còn đánh vần nhiều"]];
+const fromN={van:n=>n===0?1:n<=2?.5:0,tu:n=>[2,1.5,1,.5,.5,0][n],tieng:n=>n<=2?2:n<=5?1:0};
+const blank=t=>({ten:t,van:null,tu:null,tieng:null,to:null,td:null,sv:[],st:[],sw:[],giay:null,nx:""});
+const tot=h=>["van","tu","tieng","to","td"].every(k=>h[k]!=null)?h.van+h.tu+h.tieng+h.to+h.td:null;
+const H=()=>D.hs[D.cur];
+function pick(i){D.cur=i;save();stopT();render();$("#cur").scrollIntoView({behavior:"smooth",block:"start"})}
+function setL(k,v){H()[k]=v;save();render()}
+function togI(k,lk,v){const h=H(),a=h[k];const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);h[lk]=fromN[lk](a.length);save();render()}
+function full(){const h=H();Object.assign(h,{van:1,tu:2,tieng:2,to:1,td:1,sv:[],st:[],sw:[]});save();render()}
+function nextHs(){const n=D.hs.findIndex((x,i)=>i>D.cur&&tot(x)==null);const m=n>=0?n:D.hs.findIndex(x=>tot(x)==null);if(m>=0)pick(m);else{alert("Cô đã chấm xong cả lớp! 🎉");tab("tong")}}
+let T0=0,TI=null;function startT(){T0=Date.now();clearInterval(TI);TI=setInterval(()=>{const e=document.getElementById("clk");if(e)e.textContent=Math.round((Date.now()-T0)/1000)+" giây"},250)}
+function stopT(){if(!TI)return;clearInterval(TI);TI=null;const g=Math.round((Date.now()-T0)/1000),h=H();if(h){h.giay=g;h.td=g<=75?1:.5;save();render()}}
+const opt=(L,k,h)=>`<div class="opts">${L.map(([v,t])=>`<button class="${h[k]===v?"on":""}" onclick="setL('${k}',${v})"><b>${f(v)} điểm</b>${t}</button>`).join("")}</div>`;
+function render(){
+ $("#names").innerHTML=D.hs.length?D.hs.map((h,i)=>{const t=tot(h);return `<button class="nm${i===D.cur?" on":""}${t!=null?" done":""}" onclick="pick(${i})"><span>${i+1}. ${esc(h.ten)}</span>${t!=null?`<em>${f(t)}</em>`:""}</button>`}).join(""):`<div class="sub">Chưa có danh sách. Bấm <b>👥 Danh sách</b> để thêm học sinh.</div>`;
+ const h=H(),C=$("#cur");
+ if(!h){C.innerHTML=`<div class="sub">👆 Chọn tên học sinh để bắt đầu chấm.</div>`}
+ else{const t=tot(h);C.innerHTML=`<div class="who"><span class="n">${esc(h.ten)}</span><span class="opts" style="margin:0"><button onclick="liveStart()">📺 Mở bài cho con đọc</button></span></div>
+  <button class="quick" onclick="full()">⭐ Con đọc trơn, đúng hết – 7 điểm</button>
+  <div class="part"><div class="ph"><h3>1. Đọc vần</h3><span class="pt">${h.van==null?"–":f(h.van)+"/1"}</span></div>
+   <div class="sub">Chạm vần con đọc sai / đánh vần (máy tự chọn mức), hoặc chọn mức bên dưới:</div><div class="items">${VAN.map(v=>`<button class="it${h.sv.includes(v)?" bad":""}" onclick="togI('sv','van','${v}')">${esc(v)}</button>`).join("")}</div>${opt(LV_VAN,"van",h)}</div>
+  <div class="part"><div class="ph"><h3>2. Đọc từ ngữ</h3><span class="pt">${h.tu==null?"–":f(h.tu)+"/2"}</span></div>
+   <div class="items">${TU.map(v=>`<button class="it${h.st.includes(v)?" bad":""}" onclick="togI('st','tu','${v}')">${esc(v)}</button>`).join("")}</div>${opt(LV_TU,"tu",h)}</div>
+  <div class="part"><div class="ph"><h3>3. Đọc đoạn "${esc(DOAN.t)}"</h3><span class="pt">${[h.tieng,h.to,h.td].every(x=>x!=null)?f(h.tieng+h.to+h.td)+"/4":"–"}</span></div>
+   <div class="tm"><button onclick="startT()">⏱️ Bấm giờ</button><output id="clk">${h.giay!=null?h.giay+" giây":"0 giây"}</output><button onclick="stopT()">⏹ Dừng</button></div>
+   <div class="sub">Chạm tiếng con đọc sai (máy tự chọn mức):</div><div class="pass">${WORDS.map((w,i)=>`<span class="w${h.sw.includes(i)?" bad":""}" onclick="togI('sw','tieng',${i})">${esc(w)}</span>`).join(" ")}</div>
+   <div class="sub"><b>a) Đọc đúng tiếng, từ (2 điểm)</b></div>${opt(LV_TIENG,"tieng",h)}
+   <div class="sub"><b>b) Đọc to, rõ, ngắt nghỉ hơi đúng (1 điểm)</b></div>${opt(LV_TO,"to",h)}
+   <div class="sub"><b>c) Tốc độ đọc (1 điểm)</b>${h.giay!=null?" · "+h.giay+" giây":""}</div>${opt(LV_TD,"td",h)}</div>
+  <div class="part"><input placeholder="Nhận xét (nếu cần)" value="${esc(h.nx)}" oninput="H().nx=this.value;save()"></div>
+  <div class="bar"><div class="tot">${t==null?`<small>Chọn đủ các mục để có tổng điểm</small>`:f(t)+" / 7"}</div><button class="p" onclick="nextHs()">Lưu · Em tiếp ▶</button></div>`}
+ table();lists()}
+/* ===== TỔNG HỢP ===== */
+const HEAD=["STT","Họ và tên học sinh","Vần đọc sai","Đọc vần (1đ)","Từ đọc sai","Đọc từ (2đ)","Tiếng đọc sai","Đúng tiếng (2đ)","To, rõ (1đ)","Thời gian (giây)","Tốc độ (1đ)","Đọc đoạn (4đ)","TỔNG (7đ)","Nhận xét"];
+function rows(){return D.hs.map((h,i)=>{const d=[h.tieng,h.to,h.td].every(x=>x!=null)?h.tieng+h.to+h.td:null;return[i+1,h.ten,h.sv.join(", "),h.van,h.st.join(", "),h.tu,h.sw.map(j=>WORDS[j].replace(/[.,]/g,"")).join(", "),h.tieng,h.to,h.giay??"",h.td,d,tot(h),h.nx||""]})}
+function table(){if(!$("#tbl"))return;const sc=D.hs.map(tot).filter(x=>x!=null),avg=sc.length?sc.reduce((a,b)=>a+b,0)/sc.length:null;
+ $("#kpi").innerHTML=`<div><b>${sc.length}/${D.hs.length}</b><span>đã chấm</span></div><div><b>${avg==null?"–":f(avg)}</b><span>điểm trung bình /7</span></div><div><b>${sc.filter(x=>x>=6).length}</b><span>từ 6 điểm</span></div><div><b>${sc.filter(x=>x<3.5).length}</b><span>dưới 3,5 điểm</span></div>`;
+ $("#tbl").innerHTML="<tr>"+["STT","Họ và tên","Vần","Từ","Đoạn","Tổng /7","Đọc sai"].map(x=>`<th>${x}</th>`).join("")+"</tr>"+rows().map(r=>`<tr><td>${r[0]}</td><td class="l">${esc(r[1])}</td><td>${f(r[3])}</td><td>${f(r[5])}</td><td>${f(r[11])}</td><td><b>${f(r[12])}</b></td><td class="l" style="font-size:12.5px;color:#868e96">${esc([r[2],r[4],r[6]].filter(Boolean).join("; "))}</td></tr>`).join("")}
+function lists(){const e=$("#dsl");if(!e)return;e.innerHTML=D.hs.map((h,i)=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #f1f3f5;padding:6px 0"><span>${i+1}. ${esc(h.ten)}</span><button class="r" style="padding:4px 10px" onclick="if(confirm('Xóa ${esc(h.ten)}?')){D.hs.splice(${i},1);D.cur=-1;save();render()}">Xóa</button></div>`).join("")}
+function addList(){const have=new Set(D.hs.map(h=>h.ten.toLowerCase()));$("#paste").value.split(/\n+/).map(x=>x.replace(/^\s*\d+[.)\-\s]+/,"").trim()).filter(x=>x&&!have.has(x.toLowerCase())).forEach(n=>D.hs.push(blank(n)));$("#paste").value="";save();render()}
+function wipe(){if(confirm("Xóa toàn bộ danh sách và điểm?")&&confirm("Chắc chắn? Không khôi phục được.")){D={hs:[],cur:-1};save();render()}}
 /* ===== Xuất Excel (.xlsx) – tự tạo, không cần mạng ===== */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=t[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
 function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
@@ -199,14 +129,14 @@ const X=s=>String(s).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"
 function colN(i){let s="";i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s}
 function cell(r,c,v,st){const ref=colN(c)+r;if(v===""||v==null)return `<c r="${ref}" s="${st}"/>`;if(typeof v==="number")return `<c r="${ref}" s="${st}"><v>${v}</v></c>`;return `<c r="${ref}" t="inlineStr" s="${st}"><is><t xml:space="preserve">${X(v)}</t></is></c>`}
 function xlsx(){if(!D.hs.length){alert("Chưa có học sinh.");return}
- const top=[["TRƯỜNG PTNT TH-THCS TÂN THÀNH"],["BẢNG ĐIỂM ĐỌC THÀNH TIẾNG – KIỂM TRA ĐỊNH KÌ CUỐI HỌC KÌ I – NĂM HỌC 2026-2027"],["Môn Tiếng Việt lớp 1 – Đề 2 – Ngày kiểm tra: 05/01/2027"],["Lớp: "+(D.lop||"……")+"     GV coi: "+(D.gvc||"……")+"     GV chấm: "+(D.gv||"……")],[]];
+ const top=[["TRƯỜNG PTNT TH-THCS TÂN THÀNH"],["BẢNG ĐIỂM ĐỌC THÀNH TIẾNG – KIỂM TRA ĐỊNH KÌ CUỐI HỌC KÌ I – NĂM HỌC 2026-2027"],["Môn Tiếng Việt lớp 1 – Đề 2 – Ngày kiểm tra: 05/01/2027"],["Lớp 1A4"],[]];
  let r=0,x="";top.forEach(t=>{r++;x+=`<row r="${r}">${t.length?cell(r,0,t[0],r<=2?1:0):""}</row>`});
  r++;x+=`<row r="${r}" ht="45" customHeight="1">${HEAD.map((h,c)=>cell(r,c,h,2)).join("")}</row>`;const h0=r;
  rows().forEach(R=>{r++;x+=`<row r="${r}">${R.map((v,c)=>cell(r,c,v,c===1||c===2||c===4||c===13?3:(c>=3&&c!==6&&c!==9&&c!==0?4:3))).join("")}</row>`});
- const sc=D.hs.map(h=>calc(h).tong).filter(v=>v!=null);r+=2;
+ const sc=D.hs.map(tot).filter(v=>v!=null);r+=2;
  x+=`<row r="${r}">${cell(r,1,"Số học sinh đã chấm: "+sc.length+"/"+D.hs.length,1)}</row>`;r++;
  x+=`<row r="${r}">${cell(r,1,"Điểm trung bình: "+(sc.length?f(sc.reduce((a,b)=>a+b,0)/sc.length):"–")+" / 7",1)}</row>`;
- const cols=[5,24,14,10,18,10,9,10,10,10,9,10,12,28].map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("");
+ const cols=[5,26,12,9,22,9,22,9,9,9,8,9,11,24].map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("");
  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheetViews><sheetView workbookViewId="0"><pane ySplit="${h0}" topLeftCell="A${h0+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${cols}</cols><sheetData>${x}</sheetData><pageSetup orientation="landscape" paperSize="9" fitToWidth="1" fitToHeight="0"/></worksheet>`;
  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="0.##"/></numFmts><fonts count="2"><font><sz val="12"/><name val="Times New Roman"/></font><font><b/><sz val="12"/><name val="Times New Roman"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE5DBFF"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="5"><xf fontId="0"/><xf fontId="1" applyFont="1"/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf fontId="0" borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf fontId="0" borderId="1" numFmtId="164" applyBorder="1" applyNumberFormat="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
  const blob=zip([["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
@@ -214,9 +144,20 @@ function xlsx(){if(!D.hs.length){alert("Chưa có học sinh.");return}
   ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Doc thanh tieng De 2" sheetId="1" r:id="rId1"/></sheets></workbook>`],
   ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
   ["xl/styles.xml",styles],["xl/worksheets/sheet1.xml",sheet]]);
- dl(blob,"DIEM_DOC_THANH_TIENG_DE2_"+(D.lop||"LOP").replace(/[^\w]/g,"")+".xlsx")}
-function csv(){const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';const t=[HEAD,...rows()].map(r=>r.map((v,j)=>typeof v==="number"&&j>2?q(f(v)):q(v)).join(";")).join("\r\n");dl(new Blob(["\ufeff"+t],{type:"text/csv"}),"DIEM_DOC_THANH_TIENG_DE2_"+(D.lop||"LOP")+".csv")}
+ dl(blob,"DIEM_DOC_THANH_TIENG_DE2_1A4.xlsx")}
+
 function dl(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
-function wipe(){if(confirm("Xóa toàn bộ danh sách và điểm đã chấm trên máy này?")&&confirm("Chắc chắn xóa? Không khôi phục được.")){D={lop:"",gv:"",gvc:"",hs:[],cur:-1};save();location.reload()}}
-render();(()=>{let p=null;try{p=sessionStorage.getItem("chamPW")}catch(e){}if(p)unlock(p,true)})();
+/* ===== TRÌNH CHIẾU: hiện từng vần, từ, đoạn cho con đọc; cô bấm Đúng / Sai ===== */
+let LVS=null;const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function liveStart(){const h=H();h.sv=[];h.st=[];h.sw=[];LVS={steps:[...SH(VAN).map(v=>({p:"van",v})),...SH(TU).map(v=>({p:"tu",v})),{p:"doan"}],k:0};
+ let e=$("#live");if(!e){e=document.createElement("div");e.id="live";document.body.appendChild(e)}e.className="on";liveDraw()}
+function liveDraw(){const e=$("#live"),h=H(),st=LVS.steps[LVS.k];const top=`<div class="lv-top"><b>${esc(h.ten)}</b><span><button onclick="liveBack()">↩</button> <button onclick="liveEnd()">✖</button></span></div>`;
+ if(st.p!=="doan"){const n=st.p==="van"?VAN.length:TU.length,i=LVS.k-(st.p==="tu"?VAN.length:0);
+  e.innerHTML=top+`<div class="lv-mid"><div class="lv-part">${st.p==="van"?"ĐỌC VẦN":"ĐỌC TỪ NGỮ"} · ${i+1}/${n}</div><div class="lv-item${st.p==="tu"?" tu":""}">${esc(st.v)}</div></div><div class="lv-bot"><button class="r" onclick="liveMark(0)">✗ Sai / đánh vần</button><button class="g" onclick="liveMark(1)">✓ Đọc trơn đúng</button></div>`}
+ else{if(!TI)startT();e.innerHTML=top+`<div class="lv-mid"><div class="lv-part">ĐỌC ĐOẠN · cô chạm tiếng con đọc sai · <span id="clk">0 giây</span></div><div style="font-size:30px;font-weight:900">${esc(DOAN.t)}</div><div class="lv-pass">${WORDS.map((w,i)=>`<span class="w${h.sw.includes(i)?" bad":""}" onclick="togW(${i},this)">${esc(w)}</span>`).join(" ")}</div></div><div class="lv-bot"><button class="g" onclick="stopT();liveEnd()">⏹ Con đọc xong</button></div>`}}
+function togW(i,el){const a=H().sw,k=a.indexOf(i);k<0?a.push(i):a.splice(k,1);el.classList.toggle("bad");save()}
+function liveMark(ok){const st=LVS.steps[LVS.k],h=H(),a=st.p==="van"?h.sv:h.st,k=a.indexOf(st.v);if(!ok&&k<0)a.push(st.v);if(ok&&k>=0)a.splice(k,1);LVS.k++;liveDraw()}
+function liveBack(){if(LVS.k>0){if(TI){clearInterval(TI);TI=null}LVS.k--;liveDraw()}}
+function liveEnd(){const h=H();if(TI){clearInterval(TI);TI=null}if(LVS.k>=VAN.length)h.van=fromN.van(h.sv.length);if(LVS.k>=VAN.length+TU.length){h.tu=fromN.tu(h.st.length);h.tieng=fromN.tieng(h.sw.length)}save();$("#live").className="";LVS=null;render()}
+(()=>{let p=null;try{p=sessionStorage.getItem("chamPW")}catch(e){}if(p)go(p)})();
 </script></body></html>
