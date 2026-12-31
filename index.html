@@ -1148,7 +1148,7 @@ function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("sticke
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong trọn phần của một đề để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612311020";
+const APPV="202612311045";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 const LV_APP="Tiếng Việt";
 const LV_OLD=["nv","lt","tv","nt","ht","nc","gc","mix"];
@@ -1293,7 +1293,12 @@ const NG=(()=>{
   if(m==="cau"){const C=caus();a=one(C);b=null;if(hard){const w=a.replace(/[.,!?]/g,"").split(" ");const ks=w.map((x,i)=>[x.toLowerCase(),i]).filter(([x,i])=>{const pv=(w[i-1]||"").toLowerCase(),nx=(w[i+1]||"").toLowerCase();return SWAP[x]&&!["ngoại","nội"].includes(nx)&&!(FAM.includes(x)&&(FAM.includes(pv)||FAM.includes(nx)))});if(ks.length){const [x,i]=one(ks);const t=a.split(" ");const o=t[i],rep=SWAP[x];t[i]=(o[0]===o[0].toUpperCase()?rep[0].toUpperCase()+rep.slice(1):rep)+o.slice(x.length);b=t.join(" ")}}if(!b)b=pickB(C,a,false,()=>false);say=a}
   if(m==="toan"){let e,v;do{const plus=Math.random()<.5;if(plus){const x=R(0,9),y=R(0,10-x);e=`${x} + ${y}`;v=x+y}else{const x=R(1,10),y=R(0,x);e=`${x} – ${y}`;v=x-y}}while(XS.has(XH(e)));
    a=String(v);do b=String(Math.max(0,Math.min(10,v+one([-2,-1,1,2]))));while(b===a);show=e+" = ?";say=e.replace("–","trừ").replace("+","cộng")+" bằng mấy?"}
-  const left=Math.random()<.5;return{ans:a,L:left?a:b,Rr:left?b:a,say,show}}
+  const left=Math.random()<.5,q={ans:a,L:left?a:b,Rr:left?b:a,say,show};
+  /* Toán: đọc phép tính, rồi đọc số ở hai bên; trả lời xong đọc cả kết quả */
+  if(m==="toan"){q.kq=say.replace("mấy?",a+".");q.say=say[0].toUpperCase()+say.slice(1)+" Bên trái là "+q.L+". Bên phải là "+q.Rr+"."}return q}
+ let nhac=0;const thoi=()=>{clearTimeout(nhac);nhac=0};
+ /* Toán: con chưa chọn thì tự đọc lại (nhiều nhất 2 lần) */
+ function hen(s,q,k){thoi();if(s.m!=="toan"||k>2)return;nhac=setTimeout(()=>{if(st===s&&s.q===q&&!s.lock){speak(q.say,.8);hen(s,q,k+1)}},14000)}
  let st=null;
  const jcss=`<style>.ngst{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:18px;background:#f8f9fa;padding:10px 12px;margin:6px 0;text-align:left;cursor:pointer;font-family:inherit;box-shadow:0 4px 0 #dee2e6}
  .ngst .no{width:34px;height:34px;border-radius:50%;background:#ffd43b;display:grid;place-items:center;font-weight:800}.ngst .ic{font-size:30px}.ngst .tx{display:flex;flex-direction:column}.ngst b{font-size:19px}.ngst small{color:#868e96}
@@ -1322,10 +1327,10 @@ const NG=(()=>{
  .ngbar{height:18px;border-radius:10px;background:linear-gradient(90deg,#d0ebff,#fff 45%,#fff 55%,#ffe8cc);position:relative;margin:12px 0;overflow:hidden;border:2px solid #dee2e6}
  .ngbar i{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:#343a40;border-radius:4px;left:50%}
  .ngbar b{position:absolute;top:0;bottom:0;background:#ffd43b;width:0}
- #ngq{font-size:clamp(24px,4vw,40px)!important;font-weight:900;color:#5f3dc4}
+ #ngq{font-size:clamp(24px,4vw,40px)!important;font-weight:900;color:#5f3dc4}#ngq.toan{font-size:clamp(40px,8vw,84px)!important;line-height:1.1}
  .ngfull:fullscreen{background:#fff9db;overflow:auto;padding:16px}
  @media(max-width:620px){.ngw{grid-template-columns:1fr 1fr}.ngcam{grid-column:1/3;grid-row:1;min-height:150px;max-height:200px}.ngc{min-height:190px}.ngc.z1 .w{font-size:clamp(56px,20vw,96px)}.ngc.z3 .w{font-size:clamp(40px,13vw,72px)}.ngc.z5 .w{font-size:clamp(22px,7vw,36px);white-space:normal}.ngc.z9 .w{font-size:clamp(20px,6vw,30px)}.ngc.long .w{font-size:clamp(17px,4.8vw,24px)}.ngfull .btn{padding:8px 12px;font-size:15px}.ngfs{display:none!important}}</style>`;
- async function start(m){stop();st={m,n:0,ok:0,first:true,q:null,lock:false,base:0,hold:0,dir:0,armed:true,cam:false,raf:0,stream:null,lm:null,lastT:0,alive:true};
+ async function start(m){stop();try{if(FX.mus)FX.music()}catch(e){}st={m,n:0,ok:0,first:true,q:null,lock:false,base:0,hold:0,dir:0,armed:true,cam:false,raf:0,stream:null,lm:null,lastT:0,alive:true};
   app.innerHTML=topBar("🙆 "+MODES.find(x=>x.k===m).t,"NG.hub()")+css+`
   <div class="box ngfull" style="text-align:center"><div id="ngq" class="fun" style="min-height:30px"></div>
    <div class="btns" style="margin:6px 0"><button class="btn spk" onclick="NG.again()">🔊 Nghe lại</button><button class="btn o" onclick="NG.peek()">👀 Bố mẹ xem</button><button class="btn" id="ngcamb" style="display:none;background:#0ca678" onclick="NG.doiCam()">📷 Đổi camera</button><button class="btn p ngfs" onclick="NG.full()">⛶ Toàn màn hình</button></div>
@@ -1341,12 +1346,12 @@ const NG=(()=>{
  function onKey(e){if(!st)return;if(e.key==="ArrowLeft")pick(-1);if(e.key==="ArrowRight")pick(1)}
  function next(){if(!st)return;if(st.n>=10)return end();st.q=mkQ(st.m,st.n);st.lock=false;st.first=true;
   const q=st.q;$("#ngLw").textContent=q.L;$("#ngRw").textContent=q.Rr;const ml=Math.max(q.L.length,q.Rr.length),sz=ml<=2?" z1":ml<=4?" z3":ml<=8?" z5":ml<=12?" z9":" long";["#ngL","#ngR"].forEach(s=>$(s).className="ngc"+sz);
-  $("#ngq").textContent=q.show?q.show:"🔊 Nghe rồi chọn nhé!";$("#ngpeek").classList.remove("show");$("#ngpeek").textContent="Máy đọc: "+q.say;
-  $("#ngprog").textContent=`Câu ${st.n+1}/10 · ⭐ ${st.ok}`;setTimeout(()=>st&&speak(q.say,0.8),350)}
- function pick(d){if(!st||st.lock)return;const q=st.q,val=d<0?q.L:q.Rr,el=$(d<0?"#ngL":"#ngR");
-  if(val===q.ans){st.lock=true;el.classList.add("good");if(st.first){st.ok++;addStar()}confetti();speak("Đúng rồi!");setTimeout(()=>{if(st){st.n++;next()}},1500)}
-  else{el.classList.add("bad");setTimeout(()=>el&&el.classList.remove("bad"),600);if(st.first){st.first=false;speak("Chưa đúng, con nghe lại nhé. "+q.say,0.8)}
-   else{st.lock=true;const g=$(q.L===q.ans?"#ngL":"#ngR");g.classList.add("good");speak("Đáp án đúng là: "+q.ans);setTimeout(()=>{if(st){st.n++;next()}},2200)}}
+  $("#ngq").textContent=q.show?q.show:"🔊 Nghe rồi chọn nhé!";$("#ngq").classList.toggle("toan",st.m==="toan");$("#ngpeek").classList.remove("show");$("#ngpeek").textContent="Máy đọc: "+q.say;
+  $("#ngprog").textContent=`Câu ${st.n+1}/10 · ⭐ ${st.ok}`;const s1=st;hen(s1,q,1);setTimeout(()=>st===s1&&s1.q===q&&speak(q.say,0.8),350)}
+ function pick(d){if(!st||st.lock)return;thoi();const s1=st;const q=st.q,val=d<0?q.L:q.Rr,el=$(d<0?"#ngL":"#ngR");
+  if(val===q.ans){st.lock=true;el.classList.add("good");if(st.first){st.ok++;addStar()}confetti();speak(q.kq?"Đúng rồi! "+q.kq:"Đúng rồi!",q.kq?.85:undefined);setTimeout(()=>{if(st===s1){st.n++;next()}},q.kq?4000:1500)}
+  else{el.classList.add("bad");setTimeout(()=>el&&el.classList.remove("bad"),600);if(st.first){st.first=false;speak("Chưa đúng, con nghe lại nhé. "+q.say,0.8);hen(s1,q,2)}
+   else{st.lock=true;const g=$(q.L===q.ans?"#ngL":"#ngR");g.classList.add("good");speak(q.kq?"Đáp án đúng: "+q.kq:"Đáp án đúng là: "+q.ans,q.kq?.85:undefined);setTimeout(()=>{if(st===s1){st.n++;next()}},q.kq?4500:2200)}}
   st.armed=false}
  function journey(){const lv=S.ngLv||0;return `<div class="sec2">🗺️ Hành trình 6 chặng – từ dễ đến khó</div><div class="box">${PATH.map((k,i)=>{const x=MODES.find(z=>z.k===k),open=i<=lv,sc=S.ng&&S.ng[k];
   return `<button class="ngst${open?"":" lock"}" ${open?`onclick="NG.start('${k}')"`:""}><span class="no">${i+1}</span><span class="ic">${open?x.ic:"🔒"}</span><span class="tx"><b>${x.t}</b><small>${open?(sc!=null?"🏅 "+sc+"/10"+(sc>=7?" · đã qua ✅":" · cần 7/10"):"Đã mở – chơi thôi!"):"Qua chặng "+i+" (đúng 7/10) để mở"}</small></span></button>`}).join("")}</div>`}
@@ -1400,7 +1405,7 @@ const NG=(()=>{
   else{s.dir=0;draw(0,0);const L=$("#ngL"),Rr=$("#ngR");if(L)L.classList.remove("hot");if(Rr)Rr.classList.remove("hot")}
   const d=$("#ngdot");if(d)d.style.left=(50-Math.max(-45,Math.min(45,r)))+"%"}
  function draw(dir,p){const f=$("#ngfill");if(!f)return;f.style.width=(p*50)+"%";f.style.left=dir<0?(50-p*50)+"%":"50%"}
- function stop(){window.removeEventListener("keydown",onKey);try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}if(!st)return;st.alive=false;cancelAnimationFrame(st.raf);if(st.stream)st.stream.getTracks().forEach(t=>t.stop());st=null}
+ function stop(){thoi();window.removeEventListener("keydown",onKey);try{if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}if(!st)return;st.alive=false;cancelAnimationFrame(st.raf);if(st.stream)st.stream.getTracks().forEach(t=>t.stop());st=null}
  return{hub,start,pick,stop,doiCam,again:()=>st&&st.q&&speak(st.q.say,0.8),peek:()=>$("#ngpeek").classList.toggle("show"),full:()=>{try{const e=document.querySelector(".ngfull");document.fullscreenElement?document.exitFullscreen():e.requestFullscreen()}catch(x){}},_mkQ:mkQ,_feed:feed,_st:()=>st,MODES}})();
 /* rời trang trò chơi thì tắt camera */
 {const _h=home;home=function(){NG.stop();return _h.apply(this,arguments)}}
