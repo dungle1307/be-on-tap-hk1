@@ -39,6 +39,19 @@ button.o{background:#f1f3f5;color:#343a40}button.g{background:#2f9e44}button.r{b
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid #dee2e6;padding:5px 6px;text-align:center}th{background:#f3f0ff}td.l{text-align:left}
 .hint{font-size:13.5px;color:#868e96}.sec{font-weight:800;margin:4px 0}
 .lock{background:#fff3bf;border:2px solid #fab005;border-radius:12px;padding:8px 10px;font-size:14px;margin-bottom:10px}
+
+#live{position:fixed;inset:0;background:#fffdf5;z-index:60;display:none;flex-direction:column}#live.on{display:flex}
+.lv-top{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#7048e8;color:#fff;font-size:17px}
+.lv-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;overflow:auto}
+.lv-item{font-size:min(22vw,170px);font-weight:900;color:#212529;line-height:1.1}.lv-item.tu{font-size:min(14vw,120px)}
+.lv-part{font-size:20px;color:#868e96;font-weight:700;margin-bottom:8px}
+.lv-bot{display:flex;gap:12px;padding:14px;background:#fff;border-top:2px solid #eee}
+.lv-bot button{flex:1;font-size:26px;padding:18px 10px;border-radius:18px}
+.lv-pass{font-size:min(6vw,46px);line-height:1.8;max-width:1000px;text-align:left}
+.lv-pass .w{padding:2px 4px}
+.lv-dots{display:flex;gap:6px;justify-content:center;margin-top:16px}.lv-dots i{width:16px;height:16px;border-radius:50%;background:#dee2e6;display:block}.lv-dots i.ok{background:#2f9e44}.lv-dots i.no{background:#e03131}.lv-dots i.cur{outline:3px solid #7048e8}
+.lv-sum{font-size:22px;line-height:1.7;background:#fff;border-radius:20px;padding:16px 24px;box-shadow:0 4px 0 #e5dbff}.lv-sum b{color:#2f9e44}
+.bigstart{width:100%;font-size:22px;padding:16px;margin:6px 0 10px;background:linear-gradient(135deg,#f76707,#e8590c)}
 </style></head><body>
 <header><h1>🗣️ Chấm điểm Đọc thành tiếng – Đề 2</h1><small>Kiểm tra định kì cuối học kì I · Năm học 2026-2027 · Môn Tiếng Việt lớp 1 · Ngày kiểm tra: Thứ Ba, 05/01/2027</small></header>
 <div class="wrap">
@@ -71,7 +84,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{border:1px solid 
 </div>
 <script>
 /* Nội dung đề được MÃ HÓA – chỉ giáo viên có mật khẩu mới mở được */
-const BLOB={"s":"aFY0yYl8Gql60528LfGidg==","i":"v4GeD9z13S4qcbOg","c":"doSXL7O+oG05S034kb87//wqtWqmFL7ygsldHN/Dms0OIqamfuT5AgjQoFLF5lZspJBFX/a5vEkdu8I0LxtT54H6EEEJ+XL32Kliaobfy3NgYkTdvjabB7fh5B5pTnfI7xtaXKZz/5WbzEho20fEx5B2A+yDMHiS6fE11nzeN76LJZOuVx9xrGdax3p8HAZF5IHUmETixXFlnngo8DKkyyqO9aFem4eQN2k46pxWWHNuKzjaJxWI5kRhPhXdsa22i3vSwrlRUZcnxcD4hgLWWCLuX8WMVKZXEzsbjVrFUPedY5AFT/fAXRgXQC5sdmg3oLk313EV//672M6D7ksOuqTQeE+/IcCJrIyHjj/kJsZfBf1PMlzlsYmeaBYqvtjNrRh9xTChFVQnpXXkzYPi0uAPrRi+lgYbqYECUCvi0WJhJk6cxeI="};
+const BLOB={"s":"2v4JU3y+adTL80UNcet21A==","i":"S5921kPUsRR0nG9l","c":"IFNapc35RVvEwHOmqlyxP9D+8m4C0tJfkVlqByZerralwazB2UdyVcWOY65/B/9b27OsdxbqUiuvSGZkk0fqPpF2nZD3gUUZ+No09/LXst5UyQ8ovYBp59opmjDo0T7Tg9PxYDIqOzFPsZoCfG0MPcQPnu8PVJjoARC8BaujlN2DVzmmA0R7f8ktHWMKFKItSKawhXEphPzYYD3U04knXjjkmKuwGwz1PzhwzKHyj2RYM1GQP+vfecux3bbyytaXY5WCxZkI+NX0NMCcJrnUykQL5IUpTXKGVQePf1tw+Nz3Ce3FUOpqGxfBWu0Nr/d2lRSOFp9j6N2FPXtkjZ1lrSRg4ewHRdv2gtgzmqIk6vwM8sRp4w3A6xBKxaNAqJf9pVQLlmRDl1z1H1pZlrURlj0T9rorCi/QZJInh1F4ehtOsZwNTVQ="};
 let VAN=[],TU=[],DOAN={t:"",s:""},WORDS=[],OPEN=false;
 async function unlock(pw,quiet){try{const b=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
  const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw.normalize("NFC")),"PBKDF2",false,["deriveKey"]);
@@ -83,6 +96,38 @@ function sheet(on){let e=document.getElementById("sheet");if(!e){e=document.crea
  if(!on){e.className="";return}
  e.innerHTML=`<div style="text-align:right"><button class="o" onclick="sheet(0)">✖ Đóng phiếu</button></div><h3>1. Đọc vần</h3><div class="sv">${VAN.map(v=>`<span>${esc(v)}</span>`).join("")}</div>
  <h3>2. Đọc từ ngữ</h3><div class="st">${TU.map(v=>`<span>${esc(v)}</span>`).join("")}</div><h3>3. Đọc đoạn</h3><div style="font-size:40px;font-weight:800;margin:6px 0">${esc(DOAN.t)}</div><div class="sp">${esc(DOAN.s)}</div>`;e.className="on"}
+
+/* ===== CHẤM NHANH TẠI CHỖ: hiện từng vần, từ, rồi đoạn cho con đọc; cô bấm Đúng / Sai ===== */
+let LV=null;const SH=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function liveStart(){if(!OPEN){alert("Cô nhập mật khẩu trước nhé.");return}
+ let h=H();if(!h||calc(h).tong!=null){const n=prompt("Tên học sinh lên đọc:");if(!n||!n.trim())return;D.hs.push(blank(n.trim()));D.cur=D.hs.length-1;h=H()}
+ h.t=1;h.vok=[];h.tok=[];h.w=[];h.to=null;h.tocdo=null;h.giay=null;save();
+ LV={steps:[...SH(VAN).map(v=>({p:"van",v})),...SH(TU).map(v=>({p:"tu",v})),{p:"doan"},{p:"end"}],k:0,res:[]};
+ let e=document.getElementById("live");if(!e){e=document.createElement("div");e.id="live";document.body.appendChild(e)}e.className="on";liveDraw()}
+function liveDraw(){const e=document.getElementById("live"),h=H(),st=LV.steps[LV.k];
+ const nV=VAN.length,nT=TU.length,dots=(p,n,off)=>`<div class="lv-dots">${Array.from({length:n},(_,i)=>{const r=LV.res[off+i];return `<i class="${r===1?"ok":r===0?"no":""}${LV.k===off+i?" cur":""}"></i>`}).join("")}</div>`;
+ let top=`<div class="lv-top"><span>👦 <b>${esc(h.ten)}</b></span><span><button class="o" onclick="liveBack()">↩ Quay lại</button> <button class="o" onclick="liveClose()">✖</button></span></div>`;
+ if(st.p==="van"||st.p==="tu"){const i=LV.k-(st.p==="tu"?nV:0),n=st.p==="van"?nV:nT;
+  e.innerHTML=top+`<div class="lv-mid"><div class="lv-part">${st.p==="van"?"PHẦN 1 · ĐỌC VẦN":"PHẦN 2 · ĐỌC TỪ NGỮ"} · ${i+1}/${n}</div><div class="lv-item${st.p==="tu"?" tu":""}">${esc(st.v)}</div>${dots(st.p,n,st.p==="tu"?nV:0)}</div>
+   <div class="lv-bot"><button class="r" onclick="liveMark(0)">✗ Sai / đánh vần</button><button class="g" onclick="liveMark(1)">✓ Đúng</button></div>`}
+ else if(st.p==="doan"){if(!TI)startT();
+  e.innerHTML=top+`<div class="lv-mid"><div class="lv-part">PHẦN 3 · ĐỌC ĐOẠN · cô chạm vào tiếng con đọc sai · <span id="tm">0 giây</span></div><div style="font-size:34px;font-weight:900;margin-bottom:6px">${esc(DOAN.t)}</div>
+   <div class="lv-pass">${WORDS.map((w,i)=>`<span class="w${h.w.includes(i)?" bad":""}" onclick="H().w.includes(${i})?H().w.splice(H().w.indexOf(${i}),1):H().w.push(${i});save();this.classList.toggle('bad')">${esc(w)}</span>`).join(" ")}</div></div>
+   <div class="lv-bot"><button class="g" onclick="stopT();liveNext()">⏹ Con đọc xong ▶</button></div>`}
+ else{const r=calc(h);
+  e.innerHTML=top+`<div class="lv-mid"><div class="lv-sum">
+   <div>Phần 1 · Đọc vần: đúng ${h.vok.length}/${nV} → <b>${f(r.van)}đ</b></div>
+   <div>Phần 2 · Đọc từ: đúng ${h.tok.length}/${nT} → <b>${f(r.tu)}đ</b></div>
+   <div>Phần 3 · Đọc đoạn: sai ${h.w.length} tiếng → <b>${f(r.tieng)}đ</b> · thời gian ${h.giay??"–"} giây</div>
+   <div style="margin-top:8px">Đọc to, rõ, ngắt nghỉ đúng: <span class="opt" style="display:inline-flex"><button class="${h.to===1?"on":""}" onclick="setv('to',1);liveDraw()">Đạt 1đ</button><button class="${h.to===0?"on":""}" onclick="setv('to',0);liveDraw()">Chưa đạt 0đ</button></span></div>
+   <div>Tốc độ: <span class="opt" style="display:inline-flex"><button class="${h.tocdo===1?"on":""}" onclick="setv('tocdo',1);liveDraw()">Đạt 1đ</button><button class="${h.tocdo===.5?"on":""}" onclick="setv('tocdo',.5);liveDraw()">Đọc chậm 0,5đ</button></span></div>
+   <div style="font-size:34px;font-weight:900;color:#c92a2a;margin-top:10px">TỔNG: ${r.tong==null?"<small>chọn mục đọc to, rõ</small>":f(r.tong)+" / 7"}</div></div></div>
+   <div class="lv-bot"><button class="o" onclick="liveClose()">✔ Xong</button><button class="y" onclick="liveNextHs()">▶ Gọi em tiếp theo</button></div>`}}
+function liveMark(ok){const st=LV.steps[LV.k],h=H();LV.res[LV.k]=ok;const a=st.p==="van"?h.vok:h.tok;const i=a.indexOf(st.v);if(ok&&i<0)a.push(st.v);if(!ok&&i>=0)a.splice(i,1);save();liveNext()}
+function liveNext(){LV.k=Math.min(LV.k+1,LV.steps.length-1);liveDraw()}
+function liveBack(){if(LV.k>0){if(LV.steps[LV.k].p==="doan"&&TI){clearInterval(TI);TI=null}LV.k--;liveDraw()}}
+function liveClose(){if(TI){clearInterval(TI);TI=null}document.getElementById("live").className="";LV=null;render()}
+function liveNextHs(){if(calc(H()).tong==null&&!confirm("Em này chưa chọn mục 'đọc to, rõ'. Vẫn chuyển?"))return;liveClose();const nx=D.hs.findIndex((x,i)=>i>D.cur&&calc(x).tong==null);if(nx>=0)D.cur=nx;else D.cur=-1;save();liveStart()}
 function lockNow(){try{sessionStorage.removeItem("chamPW")}catch(e){}location.reload()}
 const KEY="chamDTT_De2_2026b";
 let D;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}D=D||{lop:"",gv:"",gvc:"",hs:[],cur:-1};
@@ -116,9 +161,9 @@ function render(){const L=$("#list");
  const C=$("#cur"),h=H();
  if(!OPEN){C.innerHTML=`<h2>🔐 Nhập mật khẩu giáo viên để mở nội dung đề</h2><p class="hint">Nội dung đề được khóa để học sinh không xem trước. Chỉ giáo viên chấm mới có mật khẩu.</p>
   <div class="row"><input id="pw" type="password" placeholder="Mật khẩu" style="max-width:260px" onkeydown="if(event.key==='Enter')unlock(this.value)"><button onclick="unlock(document.getElementById('pw').value)">🔓 Mở</button></div><div id="pwmsg" class="hint" style="color:#c92a2a;margin-top:6px"></div>`;table();return}
- if(!h){C.innerHTML="<h2>👈 Thêm danh sách học sinh để bắt đầu chấm</h2>";table();return}
+ if(!h){C.innerHTML=`<button class="bigstart" onclick="liveStart()">▶ GỌI EM LÊN ĐỌC – CHẤM NHANH TẠI CHỖ</button><div class="hint">Bấm nút trên, nhập tên học sinh, máy hiện từng phần cho con đọc.</div>`;table();return}
  const r=calc(h),bad=(k,v)=>h[k]&&h[k].includes(v)?" bad":"",ok=(k,v)=>h[k]&&h[k].includes(v)?" ok":"";
- C.innerHTML=`<div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="hint">Đang chấm học sinh số ${D.cur+1}/${D.hs.length}</div><div class="who">👦 ${esc(h.ten)}</div></div><div class="row">
+ C.innerHTML=`<button class="bigstart" onclick="liveStart()">▶ GỌI EM LÊN ĐỌC – CHẤM NHANH TẠI CHỖ</button><div class="hint" style="margin-bottom:8px">Máy hiện lần lượt từng vần, từng từ (thứ tự đổi mỗi em) rồi đến đoạn đọc. Con đọc, cô bấm ✓ Đúng hoặc ✗ Sai. Cuối cùng máy tính điểm và ghi vào bảng tổng hợp. Bên dưới là phiếu chấm chi tiết để xem lại, sửa điểm.</div><div class="row" style="justify-content:space-between;align-items:flex-start"><div><div class="hint">Đang chấm học sinh số ${D.cur+1}/${D.hs.length}</div><div class="who">👦 ${esc(h.ten)}</div></div><div class="row">
    <button class="y" onclick="sheet(1)">📄 Mở phiếu đọc cho con</button><button class="o" onclick="pick(${Math.max(0,D.cur-1)})">◀</button><button class="o" onclick="pick(${Math.min(D.hs.length-1,D.cur+1)})">▶</button><button class="o" title="Xóa học sinh" onclick="delHs(${D.cur})">🗑️</button></div></div>
   <div class="hint" style="margin:8px 0;font-size:15px"><b>Phần 1, 2:</b> con đọc <b>đúng</b> vần, từ nào thì cô chạm vào đó để ghi <b style="color:#2f9e44">✓</b> (chạm lại để bỏ). <b>Phần 3:</b> con đọc sai tiếng nào thì chạm vào tiếng đó (gạch đỏ). Máy tự tính điểm.</div>
   <div class="part"><h3>PHẦN 1. ĐỌC VẦN (1 điểm)</h3>
