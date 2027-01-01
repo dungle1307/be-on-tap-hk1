@@ -285,7 +285,18 @@ function toast(m,bad){const t=$("#toast");t.textContent=m;t.className="toast sho
 function confetti(){const c=$("#conf"),cols=["#ff6b6b","#ffd43b","#2ecc71","#4dabf7","#9775fa","#f783ac","#ff9f43"];for(let i=0;i<40;i++){const e=document.createElement("i");e.style.left=Math.random()*100+"vw";e.style.background=cols[i%7];e.style.animationDelay=Math.random()*.4+"s";e.style.animationDuration=1.2+Math.random()*.9+"s";c.appendChild(e);setTimeout(()=>e.remove(),2600)}}
 function star(n=1){S.stars+=n;save();const p=$(".pill");if(p){p.querySelector("span").textContent=S.stars;p.classList.remove("pop");void p.offsetWidth;p.classList.add("pop")}}
 /* voice: device Vietnamese voice */
-let vv=null;function pv(){try{vv=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang))||vv}catch(e){}}
+/* ==== Chọn giọng đọc trên máy (dùng chung Tiếng Việt và Toán). Ưu tiên: giọng đã chọn → HoaiMy (Microsoft Edge) → giọng tiếng Việt đầu tiên ==== */
+function dsGiong(){try{return speechSynthesis.getVoices().filter(v=>/^vi/i.test(v.lang))}catch(e){return[]}}
+function chonVi(){const L=dsGiong();let k="";try{k=localStorage.getItem("giongDoc")||""}catch(e){}return L.find(v=>v.voiceURI===k)||L.find(v=>/hoai\s*my/i.test(v.name))||L[0]}
+const GIONG={L:[],open(){const L=GIONG.L=dsGiong(),cur=chonVi(),edge=/Edg/.test(navigator.userAgent);let m=document.getElementById("hsBox");if(!m){m=document.createElement("div");m.id="hsBox";document.body.appendChild(m)}
+ const ten=v=>esc(v.name.replace(/^Microsoft\s+/,"").replace(/\s*Online\s*\(Natural\).*$/i,"").replace(/\s*-\s*Vietnamese.*$/i,""));
+ m.innerHTML=`<div class="hsc" style="max-height:88vh;overflow:auto"><h3 class="fun" style="margin:0 0 6px;font-size:22px">🗣️ Chọn giọng đọc</h3>
+ <p style="font-size:15px;margin:0 0 8px">${L.length?"Bấm vào từng giọng để nghe thử. Máy nhớ giọng bấm sau cùng.":"Máy này chưa có giọng tiếng Việt cài sẵn nên đang dùng giọng trên mạng."}</p>
+ <div class="hsold" style="max-height:none">${L.map((v,i)=>`<button onclick="GIONG.pick(${i})" ${v===cur?'style="border-color:#2b8a3e;background:#d3f9d8"':""}>${v===cur?"✅":"🔊"} ${ten(v)}</button>`).join("")}</div>
+ ${edge?"":`<p style="font-size:15px;margin:10px 0 0">Muốn thêm giọng khác, mở link này bằng trình duyệt <b>Microsoft Edge</b>.</p>`}
+ <button class="btn" style="width:100%;margin-top:12px" onclick="document.getElementById('hsBox').className=''">Xong</button></div>`;m.className="show"},
+ pick(i){const v=GIONG.L[i];if(!v)return;try{localStorage.setItem("giongDoc",v.voiceURI)}catch(e){}GIONG.open();say("Chào con! Vần ươi. Quả bưởi. Ba cộng năm bằng tám.")}};
+let vv=null;function pv(){try{vv=chonVi()||vv}catch(e){}}
 try{pv();speechSynthesis.onvoiceschanged=pv}catch(e){}
 /* ==== Giọng đọc qua mạng: dùng khi máy chưa có giọng tiếng Việt (không cần cài đặt) ==== */
 const NET=(()=>{let au=null,q=[],tok=0;
@@ -904,14 +915,14 @@ const INAPP=(()=>{const ua=navigator.userAgent||"";
 /* ==== Giao diện trang chính gọn: thanh chuyển môn, thẻ học sinh, thành tích ==== */
 function homeTop(tab){const h=hs()||{};
  return `<div class="tabs"><a href="./" class="${tab==="tv"?"on":""}">📖 Tiếng Việt</a><a href="toan.html" class="${tab==="toan"?"on":""}">🔢 Toán</a></div>`}
-function profBar(){const h=hs()||{};return `${h.ten?`<div class="prof"><div class="nm">👤 ${esc(h.ten)}<small>Lớp ${esc(h.lop||"")}</small></div><button onclick="askHs(true)">🔄<span>Đổi bạn</span></button><button onclick="showHist()">📒<span>Kết quả</span></button><button onclick="LUU.open()" style="background:#fff3bf;color:#5c3c00">💾<span>Lưu</span></button></div>`:""}`}
+function profBar(){const h=hs()||{};return `${h.ten?`<div class="prof"><div class="nm">👤 ${esc(h.ten)}<small>Lớp ${esc(h.lop||"")}</small></div><button onclick="askHs(true)">🔄<span>Đổi bạn</span></button><button onclick="showHist()">📒<span>Kết quả</span></button><button onclick="GIONG.open()">🗣️<span>Giọng đọc</span></button><button onclick="LUU.open()" style="background:#fff3bf;color:#5c3c00">💾<span>Lưu</span></button></div>`:""}`}
 function todaySec(){const c=SR.card();return c?`<div class="sec">📅 Hôm nay</div>${c}`:""}
 function achCard(){let st=[];try{st=JSON.parse(localStorage.getItem(sKey("stickers"))||"[]")}catch(e){}
  const h=hs()||{},n=histAll().filter(x=>x.ten===h.ten&&x.lop===h.lop).length;
  return `<div class="sec">🏅 Thành tích của con</div><div class="ach"><div class="nums"><div><b style="color:#f59f00">⭐ ${S.stars}</b><small>ngôi sao</small></div><div><b style="color:#e64980">🎁 ${st.length}</b><small>sticker</small></div><div><b style="color:#1c7ed6">📒 ${n}</b><small>lượt đã học</small></div></div>
  ${st.length?`<div class="stk">${st.slice().reverse().join(" ")}</div>`:`<div style="text-align:center;color:var(--muted);font-size:15px;margin-top:6px">Làm xong trọn phần của một đề để nhận sticker nhé!</div>`}</div>`}
 /* ==== Tự cập nhật: nếu máy đang giữ bản cũ thì tự tải bản mới ==== */
-const APPV="202612312200";
+const APPV="202701011730";
 setTimeout(()=>{try{fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.json()).then(o=>{if(o&&o.v&&o.v>APPV&&sessionStorage.getItem("updTo")!==o.v){sessionStorage.setItem("updTo",o.v);location.replace(location.pathname+"?v="+o.v)}}).catch(()=>{})}catch(e){}},2500);
 let EXT_ON=false;
 const LOIHAY=["💝 Biết chia sẻ với bạn, con thật đáng yêu!","💝 Cẩn thận từng phép tính, con sẽ đúng hết.","💝 Sai thì làm lại, con sẽ tiến bộ mỗi ngày.","💝 Học Toán giúp con đếm đồ dùng giúp mẹ.","💝 Kiên trì một chút, con sẽ giỏi hơn!","💝 Giúp đỡ bạn học cùng tiến bộ nhé con."];
